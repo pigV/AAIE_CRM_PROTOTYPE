@@ -6,7 +6,13 @@
 
 `verify.cjs`、`review-checks.cjs` 是可复用回归脚本；默认访问本机9137端口，可用 PROTOTYPE_BASE_URL 更改入口。preview-server.py 是只读原型预览服务器。
 
-## 学生管理模块脚本（2026-11-08）
+## 当前学生管理验收
+
+运行 `node qa/student-workbench.cjs` 进行权限及申请周期回归。浏览器验收使用本机 9137 端口的原型预览和监听 9229 的独立 Chrome 调试会话，运行 `node qa/student-workbench-browser.cjs`。
+
+验收结果在 [student-workbench-results.json](student-workbench-results.json)。`workbench-*.png` 是本次桌面和手机的预览截图。`source-schema.json` 及下列历史结果保留供版本追溯。
+
+## 学生管理模块历史脚本（2026-11-08）
 
 - `field-parity.cjs`：将原型字段与 `source-schema.json`（由 `fields.py` 导出）逐项比对。
 - `stu-check.cjs`：学生列表、4 张汇总卡、12 个分区、新建表单与运行时异常。

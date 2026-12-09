@@ -849,6 +849,68 @@ button.stu-summary-card:hover { background:#fbf9ff; }
 .stu-chip-clear { align-self:center; border:0; background:none; padding:3px 4px; margin-left:2px; font-size:12px; color:#7a7288; border-radius:6px; }
 .stu-chip-clear:hover { color:var(--brand); background:var(--brand-soft); }
 
+/* Student workbench and application review */
+.stu-workbench-head { align-items: flex-end; margin-bottom: 16px; }
+.stu-workbench-head .stu-toolbar { align-items: center; margin: 0; gap: 8px; }
+.stu-management-menu { position: relative; }
+.stu-management-menu summary { cursor: pointer; list-style: none; }
+.stu-management-menu summary::-webkit-details-marker { display: none; }
+.stu-management-menu summary .icon { width: 14px; height: 14px; }
+.stu-management-options {
+  position: absolute; z-index: 8; right: 0; top: calc(100% + 7px);
+  display: grid; gap: 3px; width: max-content; min-width: 190px; padding: 6px;
+  border: 1px solid #e4d8f3; border-radius: 12px; background: #fff;
+  box-shadow: 0 12px 32px rgba(54, 29, 86, .14);
+}
+.stu-management-options .btn { justify-content: flex-start; border-color: transparent; box-shadow: none; }
+.stu-management-options .btn:hover { background: #f4eefc; }
+.stu-list-table:not(.is-bulk) th { width: auto; }
+.stu-list-table:not(.is-bulk) th:nth-child(1) { width: 8%; }
+.stu-list-table:not(.is-bulk) th:nth-child(2) { width: 17%; }
+.stu-list-table:not(.is-bulk) th:nth-child(3) { width: 14%; }
+.stu-list-table:not(.is-bulk) th:nth-child(4) { width: 15%; }
+.stu-list-table:not(.is-bulk) th:nth-child(5) { width: 7%; }
+.stu-list-table:not(.is-bulk) th:nth-child(6) { width: 10%; }
+.stu-list-table:not(.is-bulk) th:nth-child(9) { width: 14%; }
+.stu-cycle-panel {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 16px;
+  margin: 12px 0 16px; padding: 13px 16px; border: 1px solid #e8ddf6; border-left: 3px solid #6d3ccf;
+  border-radius: 9px; background: #faf7ff;
+}
+.stu-cycle-status, .stu-cycle-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.stu-cycle-status > .icon { color: #6d3ccf; flex: none; }
+.stu-cycle-status strong, .stu-cycle-status span { display: block; }
+.stu-cycle-status span, .stu-cycle-panel > p { color: #5f5374; font-size: 13px; }
+.stu-cycle-panel > p { grid-column: 1 / -1; margin: 0 0 0 26px; overflow-wrap: anywhere; }
+.stu-cycle-picker { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.stu-visa-cases { margin-bottom: 14px; }
+.stu-visa-case { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.stu-visa-case small { display: block; margin-top: 3px; color: #5f5374; }
+.stu-profile-service { margin: 12px 0; }
+.stu-profile-service label { display: grid; gap: 4px; width: min(300px, 100%); }
+.stu-form-index { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+.stu-form-section { scroll-margin-top: 10px; }
+@media (max-width: 760px) {
+  .stu-workbench-head { align-items: flex-start; }
+  .stu-workbench-head .stu-toolbar { flex-wrap: wrap; }
+  .stu-management-options { right: auto; left: 0; }
+  .stu-cycle-panel { grid-template-columns: 1fr; }
+  .stu-cycle-actions .btn, .stu-form-index .btn { min-height: 44px; }
+  .stu-list-table:not(.is-bulk) tbody tr {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas: "name name" "id stage" "school school" "grade created" "offer visa" "ops ops";
+  }
+  .stu-td-grade::before, .stu-td-created::before, .stu-td-offer::before, .stu-td-visa::before { color: #655c73; }
+  .stu-row-actions .btn { min-height: 44px; }
+}
+
+.stu-stage-mobile { display: none; }
+@media (max-width: 760px) {
+  .stu-filter-card .stu-stagebar { display: none; }
+  .stu-stage-mobile { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px; padding: 8px 12px 12px; color: #55446c; font-size: 13px; }
+  .stu-stage-mobile select { min-height: 44px; width: 100%; }
+}
+
 </style></head>
 <body><a class="skip" href="#main">跳到内容</a><div id="app"></div><dialog id="dialog" aria-labelledby="dialog-title"></dialog><div id="toast" role="status" aria-live="polite"></div><script>
 /* All records are fictitious. Nothing in this prototype connects to CRM. */
@@ -1819,7 +1881,7 @@ let dialogContext=null,toastTimer;
 function toast(t){$('#toast').textContent=t;$('#toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),3200)}
 function audit(title,studentId=''){const related=studentId||DEMO.students.find(s=>title.includes(s.name))?.id||'';DEMO.audit.unshift({student:related,who:state.role,title,time:'04/11/2026 · 演示操作'});DEMO.timeline.unshift({student:related,title,detail:`${state.role} · 本次演示`,time:'刚刚'});}
 function route(){return decodeURIComponent(location.hash.slice(1)||'dashboard')}
-function moduleAllowed(key){if(state.role==='管理员')return true;const allowed={顾问:['dashboard','students','reminders','transfer','progression','higher','visa','parent','schools','plans','contracts','files','reports','coverage','student','case'],签证专员:['dashboard','students','reminders','visa','files','student','coverage'],财务:['dashboard','students','reminders','contracts','revenue','reports','student','coverage'],内容人员:['dashboard','content','reach','files','coverage'],只读:['dashboard','students','schools','reports','coverage','student']};return (allowed[state.role]||[]).includes(key)}
+function moduleAllowed(key){if(state.role==='管理员')return true;const allowed={顾问:['dashboard','students','reminders','transfer','progression','higher','visa','parent','schools','plans','contracts','files','reports','coverage','student','case'],签证专员:['dashboard','students','reminders','visa','files','student','coverage'],财务:['dashboard','students','reminders','contracts','revenue','reports','student','coverage'],内容人员:['dashboard','content','reach','files','coverage'],只读:['dashboard','students','schools','reports','coverage','student']};return (allowed[state.role==='经理'?'顾问':state.role]||[]).includes(key)}
 function writable(){return state.role!=='只读'}
 function canViewStudentTab(tab){if(['revenue','payments'].includes(tab))return ['管理员','财务'].includes(state.role);if(state.role==='签证专员')return ['profile','materials','coe','visa','history','notes'].includes(tab);if(state.role==='财务')return ['profile','contracts','payments','revenue','history'].includes(tab);return true}
 function pageTitle(key){return ({dashboard:'工作台',students:'学生管理',reminders:'提醒中心',student:'学生办理工作区',case:'办理工作区',coverage:'业务功能地图'})[key]||PAGES[key]?.title||'工作台'}
@@ -1833,7 +1895,7 @@ function renderNavigation(key){
   return `<details class="nav-group" data-nav-group="${esc(g.label)}" ${open?'open':''}><summary>${esc(g.label)}${ico('down')}</summary><div class="nav-group-links">${items.map(([k,t,ic])=>`<a class="nav-link ${k===active?'active':''}" href="#${k}" ${k===active?'aria-current="page"':''}>${ico(ic)}<span>${t}</span>${k==='reminders'?`<span class="count">${DEMO.tasks.filter(t=>!t.done).length}</span>`:''}</a>`).join('')}</div></details>`;
  }).join('');
 }
-function shell(content,key){return `<aside class="sidebar" id="sidebar"><a class="brand" href="#dashboard"><span class="brand-mark">A</span><span><strong>AAIE CRM</strong><small>留学服务管理</small></span></a><label class="nav-search">${ico('search')}<input id="nav-search" aria-label="查找业务功能" placeholder="查找业务功能" value="${esc(state.navQuery||'')}"><span class="key">/</span></label><nav aria-label="主要导航">${renderNavigation(key)}</nav><div class="sidebar-foot"><span class="preview-tag">演示数据 · 刷新恢复</span><a href="#portal/form">家长端预览 ${ico('external')}</a><a href="#coverage">业务功能地图 ${ico('grid')}</a></div></aside><div class="backdrop" data-action="close-menu"></div><div class="shell"><header class="topbar"><button class="icon-btn mobile-menu" data-action="menu" aria-label="打开导航" aria-expanded="false">${ico('menu')}</button><div class="crumb"><span>AAIE</span><span>/</span><strong>${esc(pageTitle(key))}</strong></div><form class="global-search" id="global-search">${ico('search')}<input name="q" aria-label="搜索学生" placeholder="搜索学生姓名、编号或学校"><span class="key">⌘ K</span></form><div class="top-right"><button class="icon-btn notification-btn" data-action="reminders" aria-label="查看提醒">${ico('bell')}<i class="dot"></i></button><label class="role-control"><span>角色预览</span><select class="role" id="role" aria-label="切换演示角色">${['管理员','顾问','签证专员','财务','内容人员','只读'].map(r=>`<option ${state.role===r?'selected':''}>${r}</option>`).join('')}</select></label><div class="userbox"><span class="avatar">${state.role==='管理员'?'A':state.role[0]}</span><span class="user-copy"><strong>演示用户</strong><small>${state.role}视图</small></span></div></div></header><main class="main" id="main" tabindex="-1">${content}${footer()}</main></div>`}
+function shell(content,key){return `<aside class="sidebar" id="sidebar"><a class="brand" href="#dashboard"><span class="brand-mark">A</span><span><strong>AAIE CRM</strong><small>留学服务管理</small></span></a><label class="nav-search">${ico('search')}<input id="nav-search" aria-label="查找业务功能" placeholder="查找业务功能" value="${esc(state.navQuery||'')}"><span class="key">/</span></label><nav aria-label="主要导航">${renderNavigation(key)}</nav><div class="sidebar-foot"><span class="preview-tag">演示数据 · 刷新恢复</span><a href="#portal/form">家长端预览 ${ico('external')}</a><a href="#coverage">业务功能地图 ${ico('grid')}</a></div></aside><div class="backdrop" data-action="close-menu"></div><div class="shell"><header class="topbar"><button class="icon-btn mobile-menu" data-action="menu" aria-label="打开导航" aria-expanded="false">${ico('menu')}</button><div class="crumb"><span>AAIE</span><span>/</span><strong>${esc(pageTitle(key))}</strong></div><form class="global-search" id="global-search">${ico('search')}<input name="q" aria-label="搜索学生" placeholder="搜索学生姓名、编号或学校"><span class="key">⌘ K</span></form><div class="top-right"><button class="icon-btn notification-btn" data-action="reminders" aria-label="查看提醒">${ico('bell')}<i class="dot"></i></button><label class="role-control"><span>角色预览</span><select class="role" id="role" aria-label="切换演示角色">${['管理员','经理','顾问','签证专员','财务','内容人员','只读'].map(r=>`<option ${state.role===r?'selected':''}>${r}</option>`).join('')}</select></label><div class="userbox"><span class="avatar">${state.role==='管理员'?'A':state.role[0]}</span><span class="user-copy"><strong>演示用户</strong><small>${state.role}视图</small></span></div></div></header><main class="main" id="main" tabindex="-1">${content}${footer()}</main></div>`}
 function head(title,desc,actions='',eyebrow=''){return `<div class="page-head"><div class="page-heading"><h1>${esc(title)}</h1><p>${esc(desc)}</p></div><div class="head-actions">${actions}</div></div>`}
 function metric(label,number,foot,ic='users',accent=false){return `<div class="metric ${accent?'accent':''}"><div class="caption">${label}${ico(ic)}</div><span class="number mono">${number}</span><div class="foot">${foot}</div></div>`}
 function tasksHTML(full=false){const tasks=DEMO.tasks.filter(t=>state.taskTab==='已完成'?t.done:!t.done&&(state.taskTab==='全部待办'||t.priority===state.taskTab));return `<div class="segmented" role="group" aria-label="待办筛选">${['全部待办','逾期','今日','已完成'].map(t=>`<button class="segment ${state.taskTab===t?'active':''}" data-action="task-tab" data-value="${t}">${t}<span>${DEMO.tasks.filter(x=>t==='已完成'?x.done:!x.done&&(t==='全部待办'||x.priority===t)).length}</span></button>`).join('')}</div>${tasks.length?tasks.map(t=>`<div class="task ${t.done?'done':''}"><button class="check" data-action="task-done" data-id="${t.id}" aria-label="${t.done?'恢复':'完成'}：${esc(t.title)}" ${!writable()?'disabled':''}>${t.done?'✓':''}</button><div class="task-copy"><a href="#${t.href}"><strong>${esc(t.title)}</strong></a><small>${esc(t.student)} <span style="padding:0 5px">·</span> ${esc(t.type)}</small></div><span class="due ${t.priority==='逾期'?'overdue':''}">${esc(t.due)}</span>${full?`<button class="text-btn" data-action="task-delay" data-id="${t.id}" ${!writable()?'disabled':''}>稍后提醒</button>`:''}<a href="#${t.href}" class="text-btn" aria-label="处理 ${esc(t.title)}">${ico('chevron')}</a></div>`).join(''):empty('当前分类暂无待办','查看全部','task-all')}`}
@@ -1947,7 +2009,7 @@ function action(a,el){const id=el.dataset.id,idx=Number(el.dataset.index),type=e
 }
 document.addEventListener('click',e=>{if(e.target.closest('.skip')){e.preventDefault();$('#main')?.focus();return}const el=e.target.closest('[data-action]');if(el){e.preventDefault();action(el.dataset.action,el)}const anchor=e.target.closest('a[href^="#"]');if(anchor&&$('#dialog').open)closeDialog()});
 document.addEventListener('input',e=>{if(e.target.id==='nav-search'){state.navQuery=e.target.value;filterNavigation(state.navQuery);return}if(e.target.id==='table-q'){const pos=e.target.selectionStart;state.q[state.route]=e.target.value;state.page[state.route]=1;render();const input=$('#table-q');input.focus();input.setSelectionRange(pos,pos)}});
-document.addEventListener('change',e=>{if(e.target.matches('[data-route-picker]')){location.hash=e.target.value;return}if(e.target.id==='role'){state.role=e.target.value;closeDialog();render();toast('已切换为'+state.role+'演示视图；不代表正式权限配置')}if(e.target.id==='table-filter'){state.filter[state.route]=e.target.value;state.page[state.route]=1;render()}if(e.target.matches('[data-select]')){e.target.checked?state.selected.add(e.target.dataset.select):state.selected.delete(e.target.dataset.select);const label=$('.result-count');if(label)label.textContent=label.textContent.replace(/已选 \d+/,'已选 '+state.selected.size)}if(e.target.matches('[data-select-all]')){document.querySelectorAll('[data-select]').forEach(x=>{x.checked=e.target.checked;x.checked?state.selected.add(x.dataset.select):state.selected.delete(x.dataset.select)});const label=$('.result-count');if(label)label.textContent=label.textContent.replace(/已选 \d+/,'已选 '+state.selected.size)}});
+document.addEventListener('change',e=>{if(e.target.matches('[data-route-picker]')){location.hash=e.target.value;return}if(e.target.id==='role'){state.role=e.target.value;state.stuBulkMode=false;state.stuSelected?.clear();closeDialog();render();toast('已切换为'+state.role+'演示视图；不代表正式权限配置')}if(e.target.id==='table-filter'){state.filter[state.route]=e.target.value;state.page[state.route]=1;render()}if(e.target.matches('[data-select]')){e.target.checked?state.selected.add(e.target.dataset.select):state.selected.delete(e.target.dataset.select);const label=$('.result-count');if(label)label.textContent=label.textContent.replace(/已选 \d+/,'已选 '+state.selected.size)}if(e.target.matches('[data-select-all]')){document.querySelectorAll('[data-select]').forEach(x=>{x.checked=e.target.checked;x.checked?state.selected.add(x.dataset.select):state.selected.delete(x.dataset.select)});const label=$('.result-count');if(label)label.textContent=label.textContent.replace(/已选 \d+/,'已选 '+state.selected.size)}});
 document.addEventListener('submit',e=>{const f=e.target;if(!['dialog-form','global-search','portal-form','portal-plan','portal-sign'].includes(f.id))return;e.preventDefault();if(!f.reportValidity())return;const data=Object.fromEntries(new FormData(f));if(f.id==='global-search'){state.q.students=data.q;state.page.students=1;if(location.hash==='#students')render();else location.hash='students';return}if(f.id==='portal-form'){Object.assign(parentState(f.dataset.student,f.dataset.kind).draft,data);parentState(f.dataset.student,f.dataset.kind).submitted=true;audit('家长资料演示提交');render();toast('演示资料已提交，正式建档未执行');return}if(f.id==='portal-sign'){parentState(f.dataset.student,'contract').signed=true;audit('家长合同演示签署');render();toast('已完成演示签署，不产生真实签署效力');return}if(f.id==='portal-plan'){const selected=new FormData(f).getAll('school').map(Number);if(!selected.length){toast('请至少选择一所学校');return}const p=planState(f.dataset.student);p.confirmed=true;p.selected=selected;p.note=data.note;audit('家长确认学校方案（演示）');render();toast('方案已确认；正式申请尚未递交');return}
  const ctx=dialogContext||{};if(!writable()){toast('当前为只读角色');return}
  if(ctx.kind==='student'){const old=studentById(ctx.id);if(old)Object.assign(old,data,{avatar:data.name[0]});else{const sid='D2026'+String(DEMO.students.length+1).padStart(3,'0');DEMO.students.unshift({id:sid,...data,avatar:data.name[0],stage:'资料建档',school:'待确认',updated:'04/11/2026'})}audit((old?'编辑':'新建')+'学生：'+data.name);closeDialog();if(old){render()}else{state.q.students='';state.filter.students='';state.page.students=1;location.hash='students';render()}toast('学生演示档案已保存');return}
@@ -1968,6 +2030,199 @@ window.addEventListener('hashchange',()=>{if($('#dialog').open)closeDialog();sta
 document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('#global-search input')?.focus()}if(e.key==='/'&&!e.metaKey&&!e.ctrlKey&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){e.preventDefault();$('#nav-search')?.focus()}if(e.key==='Escape'){$('#sidebar')?.classList.remove('open');$('.mobile-menu')?.setAttribute('aria-expanded','false')}});
 $('#dialog').addEventListener('click',e=>{if(e.target===$('#dialog')){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeDialog()}});
 render();
+
+</script><script>
+'use strict';
+
+const STU_XLSX_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+const STU_XLSX_SHEET = '学生信息表';
+const STU_XLSX_XMLNS = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+const STU_XLSX_RELNS = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+
+function stuDownloadFile(name, body, type) {
+  const url = URL.createObjectURL(new Blob([body], { type }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function stuZipStored(files) {
+  const encoder = new TextEncoder();
+  const parts = [];
+  const directory = [];
+  let offset = 0;
+  let directorySize = 0;
+  for (const [path, content] of Object.entries(files)) {
+    const name = encoder.encode(path);
+    const data = encoder.encode(content);
+    let crc = 0xffffffff;
+    for (const value of data) {
+      crc ^= value;
+      for (let bit = 0; bit < 8; bit++) crc = (crc >>> 1) ^ (0xedb88320 & -(crc & 1));
+    }
+    crc = (crc ^ 0xffffffff) >>> 0;
+    const local = new DataView(new ArrayBuffer(30));
+    const entry = new DataView(new ArrayBuffer(46));
+    local.setUint32(0, 0x04034b50, true);
+    local.setUint16(4, 20, true);
+    local.setUint32(14, crc, true);
+    local.setUint32(18, data.length, true);
+    local.setUint32(22, data.length, true);
+    local.setUint16(26, name.length, true);
+    entry.setUint32(0, 0x02014b50, true);
+    entry.setUint16(4, 20, true);
+    entry.setUint16(6, 20, true);
+    entry.setUint32(16, crc, true);
+    entry.setUint32(20, data.length, true);
+    entry.setUint32(24, data.length, true);
+    entry.setUint16(28, name.length, true);
+    entry.setUint32(42, offset, true);
+    parts.push(local.buffer, name, data);
+    directory.push(entry.buffer, name);
+    offset += local.byteLength + name.length + data.length;
+    directorySize += entry.byteLength + name.length;
+  }
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true);
+  end.setUint16(8, directory.length / 2, true);
+  end.setUint16(10, directory.length / 2, true);
+  end.setUint32(12, directorySize, true);
+  end.setUint32(16, offset, true);
+  return new Blob([...parts, ...directory, end.buffer], { type: STU_XLSX_TYPE });
+}
+
+function stuWorkbook(values = {}) {
+  const contentTypes = 'http://schemas.openxmlformats.org/package/2006/content-types';
+  const packageRels = 'http://schemas.openxmlformats.org/package/2006/relationships';
+  const rows = [
+    ['AAIE 学生信息导入模板'],
+    ['填写说明', '请只填写 E 列。日期使用 YYYY-MM-DD。'],
+    ['分区', '中文字段', '系统字段', '必填', '家长/学生填写', '可选项'],
+    ...Object.entries(STU_FIELD_MAP).map(([key, meta]) => [
+      meta.sectionTitle, meta.label, key, meta.required ? '是' : '否',
+      Array.isArray(values[key]) ? values[key].join('、') : values[key] || '',
+      (meta.options || []).map((option) => option.split('|').at(-1)).join(' / '),
+    ]),
+  ];
+  const sheetRows = rows.map((row, index) => {
+    const rowNumber = index + 1;
+    return '<row r="' + rowNumber + '">' + row.map((value, col) =>
+      '<c t="inlineStr" r="' + 'ABCDEF'[col] + rowNumber + '"><is><t>' + esc(value) + '</t></is></c>').join('') + '</row>';
+  }).join('');
+  return stuZipStored({
+    '[Content_Types].xml': '<Types xmlns="' + contentTypes + '"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>',
+    '_rels/.rels': '<Relationships xmlns="' + packageRels + '"><Relationship Id="rId1" Type="' + STU_XLSX_RELNS + '/officeDocument" Target="xl/workbook.xml"/></Relationships>',
+    'xl/workbook.xml': '<workbook xmlns="' + STU_XLSX_XMLNS + '" xmlns:r="' + STU_XLSX_RELNS + '"><sheets><sheet name="' + STU_XLSX_SHEET + '" sheetId="1" r:id="rId1"/></sheets></workbook>',
+    'xl/_rels/workbook.xml.rels': '<Relationships xmlns="' + packageRels + '"><Relationship Id="rId1" Type="' + STU_XLSX_RELNS + '/worksheet" Target="worksheets/sheet1.xml"/></Relationships>',
+    'xl/worksheets/sheet1.xml': '<worksheet xmlns="' + STU_XLSX_XMLNS + '"><sheetViews><sheetView workbookViewId="0"><pane ySplit="3" topLeftCell="A4" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="1" width="19" customWidth="1"/><col min="2" max="3" width="29" customWidth="1"/><col min="5" max="6" width="42" customWidth="1"/></cols><sheetData>' + sheetRows + '</sheetData></worksheet>',
+  });
+}
+
+async function stuReadWorkbook(file) {
+  const limit = 4 * 1024 * 1024;
+  if (!file || !/\.xlsx$/i.test(file.name) || file.size > limit) throw new Error('请选择不超过 4 MB 的 .xlsx 建档模板。');
+  const buffer = await file.arrayBuffer();
+  const view = new DataView(buffer);
+  const decoder = new TextDecoder();
+  const bad = () => new Error('无法读取 Excel 文件。请检查文件是否为有效的 AAIE 建档模板。');
+  let end = buffer.byteLength - 22;
+  while (end >= Math.max(0, buffer.byteLength - 65557)) {
+    if (view.getUint32(end, true) === 0x06054b50 && end + 22 + view.getUint16(end + 20, true) === buffer.byteLength) break;
+    end--;
+  }
+  if (end < Math.max(0, buffer.byteLength - 65557)) throw bad();
+  const count = view.getUint16(end + 10, true);
+  let offset = view.getUint32(end + 16, true);
+  if (!count || count > 500 || offset >= end) throw bad();
+  const entries = new Map();
+  for (let index = 0; index < count; index++) {
+    if (offset + 46 > end || view.getUint32(offset, true) !== 0x02014b50) throw bad();
+    const nameLength = view.getUint16(offset + 28, true);
+    const next = offset + 46 + nameLength + view.getUint16(offset + 30, true) + view.getUint16(offset + 32, true);
+    if (next > end) throw bad();
+    const name = decoder.decode(new Uint8Array(buffer, offset + 46, nameLength));
+    entries.set(name, { method: view.getUint16(offset + 10, true), length: view.getUint32(offset + 20, true),
+      size: view.getUint32(offset + 24, true), start: view.getUint32(offset + 42, true) });
+    offset = next;
+  }
+  const documentAt = async (name) => {
+    const entry = entries.get(name);
+    if (!entry || entry.size > limit || entry.start + 30 > end || view.getUint32(entry.start, true) !== 0x04034b50) throw bad();
+    const start = entry.start + 30 + view.getUint16(entry.start + 26, true) + view.getUint16(entry.start + 28, true);
+    if (start + entry.length > end) throw bad();
+    const content = new Uint8Array(buffer, start, entry.length);
+    let decoded;
+    if (entry.method === 0 && entry.length === entry.size) decoded = decoder.decode(content);
+    else if (entry.method === 8) {
+      const reader = new Blob([content]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
+      const chunks = [];
+      let bytes = 0;
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        bytes += value.length;
+        if (bytes > entry.size || bytes > limit) { await reader.cancel(); throw bad(); }
+        chunks.push(value);
+      }
+      if (bytes !== entry.size) throw bad();
+      decoded = await new Blob(chunks).text();
+    } else throw bad();
+    const doc = new DOMParser().parseFromString(decoded, 'application/xml');
+    if (doc.doctype || doc.querySelector('parsererror')) throw bad();
+    return doc;
+  };
+  const workbook = await documentAt('xl/workbook.xml');
+  const sheet = [...workbook.getElementsByTagNameNS('*', 'sheet')].find((node) => node.getAttribute('name') === STU_XLSX_SHEET);
+  if (!sheet) throw new Error('模板中找不到“学生信息表”工作表。');
+  const relationships = await documentAt('xl/_rels/workbook.xml.rels');
+  const relationId = sheet.getAttributeNS(STU_XLSX_RELNS, 'id');
+  const target = [...relationships.getElementsByTagNameNS('*', 'Relationship')]
+    .find((node) => node.getAttribute('Id') === relationId && node.getAttribute('TargetMode') !== 'External')
+    ?.getAttribute('Target') || '';
+  const path = target.startsWith('/') ? target.slice(1) : 'xl/' + target;
+  if (!/^xl\/worksheets\/[\w.-]+\.xml$/.test(path)) throw bad();
+
+  const worksheet = await documentAt(path);
+  const shared = entries.has('xl/sharedStrings.xml')
+    ? [...(await documentAt('xl/sharedStrings.xml')).getElementsByTagNameNS('*', 'si')].map((node) =>
+      [...node.getElementsByTagNameNS('*', 't')].map((text) => text.textContent).join('')) : [];
+  const valueOf = (cell) => {
+    if (!cell) return '';
+    const type = cell.getAttribute('t');
+    const value = cell.getElementsByTagNameNS('*', 'v')[0]?.textContent || '';
+    if (type === 's') return shared[Number(value)] || '';
+    if (type === 'inlineStr') return [...cell.getElementsByTagNameNS('*', 't')].map((node) => node.textContent).join('');
+    return value;
+  };
+  const values = new Map();
+  for (const row of worksheet.getElementsByTagNameNS('*', 'row')) {
+    const number = Number(row.getAttribute('r'));
+    if (number < 4) continue;
+    const cells = [...row.getElementsByTagNameNS('*', 'c')];
+    const field = valueOf(cells.find((cell) => cell.getAttribute('r') === 'C' + number)).trim();
+    if (Object.hasOwn(STU_FIELD_MAP, field)) values.set(field, valueOf(cells.find((cell) => cell.getAttribute('r') === 'E' + number)).trim());
+  }
+  if (values.size < Math.max(10, Math.floor(Object.keys(STU_FIELD_MAP).length / 2))) {
+    throw new Error('模板的系统字段缺失或已被修改。');
+  }
+  const form = new FormData();
+  for (const [key, text] of values) {
+    const meta = STU_FIELD_MAP[key];
+    const options = (meta.options || []).map((option) => option.split('|'));
+    const optionValue = (raw) => options.find(([value, label]) => value === raw || label === raw)?.[0] || raw;
+    if (meta.type === 'checkbox') {
+      text.split(/[,，;；、\n]+/).map((part) => part.trim()).filter(Boolean).forEach((part) => form.append(key, optionValue(part)));
+    } else if (meta.type === 'date' && /^\d{4,5}$/.test(text)) {
+      const date = new Date(Date.UTC(1899, 11, 30) + Number(text) * 86400000);
+      form.set(key, stuIsoToAu(date.toISOString()));
+    } else {
+      form.set(key, meta.type === 'date' && /^\d{4}-\d{2}-\d{2}$/.test(text) ? stuIsoToAu(text) : optionValue(text));
+    }
+  }
+  return form;
+}
 
 </script><script>
 /* Student management module — aligned with the CRM source business flow.
@@ -1994,6 +2249,22 @@ const STU_FILTER_DEFAULTS = {
   q: '', sort: 'recent', stage: '', lifecycle_type: '', consultant: '', year_level: '',
   alert: '', contract_status: '', parent_form: '', created_from: '', created_to: '', updated_from: '', updated_to: '',
 };
+const STU_WORKBENCH_STAGES = [
+  ['not_started', '尚未开始申请'], ['01_parent_form', '等待家长填写表单'],
+  ['02_contract_creation', '等待建立合同'], ['03_contract_signature', '等待家长签合同'],
+  ['04_school_plan_creation', '等待制作学校方案'], ['05_plan_confirmation', '等待家长确认方案'],
+  ['06_school_application_submission', '等待递交学校申请'], ['07_school_response', '等待学校回复'],
+  ['08_offer_acceptance', '等待家长接受 Offer'], ['09_waiting_coe', '等待 COE'],
+  ['10_visa_submission', '等待递交 Visa'], ['11_visa_result', '等待 Visa 结果'],
+  ['granted', '已下签'], ['refused', '已拒签'], ['closed', '申请已结案'],
+];
+const STU_WORKBENCH_LABELS = Object.fromEntries(STU_WORKBENCH_STAGES);
+const STU_FIXTURE_STAGE_KEYS = [
+  'not_started', '03_contract_signature', '06_school_application_submission', '04_school_plan_creation',
+  '07_school_response', '07_school_response', '08_offer_acceptance', '08_offer_acceptance', '10_visa_submission',
+  '10_visa_submission', '10_visa_submission', '11_visa_result', 'granted',
+];
+
 const STU_SORT_OPTIONS = [
   ['recent', '最近更新'], ['created', '创建时间'], ['student_name', '学生姓名'], ['student_id', 'Student ID'],
   ['stage', '当前阶段'], ['consultant', '负责顾问'], ['waiting', '等待家长'], ['risk', '风险优先'],
@@ -2012,6 +2283,11 @@ const STU_PLAN_SECTOR_LABELS = { public: '公校', private: '私校', unclassifi
 const STU_PLAN_RESULT_LABELS = Object.fromEntries(STU_PLAN_RESULT_OPTIONS);
 const STU_REVENUE_STREAM = { school_education: '中小学', higher_education: '高等教育' };
 const STU_REVENUE_CYCLE = { initial: '初始申请', transfer: '转学', progression: '升学' };
+const STU_VISA_ONLY_TABS = new Set(['profile', 'applications', 'contracts', 'visa', 'history', 'reminders', 'revenue']);
+const STU_CYCLE_DECISIONS = {
+  initial: { title: '合同要求', choices: [['required', '需要签合同'], ['optional', '无需签合同']] },
+  progression: { title: '升学 Offer 回传', choices: [['required', '待回传'], ['returned', '已回传'], ['optional', '学校不要求回传']] },
+};
 
 const STU_PARENT_SUBMISSIONS = [
   {
@@ -2089,7 +2365,7 @@ function stuFilteredStudents() {
   const q = String(f.q || '').trim().toLowerCase();
   let rows = DEMO.students.filter((s) => {
     if (q && ![s.id, s.name, s.english, s.school, s.owner, s.email, s.phone, s.grade].join(' ').toLowerCase().includes(q)) return false;
-    if (f.stage && s.stage !== f.stage) return false;
+    if (f.stage && stuWorkbenchStage(s) !== f.stage) return false;
     if (f.lifecycle_type && s.lifecycle !== f.lifecycle_type) return false;
     if (f.consultant && s.owner !== f.consultant) return false;
     if (f.year_level && s.grade !== f.year_level) return false;
@@ -2106,7 +2382,8 @@ function stuFilteredStudents() {
       case 'created': return String(b.created_at).localeCompare(String(a.created_at));
       case 'student_name': return byNumber(a.name, b.name);
       case 'student_id': return byNumber(a.id, b.id);
-      case 'stage': return b.stage_index - a.stage_index;
+      case 'stage': return STU_WORKBENCH_STAGES.findIndex(([key]) => key === stuWorkbenchStage(b))
+        - STU_WORKBENCH_STAGES.findIndex(([key]) => key === stuWorkbenchStage(a));
       case 'consultant': return byNumber(a.owner, b.owner) || byNumber(a.id, b.id);
       case 'waiting': {
         const ca = stuAlerts(a).filter((x) => x.level === 'waiting').length;
@@ -2183,7 +2460,27 @@ function stuEmpty(text) {
   return `<div class="empty">${ico('folder')}<p>${esc(text)}</p></div>`;
 }
 function stuBadge(value) { return badge(value); }
-function stuWritable() { return writable(); }
+function stuWritable() { return ['管理员', '经理', '顾问'].includes(state.role); }
+function stuDeleteAllowed() { return ['管理员', '经理'].includes(state.role); }
+function stuWithdrawAllowed(s) {
+  return stuDeleteAllowed() || (state.role === '顾问' && s?.owner === '陈顾问');
+}
+function stuCanWriteAction(action) {
+  if (action.startsWith('delete-') || ['bulk-delete', 'bulk-delete-confirm', 'restore-student', 'contract-delete'].includes(action)) return stuDeleteAllowed();
+  if (action.startsWith('visa-')) return ['管理员', '经理', '顾问', '签证专员'].includes(state.role);
+  if (action.startsWith('material-') || action.startsWith('doc-review')) return stuWritable() || state.role === '签证专员';
+  if (action.startsWith('payment-')) return ['管理员', '经理', '财务'].includes(state.role);
+  if (action.startsWith('contract-')) return ['管理员', '经理', '顾问', '财务'].includes(state.role);
+  if (action.startsWith('coe-') || action.startsWith('note-')) return stuWritable() || state.role === '签证专员';
+  return stuWritable();
+}
+
+const STU_READ_ACTIONS = new Set([
+  'close', 'page-prev', 'page-next', 'reset-filters', 'stu-stage', 'stu-quick', 'stu-chip', 'stu-adv-toggle',
+  'offer-file', 'payment-proof', 'coe-file', 'visa-file', 'homestay-view', 'doc-review', 'download-demo',
+  'docx-download', 'copy-link', 'cycle-select', 'contract-preview', 'contract-download',
+  'plan-preview', 'plan-download', 'material-view', 'form-section',
+]);
 
 function stuPlanCurrent(s) {
   return (stuDetail(s.id)?.plans || []).filter((p) => p.is_current);
@@ -2207,7 +2504,9 @@ function stuOfferSummary(s) {
   if (accepted) return '已接受 · ' + accepted.school_name;
   return (STU_OFFER_STATUS[offers[0].status] || offers[0].status) + ' · ' + offers[0].school_name;
 }
-function stuParentFormLabel(s) { return s.parent_form === 'Pending' ? '待提交' : '已提交'; }
+function stuParentFormLabel(s) {
+  return { Pending: '待提交', Submitted: '已提交', Invalidated: '链接已失效' }[s.parent_form] || '尚未生成';
+}
 function stuMaterialsLabel(s) {
   const d = stuDetail(s.id);
   if (!d) return '—';
@@ -2215,9 +2514,34 @@ function stuMaterialsLabel(s) {
 }
 
 /* ---------------- student list ---------------- */
+function stuWorkbenchStage(s) {
+  const d = stuDetail(s.id);
+  const cycle = d ? stuCycles(s, d).at(-1) : null;
+  if (cycle?.reason) return 'closed';
+  const visa = d?.visas.find((row) => !row.existing && ['granted', 'refused'].includes(row.visa_status));
+  if (visa) return visa.visa_status;
+  const fixtureStage = STU_FIXTURE_STAGE_KEYS[s.stage_index] || 'not_started';
+  if (!d || s.stage_index >= 4) return fixtureStage;
+  if (s.parent_form === 'Pending') return '01_parent_form';
+  const plan = d.plans.find((row) => row.is_current);
+  if (plan?.confirmed_schools.some((school) => school.submitted)) return '07_school_response';
+  if (plan?.status === 'confirmed') return '06_school_application_submission';
+  if (plan) return '05_plan_confirmation';
+  if (d.contracts.some((row) => row.status === 'FullyExecuted') || cycle?.decision?.value === 'optional') {
+    return '04_school_plan_creation';
+  }
+  if (d.contracts.some((row) => row.status === 'Sent')) return '03_contract_signature';
+  if (s.parent_form === 'Submitted' || d.contracts.some((row) => row.status === 'Draft')) return '02_contract_creation';
+  return fixtureStage;
+}
+function stuWorkbenchStageLabel(s) { return STU_WORKBENCH_LABELS[stuWorkbenchStage(s)]; }
+
 function stuStageCounts() {
   const counts = {};
-  DEMO.students.forEach((s) => { counts[s.stage] = (counts[s.stage] || 0) + 1; });
+  DEMO.students.forEach((s) => {
+    const key = stuWorkbenchStage(s);
+    counts[key] = (counts[key] || 0) + 1;
+  });
   return counts;
 }
 function stuAdvancedCount(f) {
@@ -2234,7 +2558,7 @@ function stuFilterChips(f) {
   const chips = [];
   const push = (label, key) => chips.push({ label, key });
   if (f.q) push('搜索：' + f.q, 'q');
-  if (f.stage) push('阶段：' + f.stage, 'stage');
+  if (f.stage) push('阶段：' + (STU_WORKBENCH_LABELS[f.stage] || f.stage), 'stage');
   if (f.parent_form) push('表单待提交', 'parent_form');
   if (f.alert) push((STU_ALERT_OPTIONS.find((x) => x[0] === f.alert) || ['', f.alert])[1], 'alert');
   if (f.lifecycle_type) push('业务：' + ({ initial: '新申请', transfer: '转学', progression: '升学' }[f.lifecycle_type] || f.lifecycle_type), 'lifecycle_type');
@@ -2251,7 +2575,9 @@ function stuSummaryAction(label, value, foot, tone, key, val, active) {
   return `<button type="button" class="stu-summary-card ${tone} ${active ? 'is-active' : ''}" data-stu="stu-quick" data-key="${key}" data-value="${val}" aria-pressed="${active}"><small>${esc(label)}</small><strong>${value}</strong><span>${esc(foot)}</span></button>`;
 }
 function students() {
-  if (route().split('/')[1] === 'deleted') return stuDeletedPage();
+  const view = route().split('/')[1];
+  if (view === 'deleted') return stuDeleteAllowed() ? stuDeletedPage() : denied();
+  if (view === 'withdrawn') return stuWithdrawnPage();
   const f = stuFilters();
   const rows = stuFilteredStudents();
   const perPage = 10;
@@ -2262,17 +2588,23 @@ function students() {
   const risk = rows.filter((s) => stuHasAlert(s, 'risk')).length;
   const pendingForm = rows.filter((s) => s.parent_form === 'Pending').length;
   const selected = stuSelected();
+  const bulkMode = stuDeleteAllowed() && !!state.stuBulkMode;
   const activeAdvanced = stuAdvancedCount(f);
   const advOpen = !!state.stuAdvOpen;
   const stageCounts = stuStageCounts();
   const chips = stuFilterChips(f);
   const toolbar = `<div class="stu-toolbar">
-    ${stuBtn(ico('plus') + ' 新建学生', 'new-student', 'primary', !stuWritable() ? 'disabled' : '')}
-    ${stuBtn('生成家长表单链接', 'parent-link')}
-    ${stuBtn('从家长表单建档', 'from-parent')}
-    ${stuBtn('下载 Excel 模板', 'excel-template')}
-    ${stuBtn('已删除学生', 'deleted-students')}
-    ${stuBtn('Excel 导入', 'excel-import')}
+    ${stuWritable() ? stuBtn(ico('plus') + ' 新建学生', 'new-student', 'primary') : ''}
+    <details class="stu-management-menu">
+      <summary class="btn">建档与管理 ${ico('chevron')}</summary>
+      <div class="stu-management-options">
+        ${stuWritable() ? stuBtn('生成家长表单链接', 'parent-link') + stuBtn('从家长表单建档', 'from-parent')
+          + stuBtn('下载 Excel 模板', 'excel-template') + stuBtn('Excel 导入', 'excel-import') : ''}
+        ${stuDeleteAllowed() ? stuLink('已删除学生', 'students/deleted') : ''}
+        ${stuLink('已终止申请', 'students/withdrawn')}
+      </div>
+    </details>
+    ${stuDeleteAllowed() ? stuBtn(bulkMode ? '退出批量管理' : '批量管理', 'bulk-toggle', '', `aria-pressed="${bulkMode}"`) : ''}
   </div>`;
   const advanced = `<div class="stu-advanced-panel" id="stu-advanced-panel">
       <div class="stu-filter-grid">
@@ -2305,9 +2637,11 @@ function students() {
       ${advOpen ? advanced : ''}
       ${chips.length ? `<div class="stu-chips">${chips.map((c) => `<button type="button" class="stu-chip" data-stu="stu-chip" data-key="${c.key}" aria-label="移除筛选：${esc(c.label)}">${esc(c.label)}<span class="stu-chip-x" aria-hidden="true">×</span></button>`).join('')}<button type="button" class="stu-chip-clear" data-stu="reset-filters">清除全部</button></div>` : ''}
     </form>
+    <label class="stu-stage-mobile">申请阶段${stuSelect('workbench_stage', f.stage,
+      [['', '全部阶段'], ...STU_WORKBENCH_STAGES], 'data-stu-stage-mobile')}</label>
     <div class="stu-stagebar" role="group" aria-label="按申请阶段筛选">
       <button type="button" class="stu-stage ${!f.stage ? 'is-active' : ''}" data-stu="stu-stage" data-value="" aria-pressed="${!f.stage}" title="全部 ${DEMO.students.length} 位学生">全部阶段<span class="stu-stage-n">${DEMO.students.length}</span></button>
-      ${STU_STAGES.map((st, i) => `<button type="button" class="stu-stage ${f.stage === st ? 'is-active' : ''}" data-stu="stu-stage" data-value="${esc(st)}" aria-pressed="${f.stage === st}" title="${esc(st)} · ${stageCounts[st] || 0} 位学生"><span class="stu-stage-order">${String(i + 1).padStart(2, '0')}</span>${esc(st)}</button>`).join('')}
+      ${STU_WORKBENCH_STAGES.map(([key, label]) => `<button type="button" class="stu-stage ${f.stage === key ? 'is-active' : ''}" data-stu="stu-stage" data-value="${key}" aria-pressed="${f.stage === key}" title="${esc(label)} · ${stageCounts[key] || 0} 位学生">${esc(label)}</button>`).join('')}
     </div>
   </section>`;
   const summary = `<div class="stu-summary stu-list-summary" aria-label="筛选结果摘要">
@@ -2316,21 +2650,15 @@ function students() {
     ${stuSummaryAction('风险提醒', risk, '缺材料、签证到期', 'danger', 'alert', 'risk', f.alert === 'risk')}
     ${stuSummaryAction('表单待提交', pendingForm, '家长表单尚未提交', 'warn', 'parent_form', 'pending', f.parent_form === 'pending')}
   </div>`;
-  const bulk = `<div class="stu-bulk">
-    <label class="stu-check"><input type="checkbox" data-stu-select-all ${pageRows.length && pageRows.every((s) => selected.has(s.id)) ? 'checked' : ''}> 本页全选</label>
-    <span class="result-count">已选 ${selected.size}</span>
-    <div class="stu-bulk-actions">
-      ${stuBtn('分配顾问', 'bulk-assign', 'small', 'disabled')}
-      ${stuBtn('导出选中', 'bulk-export', 'small', 'disabled')}
-      ${stuBtn('标记等待/提醒', 'bulk-remind', 'small', 'disabled')}
-      ${stuBtn('批量删除', 'bulk-delete', 'small danger', selected.size ? '' : 'disabled')}
-    </div>
-    <span class="stu-bulk-note" title="Admin / Manager 可批量软删除；删除后可在已删除学生中恢复">${ico('info')}</span>
-  </div>`;
-  const table = `<div class="table-wrap stu-list-table" tabindex="0" aria-label="学生列表，可横向滚动">
+  const bulk = bulkMode ? `<div class="stu-bulk">
+    <label class="stu-check"><input type="checkbox" data-stu-select-all ${rows.length && rows.every((s) => selected.has(s.id)) ? 'checked' : ''}> 全选当前筛选结果</label>
+    <span class="result-count" role="status">已选 ${selected.size}</span>
+    ${stuBtn('批量删除', 'bulk-delete', 'small danger', selected.size ? '' : 'disabled')}
+  </div>` : '';
+  const table = `<div class="table-wrap stu-list-table ${bulkMode ? 'is-bulk' : ''}" tabindex="0" aria-label="学生列表，可横向滚动">
     <table><thead><tr>
-      <th class="stu-col-check"><input type="checkbox" data-stu-select-all ${pageRows.length && pageRows.every((s) => selected.has(s.id)) ? 'checked' : ''} aria-label="选择本页学生"></th>
-      <th>学生号</th><th>学生名</th><th>申请阶段</th><th>最终确认学校</th><th>申请年级</th><th>建档时间</th><th>Offer开学时间</th><th>下签时间</th><th class="stu-col-ops">操作</th>
+      ${bulkMode ? '<th class="stu-col-check">选择</th>' : ''}
+      <th>学生号</th><th>学生名</th><th>申请阶段</th><th>最终确认学校</th><th>申请年级</th><th>申请入学时间</th><th>Offer开学时间</th><th>下签时间</th><th class="stu-col-ops">操作</th>
     </tr></thead><tbody>${pageRows.length ? pageRows.map((s, idx) => {
       const alerts = stuAlerts(s);
       const riskN = alerts.filter((a) => a.level === 'risk').length;
@@ -2343,23 +2671,22 @@ function students() {
       const school = stuFinalSchool(s);
       const tone = ['', 'sage', 'blue', 'rose'][idx % 4];
       return `<tr data-id="${esc(s.id)}">
-      <td class="stu-td-check"><input type="checkbox" data-stu-select="${esc(s.id)}" ${selected.has(s.id) ? 'checked' : ''} aria-label="选择 ${esc(s.name)}"></td>
+      ${bulkMode ? `<td class="stu-td-check"><input type="checkbox" data-stu-select="${esc(s.id)}" ${selected.has(s.id) ? 'checked' : ''} aria-label="选择 ${esc(s.name)}"></td>` : ''}
       <td class="stu-td-id" data-label="学生号"><a class="stu-id-link" href="#student/${esc(s.id)}/profile">${esc(s.id)}</a></td>
       <td class="stu-td-name" data-label="学生"><div class="student-cell"><span class="avatar ${tone}">${esc(s.avatar || s.name[0])}</span><div><div class="stu-name-line"><strong>${esc(s.name)}</strong>${flag}</div><small>${esc(s.english)} · ${esc(stuLifecycleLabel(s.lifecycle))}</small></div></div></td>
-      <td class="stu-td-stage" data-label="申请阶段"><span class="stu-stage-tag"><i></i>${esc(s.stage)}</span></td>
+      <td class="stu-td-stage" data-label="申请阶段"><span class="stu-stage-tag"><i></i>${esc(stuWorkbenchStageLabel(s))}</span></td>
       <td class="stu-td-school" data-label="最终确认学校"><span class="stu-school" title="${esc(school)}">${esc(school.replace('（虚构）', ''))}</span></td>
       <td class="stu-td-grade" data-label="申请年级">${esc(s.grade)}</td>
-      <td class="stu-td-created" data-label="建档时间"><span class="stu-date">${esc(stuIsoToAu(s.created_at))}</span></td>
+      <td class="stu-td-created" data-label="申请入学时间"><span class="stu-date">${esc(s.intake || '未记录')}</span></td>
       <td class="stu-td-offer" data-label="Offer开学时间"><span class="stu-date">${esc(s.offer_course_start || '—')}</span></td>
       <td class="stu-td-visa" data-label="下签时间"><span class="stu-date">${esc(s.visa_grant_date || '—')}</span></td>
-      <td class="stu-td-ops"><div class="stu-row-actions">${stuLink('查看档案', 'student/' + s.id + '/profile', 'stu-op')}${stuBtn('编辑', 'edit-student', 'stu-op', `data-id="${s.id}"`)}${stuBtn('删除', 'delete-student', 'stu-op danger', `data-id="${s.id}"`)}</div></td>
+      <td class="stu-td-ops"><div class="stu-row-actions">${stuLink('查看档案', 'student/' + s.id + '/profile', 'stu-op')}${stuWritable() ? stuBtn('编辑', 'edit-student', 'stu-op', `data-id="${s.id}"`) : ''}${stuDeleteAllowed() ? stuBtn('删除', 'delete-student', 'stu-op danger', `data-id="${s.id}"`) : ''}</div></td>
     </tr>`;
-    }).join('') : `<tr><td colspan="10"><div class="stu-empty">${ico('search')}<strong>没有符合条件的学生</strong><p>换个关键词，或清除当前筛选。</p><button class="btn small" type="button" data-stu="reset-filters">清除筛选</button></div></td></tr>`}</tbody></table>
+    }).join('') : `<tr><td colspan="${bulkMode ? 10 : 9}"><div class="stu-empty">${ico('search')}<strong>没有符合条件的学生</strong><p>换个关键词，或清除当前筛选。</p><button class="btn small" type="button" data-stu="reset-filters">清除筛选</button></div></td></tr>`}</tbody></table>
   </div>`;
   const pager = `<div class="stu-pager"><span>共 ${rows.length} 条 · 第 ${state.stuPage} / ${pages} 页</span><div>${stuBtn('上一页', 'page-prev', 'small', state.stuPage <= 1 ? 'disabled' : '')}${stuBtn('下一页', 'page-next', 'small', state.stuPage >= pages ? 'disabled' : '')}</div></div>`;
-  return head('学生管理', '查找学生，查看办理进度，直接推进下一步。', '', 'STUDENTS / 学生全生命周期')
-    + toolbar + filter + summary + `<section class="card stu-list-card">${bulk}${table}${pager}</section>`
-    + `<p class="demo-note">13 名虚构学生，覆盖全部 13 个办理阶段；刷新页面恢复初始数据。</p>`;
+  return `<div class="page-head stu-workbench-head"><div class="page-heading"><h1>学生管理</h1><p>${rows.length} 名学生</p></div>${toolbar}</div>` + filter + summary + `<section class="card stu-list-card">${bulk}${table}${pager}</section>`
+    + `<p class="demo-note">使用虚构学生数据。刷新页面恢复初始状态。</p>`;
 }
 
 function stuDeletedPage() {
@@ -2372,23 +2699,161 @@ function stuDeletedPage() {
 }
 
 /* ---------------- student detail ---------------- */
+function stuCycles(s, d) {
+  if (!d.cycles) {
+    const finished = s.stage === '签证下签或拒签';
+    d.cycles = [{ id: '1', type: s.lifecycle, status: finished ? 'closed' : 'active', stage: s.stage }];
+  }
+  return d.cycles;
+}
+
+function stuCurrentCycle(s, d) {
+  const cycles = stuCycles(s, d);
+  return cycles.find((cycle) => cycle.id === state.stuCycle?.[s.id]) || cycles.at(-1);
+}
+
+function stuCycleHistory(d, label, before, after) {
+  d.history.unshift({
+    id: 'LOG-' + Date.now() + '-' + d.history.length, changed_at: stuIsoToday() + 'T11:00:00',
+    user: state.role, section: '申请周期', field: label, before, after,
+  });
+}
+
+function stuCloseCycle(s, d, cycle, rawReason) {
+  const reason = rawReason.trim();
+  if (!stuWithdrawAllowed(s)) return '只有负责顾问、经理或管理员可以终止申请。';
+  if (cycle?.status !== 'active') return '这轮申请目前无法终止。';
+  if (!reason || reason.length > 1000) return '请填写终止原因，最多 1000 字。';
+  Object.assign(cycle, { status: 'closed', reason, closedAt: stuIsoToday(), operator: state.role, stage: stuWorkbenchStageLabel(s) });
+  s.updated = stuIsoToday();
+  if (s.parent_form === 'Pending') s.parent_form = 'Invalidated';
+  stuParentLinks().filter((link) => link.student === s.id && link.status === 'Pending')
+    .forEach((link) => { link.status = 'Invalidated'; });
+  stuCycleHistory(d, '终止本轮申请', cycle.stage, reason);
+  audit('终止本轮申请 ' + s.name, s.id);
+  return '';
+}
+
+function stuWithdrawnPage() {
+  const records = DEMO.students.map((s) => ({
+    s, cycles: stuCycles(s, stuDetail(s.id)).filter((cycle) => cycle.reason).slice().reverse(),
+  })).filter(({ cycles }) => cycles.length);
+
+  return head('已终止申请', '累计 ' + records.length + ' 名学生', stuLink('返回学生列表', 'students'))
+    + `<section class="card"><div class="table-wrap"><table><thead><tr>
+      <th>学生号</th><th>学生</th><th>申请轮次</th><th>终止前阶段</th><th>终止时间</th><th>原因</th><th>操作人</th>
+    </tr></thead><tbody>${records.map(({ s, cycles: [cycle, ...history] }) => `<tr><td>${esc(s.id)}</td>
+      <td><a href="#student/${esc(s.id)}/history/${esc(cycle.id)}">${esc(s.name)}</a></td>
+      <td>第 ${esc(cycle.id)} 轮${history.length ? `<details><summary>查看往次终止</summary><ul>
+        ${history.map((row) => `<li><a href="#student/${esc(s.id)}/history/${esc(row.id)}">第 ${esc(row.id)} 轮</a> · ${esc(row.reason)}</li>`).join('')}
+        </ul></details>` : ''}</td><td>${esc(cycle.stage)}</td><td>${esc(stuIsoToAu(cycle.closedAt))}</td>
+      <td>${esc(cycle.reason)}</td><td>${esc(cycle.operator)}</td></tr>`).join('') ||
+      `<tr><td colspan="7">${stuEmpty('暂无已终止的申请')}</td></tr>`}</tbody></table></div></section>`;
+}
+
+function stuCyclePanel(s, d) {
+  const cycle = stuCurrentCycle(s, d);
+  const evidence = STU_CYCLE_DECISIONS[cycle.type];
+  const inProgress = cycle.status === 'active';
+  const offerSelected = d.offers.some((offer) => offer.accepted);
+  const mayRestart = !!cycle.reason && cycle === stuCycles(s, d).at(-1) && stuWithdrawAllowed(s);
+  const showDecision = inProgress && stuWritable() && evidence
+    && (cycle.type === 'initial' ? s.type !== '高等教育' : offerSelected);
+  const attrs = `data-id="${esc(s.id)}" data-key="${esc(cycle.id)}"`;
+  return `<section class="stu-cycle-panel" aria-label="申请周期">
+    <div class="stu-cycle-status">${ico('clock')}<div><strong>第 ${esc(cycle.id)} 轮 · ${esc(stuLifecycleLabel(cycle.type))}</strong>
+      <span>${esc(inProgress ? stuWorkbenchStageLabel(s) : cycle.stage)} · ${cycle.reason ? '已终止' : inProgress ? '正在办理' : '已结案'}</span></div></div>
+    <div class="stu-cycle-actions">
+      ${stuCycles(s, d).length > 1 ? `<label class="stu-cycle-picker">申请轮次
+        ${stuSelect('cycle', cycle.id, stuCycles(s, d).map((row) => [row.id, '第 ' + row.id + ' 轮']), `data-stu-cycle-picker data-id="${esc(s.id)}"`)}</label>` : ''}
+      ${showDecision ? stuBtn(evidence.title, 'cycle-evidence', 'small', attrs) : ''}
+      ${inProgress && stuWithdrawAllowed(s) ? stuBtn('终止本轮申请', 'cycle-withdraw', 'small danger', attrs) : ''}
+      ${mayRestart ? stuBtn('重新生成家长表单', 'cycle-restart', 'small primary', attrs) : ''}
+    </div>
+    ${cycle.decision ? `<p>${esc(evidence.choices.find(([value]) => value === cycle.decision.value)?.[1])} · ${esc(cycle.decision.reason)}${cycle.decision.returnedOn ? ' · ' + esc(stuIsoToAu(cycle.decision.returnedOn)) : ''}</p>` : ''}
+    ${cycle.reason ? `<p>终止原因：${esc(cycle.reason)} · ${esc(stuIsoToAu(cycle.closedAt))} · ${esc(cycle.operator)}</p>` : ''}
+  </section>`;
+}
+
+function stuRestartCycle(s, d, cycle) {
+  const cycles = stuCycles(s, d);
+  if (!stuWithdrawAllowed(s) || !cycle?.reason || cycles.at(-1) !== cycle) return false;
+  const id = String(Number(cycle.id) + 1);
+  const link = { id: 'LINK-' + s.id + '-' + id, student: s.id, type: '学生资料', status: 'Pending', expires: '', visits: 0 };
+  const cycleFields = ['contracts', 'plans', 'offers', 'payments', 'coe', 'visas', 'visaCases'];
+  cycle.records = Object.fromEntries(cycleFields.map((field) => [field, d[field] || []]));
+  for (const field of cycleFields) d[field] = [];
+  s.stage = '建档';
+  s.stage_index = 0;
+  s.lifecycle = 'initial';
+  s.school = '待确认';
+  s.final_school = '待确认';
+  s.parent_form = 'Pending';
+  d.parent_form_submitted = false;
+  d.materials_checked = false;
+  d.alerts = stuBuildAlerts(s, d);
+  stuApplyStudentSummary(s);
+  cycles.push({ id, type: 'initial', status: 'active', stage: s.stage, parentLink: link.id });
+  stuParentLinks().unshift(link);
+  stuCycleHistory(d, '重新生成家长表单', '第 ' + cycle.id + ' 轮已终止', link.id);
+  return true;
+}
+
+function stuCycleDialog(s, cycle, action) {
+  const evidence = STU_CYCLE_DECISIONS[cycle.type];
+  const isEvidence = action === 'cycle-evidence';
+  const title = isEvidence ? evidence.title : '终止本轮申请';
+  const fields = isEvidence
+    ? `<label>${esc(title)}${stuSelect('decision', cycle.decision?.value, evidence.choices)}</label>
+       ${cycle.type === 'progression' ? '<label>实际回传日期<input type="date" name="returned_on"></label>' : ''}
+       <label class="wide">确认依据<textarea name="reason" required maxlength="500"></textarea></label>`
+    : '<p class="wide">保留学生档案、已签合同与历史资料。已正式递交的申请，仍需联系学校或机构办理撤回。</p><label class="wide">终止原因<textarea name="reason" required maxlength="1000"></textarea></label>';
+  stuDialog(title, `<form class="form-grid" id="stu-form" data-stu-form="${action}-save" data-id="${esc(s.id)}" data-key="${esc(cycle.id)}">${fields}</form>`,
+    `<button class="btn ${isEvidence ? 'primary' : 'danger'}" type="submit" form="stu-form">${isEvidence ? '保存确认' : '确认终止'}</button>`);
+}
+
+function stuSaveCycleDecision(s, d, cycle, fd) {
+  const reason = String(fd.get('reason') || '').trim();
+  const value = String(fd.get('decision') || '');
+  const returnedOn = String(fd.get('returned_on') || '');
+  const evidence = STU_CYCLE_DECISIONS[cycle?.type];
+  if (cycle?.status !== 'active' || !evidence || !evidence.choices.some(([key]) => key === value)) return '请选择当前申请周期的有效确认事项。';
+  if (!reason || reason.length > 500) return '请填写确认依据，最多 500 字。';
+  if (cycle.type === 'initial' && s.type === '高等教育') return '此示例的高等教育申请无需服务合同。';
+  if (cycle.type === 'progression' && !d.offers.some((offer) => offer.accepted)) return '请先确认最终 Offer。';
+  if (value === 'returned') {
+    if (!returnedOn || returnedOn > stuIsoToday()) return '请选择实际回传日期，日期不能晚于演示日期。';
+    if (!d.payments.some((payment) => Number(payment.amount) > 0)
+      || !d.offers.some((offer) => offer.accepted && offer.signed_evidence)) return '请先完成所需签署和付款。';
+  }
+  cycle.decision = { value, reason, returnedOn: value === 'returned' ? returnedOn : '' };
+  stuCycleHistory(d, evidence.title, '', reason);
+  return '';
+}
+
 function student(id, sub) {
   const s = studentById(id);
   if (!s) return head('未找到学生', '此编号不在本次演示数据中。', stuLink('返回学生列表', 'students'));
   const d = stuDetail(id);
   if (!d) return head('学生档案未建立', '该学生缺少演示档案数据。', stuLink('返回学生列表', 'students'));
   const tab = STU_TAB_LABELS[sub] ? sub : 'profile';
+  const requestedCycle = route().split('/')[3];
+  state.stuCycle ||= {};
+  state.stuCycle[id] = requestedCycle || '';
   const alerts = stuAlerts(s);
-  const allowed = canViewStudentTab(tab);
+  const visaOnly = d.profile.application_service === 'visa_only';
+  const selectedCycle = stuCurrentCycle(s, d);
+  const isHistorical = selectedCycle !== stuCycles(s, d).at(-1);
+  const allowed = canViewStudentTab(tab) && (!visaOnly || STU_VISA_ONLY_TABS.has(tab));
   const hero = `<section class="student-hero stu-hero">
     <div class="student-hero-top">
-      <div class="student-identity"><span class="avatar">${esc(s.avatar || s.name[0])}</span><div><div class="stu-hero-title"><h1>${esc(s.name)}</h1>${stuBadge(s.stage)}<span class="badge blue">${esc(stuLifecycleLabel(s.lifecycle))}</span></div><small>${esc(s.english)} · ${esc(s.id)} · ${esc(s.type)}</small></div></div>
-      <div class="head-actions">${stuLink('转学 / 升学', 'case/' + (s.lifecycle === 'progression' ? 'progression' : 'transfer') + '/' + s.id + '/overview', 'small')}${stuBtn('编辑学生资料', 'edit-student', '', `data-id="${s.id}"`)}${stuBtn('删除学生', 'delete-student', 'danger', `data-id="${s.id}"`)}</div>
+      <div class="student-identity"><span class="avatar">${esc(s.avatar || s.name[0])}</span><div><div class="stu-hero-title"><h1>${esc(s.name)}</h1>${stuBadge(stuWorkbenchStageLabel(s))}<span class="badge blue">${esc(stuLifecycleLabel(s.lifecycle))}</span></div><small>${esc(s.english)} · ${esc(s.id)} · ${esc(s.type)}</small></div></div>
+      <div class="head-actions">${stuWritable() ? stuBtn('编辑学生资料', 'edit-student', '', `data-id="${s.id}"`) : ''}${stuDeleteAllowed() ? stuBtn('删除学生', 'delete-student', 'danger', `data-id="${s.id}"`) : ''}</div>
     </div>
     <div class="student-facts">${[['当前业务', stuLifecycleLabel(s.lifecycle)], ['申请类型', s.type], ['申请年级', s.grade], ['入学时间', s.intake], ['目标城市', s.city], ['负责顾问', s.owner], ['最终确认学校', stuFinalSchool(s)], ['建档时间', stuIsoToAu(s.created_at)]].map(([k, v]) => `<div><small>${k}</small><strong>${esc(v)}</strong></div>`).join('')}</div>
   </section>`;
   const summary = `<div class="stu-summary stu-detail-summary">
-    ${stuSummaryCard('当前阶段', esc(s.stage), '建档 ' + stuIsoToAu(s.created_at) + ' · 更新 ' + stuIsoToAu(s.updated), 'accent')}
+    ${stuSummaryCard('当前阶段', esc(stuWorkbenchStageLabel(s)), '建档 ' + stuIsoToAu(s.created_at) + ' · 更新 ' + stuIsoToAu(s.updated), 'accent')}
     ${stuSummaryCard('学校方案', esc(stuPlanSummary(s)), (stuPlanCurrent(s)[0] ? 'v' + stuPlanCurrent(s)[0].version : '尚未制作'))}
     ${stuSummaryCard('Offer', esc(stuOfferSummary(s)), (stuDetail(s.id)?.offers || []).length + ' 条录取记录')}
     ${stuSummaryCard('家长表单 / 材料', esc(stuParentFormLabel(s)), esc(stuMaterialsLabel(s)), s.parent_form === 'Pending' ? 'warn' : '')}
@@ -2396,30 +2861,101 @@ function student(id, sub) {
   </div>`;
   const alertHTML = alerts.length ? `<div class="stu-alert-list">${alerts.map((a) => `<a class="stu-alert ${a.level}" href="#student/${s.id}/${a.tab}">${ico(a.level === 'risk' ? 'bell' : 'clock')}<span><strong>${esc(a.label)}</strong><small>${a.level === 'risk' ? '需优先处理' : '等待家长或下一步'}</small></span>${ico('chevron')}</a>`).join('')}</div>` : `<div class="stu-alert-list"><span class="stu-alert ok">${ico('check')}<span><strong>暂无风险提醒</strong><small>当前阶段关键事项均已完成</small></span></span></div>`;
   const actions = `<div class="stu-actionbar">
-    ${stuBtn((s.type === '高等教育' ? '制作高等教育学校方案' : '制作学校方案'), 'new-plan', '', `data-id="${s.id}"`)}
-    ${stuBtn('编辑学生资料', 'edit-student', '', `data-id="${s.id}"`)}
-    ${stuBtn('记录留言', 'note-add', '', `data-id="${s.id}"`)}
-    ${stuBtn('建立500签证', 'visa-add', '', `data-id="${s.id}" data-purpose="current_application" data-sector="Schools Sector"`)}
-    ${stuBtn('建立590签证', 'visa-add', '', `data-id="${s.id}" data-purpose="current_application" data-sector="590 陪读"`)}
-    <span class="stu-actionbar-note">${ico('info')} 学生号、文件夹路径、建档时间不可修改</span>
+    ${!isHistorical && !visaOnly && stuWritable() ? stuBtn(s.type === '高等教育' ? '制作高等教育学校方案' : '制作学校方案', 'new-plan', '', `data-id="${s.id}"`) : ''}
+    ${stuCanWriteAction('note-add') ? stuBtn('记录留言', 'note-add', '', `data-id="${s.id}"`) : ''}
+    ${!isHistorical && stuCanWriteAction('visa-add') ? [500, 590].map((number) =>
+      stuBtn('建立' + number + '签证', 'visa-case-create', '', `data-id="${s.id}" data-key="${number}"`)).join('') : ''}
+    ${!visaOnly && stuWritable() ? ['transfer', 'progression'].map((type) => stuLink(
+      type === 'transfer' ? '转学办理' : '升学办理', 'case/' + type + '/' + s.id + '/overview', 'small')).join('') : ''}
   </div>`;
   return `<div class="page-head stu-crumb"><div class="crumb"><a href="#students">学生管理</a><span>/</span><strong>${esc(s.name)}</strong></div>${stuLink('返回学生列表', 'students', 'small')}</div>`
-    + hero + summary + alertHTML + actions + studentNavigation(s.id, tab) + (allowed ? stuTab(s, d, tab) : denied())
+    + hero + (visaOnly ? '' : stuCyclePanel(s, d)) + summary + alertHTML + actions + studentNavigation(s.id, tab) + (allowed ? (isHistorical && !['profile', 'history', 'reminders'].includes(tab)
+      ? stuHistoricalCycleTab(d, selectedCycle, tab) : stuTab(s, d, tab)) : denied())
     + `<p class="demo-note">学生档案、业务记录与家长协作状态均为虚构演示；刷新页面恢复初始数据。</p>`;
 }
 
+function stuHistoricalCycleTab(d, cycle, tab) {
+  const field = { school_plans: 'plans', offer: 'offers', visa: 'visas' }[tab] || tab;
+  const records = cycle.records?.[field] || [];
+  return `<section class="card"><div class="card-head"><h2>${esc(STU_TAB_LABELS[tab])} · 第 ${esc(cycle.id)} 轮</h2></div>
+    <div class="card-pad">${records.length ? `<ul>${records.map((record) => `<li>${esc(
+      record.school_name || record.file_name || record.visa_type || record.contract_type || record.category || record.id
+    )}</li>`).join('')}</ul>` : stuEmpty('本轮无此类演示记录。')}</div></section>`;
+}
+
+function stuEnrolmentCard(s, d) {
+  const records = d.enrolment || {};
+  const active = stuCycles(s, d).at(-1);
+  const available = active.status === 'active' && ['transfer', 'progression'].includes(active.type);
+  const writable = stuWritable();
+  const attrs = `data-id="${esc(s.id)}"`;
+  return `<section class="card stu-enrolment">
+    <div class="card-head"><div><h2>入读学校</h2><p>当前就读和待入读分别记录。</p></div></div>
+    <div class="card-pad">
+      ${facts([['当前学校', records.current?.school || '未确认'], ['待入读学校', records.upcoming?.school || '未确认'],
+        ['切换日期', records.upcoming ? stuIsoToAu(records.upcoming.date) : '—']])}
+      <div class="link-row">
+        ${writable && !records.current ? stuBtn('确认当前学校', 'enrolment-current', 'small', attrs) : ''}
+        ${writable && records.current && available && !records.upcoming ? stuBtn('确认待入读学校', 'enrolment-upcoming', 'small', attrs) : ''}
+        ${writable && records.upcoming ? stuBtn('执行学校切换', 'enrolment-apply', 'small primary', attrs) +
+        stuBtn('取消待入读', 'enrolment-cancel', 'small', attrs) : ''}
+      </div>
+      ${records.past?.length ? `<details><summary>查看历次入读</summary><ul>${records.past.map(
+        (record) => `<li>${esc(record.school)} · ${esc(stuIsoToAu(record.date))}</li>`).join('')}</ul></details>` : ''}
+    </div></section>`;
+}
+
+function stuEnrolmentDialog(s, action) {
+  const titles = { current: '确认当前学校', upcoming: '确认待入读学校', cancel: '取消待入读' };
+  const title = titles[action];
+  const details = action === 'cancel' ? '' : `<label>学校名称<input name="school" required></label>
+    <label>${action === 'upcoming' ? '生效日期' : '开始日期'}<input name="date" type="date" ${action === 'upcoming' ? 'required' : ''}></label>
+    <label>年级<input name="year" value="${esc(s.grade)}"></label><label>课程<input name="course"></label>`;
+  stuDialog(title, `<form class="form-grid" id="stu-form" data-stu-form="enrolment-save" data-id="${esc(s.id)}"
+    data-key="${action}">${details}<label class="wide">依据<textarea name="reason" required maxlength="500"></textarea></label></form>`,
+  '<button class="btn primary" type="submit" form="stu-form">保存</button>');
+}
+
+function stuSaveEnrolment(s, d, action, fd) {
+  const currentCycle = stuCycles(s, d).at(-1);
+  const records = d.enrolment || { past: [] };
+  const reason = String(fd.get('reason') || '').trim();
+  if (!reason || reason.length > 500) return '请填写依据';
+  if (action === 'cancel') {
+    if (!records.upcoming) return '当前没有待入读记录';
+    stuCycleHistory(d, '取消待入读', records.upcoming.school, reason);
+    delete records.upcoming;
+    return '';
+  }
+  const school = String(fd.get('school') || '').trim();
+  const date = String(fd.get('date') || '');
+  if (!school) return '请填写学校名称';
+  if (action === 'current' && records.current) return '当前学校已确认';
+  if (action === 'upcoming' && (!date || !records.current || records.upcoming
+    || currentCycle.status !== 'active' || !['transfer', 'progression'].includes(currentCycle.type))) {
+    return '待入读需要当前学校、活动的转学或升学周期和生效日期';
+  }
+  if (action === 'upcoming' && records.current.school === school) return '当前和待入读学校必须分开记录';
+  records[action] = { school, date, reason, year: String(fd.get('year') || ''), course: String(fd.get('course') || '') };
+  d.enrolment = records;
+  stuCycleHistory(d, action === 'current' ? '确认当前学校' : '确认待入读学校', '', school);
+  return '';
+}
+
 function canViewStudentTab(tab) {
-  if (['revenue', 'payments'].includes(tab)) return ['管理员', '财务'].includes(state.role);
+  if (['revenue', 'payments', 'homestay'].includes(tab)) return ['管理员', '经理', '财务'].includes(state.role);
   if (state.role === '签证专员') return ['profile', 'applications', 'coe', 'visa', 'history', 'reminders'].includes(tab);
   if (state.role === '财务') return ['profile', 'contracts', 'payments', 'revenue', 'history'].includes(tab);
   return true;
 }
 
 function studentNavigation(id, active) {
-  const tabs = STU_TAB_ORDER.filter((k) => canViewStudentTab(k));
+  const visaOnly = stuDetail(id)?.profile.application_service === 'visa_only';
+  const tabs = STU_TAB_ORDER.filter((k) => canViewStudentTab(k) && (!visaOnly || STU_VISA_ONLY_TABS.has(k)));
   if (!tabs.length) return '';
   const prefix = 'student/' + id + '/';
-  return `<div class="student-navigation stu-tabbar"><nav class="tabs student-tabs" aria-label="学生业务分区">${tabs.map((k) => `<a class="tab ${k === active ? 'active' : ''}" href="#${prefix + k}" ${k === active ? 'aria-current="page"' : ''}>${esc(STU_TAB_LABELS[k])}</a>`).join('')}</nav><label class="section-picker">当前分区${stuSelect('', active, tabs.map((k) => [k, STU_TAB_LABELS[k]]), `data-route-picker aria-label="选择学生业务分区"`)}</label></div>`;
+  const cycle = state.stuCycle?.[id];
+  return `<div class="student-navigation stu-tabbar"><nav class="tabs student-tabs" aria-label="学生业务分区">${tabs.map((k) => `<a class="tab ${k === active ? 'active' : ''}" href="#${prefix + k + (cycle ? '/' + cycle : '')}" ${k === active ? 'aria-current="page"' : ''}>${esc(STU_TAB_LABELS[k])}</a>`).join('')}</nav><label class="section-picker">当前分区${stuSelect('', prefix + active + (cycle ? '/' + cycle : ''), tabs.map((k) => [prefix + k + (cycle ? '/' + cycle : ''), STU_TAB_LABELS[k]]), `data-route-picker aria-label="选择学生业务分区"`)}</label></div>`;
 }
 
 function stuTab(s, d, tab) {
@@ -2448,9 +2984,10 @@ function stuProfileTab(s, d) {
   const recent = d.history.slice(0, 6).map((h) => `<div class="activity-item"><strong>${esc(h.field)}</strong><p>${esc(h.before || '—')} → ${esc(h.after || '—')}</p><time>${esc(stuIsoToAu(h.changed_at))} · ${esc(h.user)}</time></div>`).join('');
   const right = `<section class="card"><div class="card-head"><h2>档案信息</h2>${stuBadge('档案已建立')}</div><div class="card-pad">${facts([
     ['Student ID', s.id], ['建档时间', stuIsoToAu(s.created_at)], ['最近更新', stuIsoToAu(s.updated)],
-    ['负责顾问', s.owner], ['文件夹路径', 'students/' + s.id + '/' + s.english.replace(/\s+/g, '_')],
+    ['负责顾问', s.owner], ['文件夹路径', d.folderPath || ('students/' + s.id + '/' + s.english.replace(/\s+/g, '_'))],
     ['学生状态', s.lifecycle === 'progression' ? '升学中' : s.lifecycle === 'transfer' ? '转学中' : '在读申请'],
   ])}</div></section>
+  ${d.profile.application_service !== 'visa_only' && stuWritable() ? stuEnrolmentCard(s, d) : ''}
   <section class="card"><div class="card-head"><div><h2>StudentInfo.docx</h2><p>学生信息表由资料自动生成或保留现有文件</p></div>${stuBadge(d.docx.updated_at ? '已生成' : '待生成')}</div><div class="card-pad"><div class="facts-grid"><div class="fact"><small>文件名称</small><span>${esc(d.docx.file_name)}</span></div><div class="fact"><small>更新时间</small><span>${esc(stuIsoToAu(d.docx.updated_at))}</span></div></div><div class="link-row">${stuBtn('下载', 'docx-download', 'small', `data-id="${s.id}"`)}${stuBtn('重新生成', 'docx-regenerate', 'small primary', `data-id="${s.id}"`)}</div></div></section>
   <section class="card"><div class="card-head"><h2>最近变更</h2></div><div class="activity">${recent || '<p class="muted">暂无变更记录。</p>'}</div></section>`;
   return `<div class="detail-grid stu-profile-grid"><div class="stack">${left}</div><div class="stack">${right}</div></div>`;
@@ -2481,12 +3018,26 @@ function stuApplicationsTab(s, d) {
 
 /* ---------------- contracts ---------------- */
 function stuContractsTab(s, d) {
+  const contractActions = (contract) => {
+    const attrs = `data-id="${s.id}" data-key="${esc(contract.id)}"`;
+    const active = !['Deleted', 'Voided'].includes(contract.status);
+    const editable = stuCanWriteAction('contract-new') && active
+      && (contract.contract_type !== 'TransferApplicationContract' || stuDeleteAllowed());
+    const open = ['Draft', 'Active', 'Sent'].includes(contract.status);
+    return `${editable && open ? stuBtn(contract.signingLink ? '重新生成签署链接' : '生成签署链接', 'contract-link', 'small', attrs)
+      + stuBtn('上传家长签署版', 'contract-signed-upload', 'small', attrs) : ''}
+      ${editable && contract.signingLink ? stuBtn('撤销签署链接', 'contract-link-revoke', 'small', attrs) : ''}
+      ${editable && contract.status === 'ParentSigned' ? stuBtn('登记双方签署完成', 'contract-execute', 'small', attrs) : ''}`;
+  };
   const cards = d.contracts.length ? d.contracts.map((c) => `<section class="card stu-record-card"><div class="card-head"><div><h2>${esc(STU_CONTRACT_TYPES[c.contract_type] || c.contract_type)}</h2><p>${esc(/^v/i.test(c.version) ? c.version : 'v' + c.version)} · 创建 ${esc(stuIsoToAu(c.created_at))} · ${esc(c.file_name)}</p></div>${stuBadge(STU_CONTRACT_STATUS[c.status] || c.status)}</div><div class="card-pad">
     <div class="stu-meta-grid"><div><small>服务费</small><strong>¥ ${esc(c.fee)}</strong></div><div><small>优惠</small><strong>¥ ${esc(c.discount || '0.00')}</strong></div><div><small>付款方式</small><strong>${esc(c.payment_method)}</strong></div><div><small>签署时间</small><strong>${esc(c.signed_at ? stuIsoToAu(c.signed_at) : '—')}</strong></div></div>
     <h3 class="stu-subtitle">服务范围</h3><ul class="stu-scope-list">${c.service_scopes.map((k) => `<li>${esc((STU_SERVICE_SCOPES.find((x) => x[0] === k) || [k, k])[1])}</li>`).join('')}</ul>
-    <div class="link-row">${stuBtn('预览合同', 'contract-preview', 'small', `data-id="${s.id}" data-key="${c.id}"`)}${stuBtn('下载', 'contract-download', 'small', `data-id="${s.id}" data-key="${c.id}"`)}${c.status !== 'Deleted' ? stuBtn('删除', 'contract-delete', 'small danger', `data-id="${s.id}" data-key="${c.id}"`) : ''}</div>
+    <div class="link-row">${stuBtn('预览合同', 'contract-preview', 'small', `data-id="${s.id}" data-key="${c.id}"`)}${stuBtn('下载', 'contract-download', 'small', `data-id="${s.id}" data-key="${c.id}"`)}${contractActions(c)}
+      ${stuDeleteAllowed() && !['Deleted', 'Voided'].includes(c.status) ? stuBtn(
+        ['ParentSigned', 'FullyExecuted'].includes(c.status) ? '作废' : '删除', 'contract-delete', 'small danger',
+        `data-id="${s.id}" data-key="${c.id}"`) : ''}</div>
   </div></section>`).join('') : stuEmpty('该学生尚未创建合同。');
-  return `<div class="stu-tab-head"><div><h2>合同</h2><p>合同类型、服务范围、费用与付款方式按当前业务记录独立保存。</p></div>${stuBtn('新建合同', 'contract-new', 'primary', `data-id="${s.id}" ${!stuWritable() ? 'disabled' : ''}`)}</div>${cards}`;
+  return `<div class="stu-tab-head"><div><h2>合同</h2><p>合同类型、服务范围、费用与付款方式按当前业务记录独立保存。</p></div>${stuBtn('新建合同', 'contract-new', 'primary', `data-id="${s.id}" ${!stuCanWriteAction('contract-new') ? 'disabled' : ''}`)}</div>${cards}`;
 }
 
 /* ---------------- school plans ---------------- */
@@ -2519,7 +3070,7 @@ function stuPaymentsTab(s, d) {
   const totals = {};
   rows.forEach((r) => { totals[r.currency] = (totals[r.currency] || 0) + Number(r.amount || 0); });
   const totalText = Object.entries(totals).map(([c, n]) => c + ' ' + n.toLocaleString('en-AU', { minimumFractionDigits: 2 })).join(' · ') || '—';
-  return `<div class="stu-tab-head"><div><h2>付款</h2><p>记录类别、金额、币种、支付方式、付款人与收款人，可上传多个付款凭证。</p></div>${stuBtn('新增付款记录', 'payment-add', 'primary', `data-id="${s.id}" ${!stuWritable() ? 'disabled' : ''}`)}</div>
+  return `<div class="stu-tab-head"><div><h2>付款</h2><p>记录类别、金额、币种、支付方式、付款人与收款人，可上传多个付款凭证。</p></div>${stuBtn('新增付款记录', 'payment-add', 'primary', `data-id="${s.id}" ${!stuCanWriteAction('payment-add') ? 'disabled' : ''}`)}</div>
     <section class="card"><div class="stu-status-strip"><span>${ico('wallet')} 已记录付款：<strong>${rows.length}</strong> 笔</span><span>${ico('chart')} 合计：<strong>${esc(totalText)}</strong></span><span>${ico('file')} 凭证：<strong>${rows.filter((r) => r.proof).length}</strong> 份</span></div>
     ${rows.length ? `<div class="table-wrap"><table><thead><tr><th>类别</th><th>金额</th><th>币种</th><th>日期</th><th>方式</th><th>付款人 / 收款人</th><th>转学确认</th><th>凭证</th><th>操作</th></tr></thead><tbody>${rows.map((r) => `<tr><td>${esc(r.category)}</td><td class="mono">${esc(r.amount)}</td><td>${esc(r.currency)}</td><td>${esc(r.paid_date)}</td><td>${esc(r.method)}</td><td>${esc(r.payer_name)} → ${esc(r.receiver_name)}</td><td>${r.transfer_confirmed ? stuBadge(r.transfer_confirmed) : '<span class="muted">—</span>'}</td><td>${r.proof ? esc(r.proof) : '<span class="muted">待补充</span>'}</td><td>${stuBtn('查看凭证', 'payment-proof', 'small', `data-id="${s.id}" data-key="${r.id}"`)}</td></tr>`).join('')}</tbody></table></div>` : stuEmpty('暂无付款记录。')}</section>`;
 }
@@ -2537,17 +3088,21 @@ function stuCoeTab(s, d) {
     if (r.kind === 'LetterOfConfirmation') meta = [['Language Course / English Language Centre', r.loc_language_course], ['Language Course Start Date', r.loc_language_start], ['Language Course End Date', r.loc_language_end], ['Year Level', r.loc_year_level], ['Main Course / Host School', r.loc_main_course], ['Main Course Start Date', r.loc_main_start], ['Main Course End Date', r.loc_main_end]];
     return `<section class="card stu-record-card"><div class="card-head"><div><h2>${esc(label(r.kind))}</h2><p>${esc(r.file_name || '尚未上传文件')}</p></div>${stuBadge('已确认')}</div><div class="card-pad"><div class="stu-meta-grid">${meta.map(([k, v]) => `<div><small>${esc(k)}</small><strong>${esc(v || '—')}</strong></div>`).join('')}</div><div class="link-row">${stuBtn('编辑', 'coe-edit', 'small', `data-id="${s.id}" data-key="${r.id}"`)}${r.file_name ? stuBtn('预览文件', 'coe-file', 'small', `data-id="${s.id}" data-key="${r.id}"`) : ''}</div></div></section>`;
   };
-  return `<div class="stu-tab-head"><div><h2>入学确认与学生保险</h2><p>分别记录 COE、CAAW、OSHC 与 Letter of Confirmation；字段与源系统一致。</p></div>${stuBtn('录入文件信息', 'coe-add', 'primary', `data-id="${s.id}" ${!stuWritable() ? 'disabled' : ''}`)}</div>${records.length ? records.map(card).join('') : stuEmpty('尚无 COE / OSHC 记录。')}<div class="info-strip warn">${ico('info')} 转学、升学各自核对 COE、保险与完成条件；不因页面展示自动完成。</div>`;
+  return `<div class="stu-tab-head"><div><h2>入学确认与学生保险</h2><p>分别记录 COE、CAAW、OSHC 与 Letter of Confirmation；字段与源系统一致。</p></div>${stuBtn('录入文件信息', 'coe-add', 'primary', `data-id="${s.id}" ${!stuCanWriteAction('coe-add') ? 'disabled' : ''}`)}</div>${records.length ? records.map(card).join('') : stuEmpty('尚无 COE / OSHC 记录。')}<div class="info-strip warn">${ico('info')} 转学、升学各自核对 COE、保险与完成条件；不因页面展示自动完成。</div>`;
 }
 
 /* ---------------- visa ---------------- */
 function stuVisaTab(s, d) {
+  const cases = (d.visaCases || []).map((record) => `<div class="stu-visa-case">
+    <div><strong>Subclass ${esc(record.subclass)} · ${esc(record.applicant)}</strong><small>${esc(record.id)} · 案件已建立 · 待准备材料</small></div>
+    ${stuBadge('准备中')}
+  </div>`).join('');
   const cards = d.visas.length ? d.visas.map((v) => `<section class="card stu-record-card"><div class="card-head"><div><h2>${esc(v.visa_type)}</h2><p>${esc(v.existing ? '已有签证证据' : '本轮签证记录')} · ${esc(v.visa_sector)} · ${esc(v.file_name || '')}</p></div>${stuBadge(STU_VISA_STATUS_LABELS[v.visa_status] || v.visa_status)}</div><div class="card-pad">
     <div class="stu-meta-grid"><div><small>文件类型</small><strong>${esc((STU_VISA_DOCUMENT_TYPES.find((x) => x[0] === v.document_type) || [v.document_type, v.document_type])[1])}</strong></div><div><small>Sector</small><strong>${esc(v.visa_sector)}</strong></div><div><small>批准 / 拒签</small><strong>${esc(v.visa_grant_date || (v.visa_status === 'refused' ? '已拒签' : '待审批'))}</strong></div><div><small>开始日期</small><strong>${esc(v.visa_start_date || '—')}</strong></div><div><small>到期日期</small><strong>${esc(v.visa_expiry_date || '—')}</strong></div><div><small>状态</small><strong>${esc(STU_VISA_STATUS_LABELS[v.visa_status] || v.visa_status)}</strong></div></div>
     <div class="stu-note-block"><small>签证条件 / 备注</small><p>${esc(v.visa_conditions || '—')}</p></div>
     <div class="link-row">${stuBtn('编辑', 'visa-edit', 'small', `data-id="${s.id}" data-key="${v.id}"`)}${['pending'].includes(v.visa_status) ? stuBtn('记录下签', 'visa-grant', 'small primary', `data-id="${s.id}" data-key="${v.id}"`) : ''}${v.file_name ? stuBtn('预览签证文件', 'visa-file', 'small', `data-id="${s.id}" data-key="${v.id}"`) : ''}</div>
   </div></section>`).join('') : stuEmpty('尚无签证记录。');
-  return `<div class="stu-tab-head"><div><h2>签证</h2><p>区分“上传已有签证”和“新增本轮签证记录”，记录 Sector、文件类型、批准日期与签证条件。</p></div><div class="head-actions">${stuBtn('上传已有签证', 'visa-add', 'small', `data-id="${s.id}" data-purpose="existing_evidence"`)}${stuBtn('新增本轮签证记录', 'visa-add', 'primary', `data-id="${s.id}" data-purpose="current_application"`)}</div></div>${cards}`;
+  return `<div class="stu-tab-head"><div><h2>签证</h2><p>区分“上传已有签证”和“新增本轮签证记录”，记录 Sector、文件类型、批准日期与签证条件。</p></div><div class="head-actions">${stuBtn('上传已有签证', 'visa-add', 'small', `data-id="${s.id}" data-purpose="existing_evidence"`)}${stuBtn('新增本轮签证记录', 'visa-add', 'primary', `data-id="${s.id}" data-purpose="current_application"`)}</div></div>${cases ? `<section class="card stu-visa-cases"><div class="card-head"><h2>签证案件</h2></div>${cases}</section>` : ''}${cards}`;
 }
 
 /* ---------------- homestay / airport ---------------- */
@@ -2642,17 +3197,40 @@ function stuStudentForm(id) {
   const s = id ? studentById(id) : null;
   const d = s ? STU_DETAILS[id] : null;
   const profile = d ? d.profile : stuBlankProfile();
-  const readonly = s ? `<div class="stu-readonly-box"><div><small>Student ID</small><strong class="mono">${esc(s.id)}</strong></div><div><small>文件夹路径</small><strong>students/${esc(s.id)}/${esc(s.english.replace(/\s+/g, '_'))}</strong></div><div><small>建档时间</small><strong>${esc(stuIsoToAu(s.created_at))}</strong></div><span>以上字段由系统生成，不可修改。</span></div>` : `<div class="info-strip">${ico('info')} 新建学生保存后自动生成 Student ID、学生文件夹与建档记录。</div>`;
+  const readonly = s ? `<div class="stu-readonly-box"><div><small>Student ID</small><strong class="mono">${esc(s.id)}</strong></div><div><small>文件夹路径</small><strong>${esc(d.folderPath || ('students/' + s.id + '/' + s.english.replace(/\s+/g, '_')))}</strong></div><div><small>建档时间</small><strong>${esc(stuIsoToAu(s.created_at))}</strong></div><span>以上字段由系统生成，不可修改。</span></div>` : `<div class="info-strip">${ico('info')} 新建学生保存后自动生成 Student ID、学生文件夹与建档记录。</div>`;
   const sections = STU_PROFILE_ORDER.map((sid) => {
     const def = stuSectionDef(sid);
-    return `<section class="card stu-form-section"><div class="card-head"><h3>${esc(def[1])}</h3><span class="muted">${def[2].length} 个字段</span></div><div class="card-pad"><div class="form-grid">${def[2].map((f) => stuFormField(f, profile[sid] || {})).join('')}</div></div></section>`;
+    return `<section class="card stu-form-section" id="stu-profile-section-${sid}"><div class="card-head"><h3>${esc(def[1])}</h3></div><div class="card-pad"><div class="form-grid">${def[2].map((f) => stuFormField(f, profile[sid] || {})).join('')}</div></div></section>`;
   }).join('');
   const docx = s ? `<section class="card stu-form-section"><div class="card-head"><h3>StudentInfo.docx</h3></div><div class="card-pad"><fieldset class="stu-radio"><legend>生成方式</legend><div class="stu-option-row"><label class="stu-option"><input type="radio" name="student_info_option" value="keep" checked> 保留现有文件</label><label class="stu-option"><input type="radio" name="student_info_option" value="regenerate"> 重新生成 StudentInfo.docx</label></div></fieldset><p class="form-hint">当前文件：${esc(d.docx.file_name)} · 更新 ${esc(stuIsoToAu(d.docx.updated_at))}</p></div></section>` : '';
-  const body = `<form id="stu-form" data-stu-form="student-save" data-id="${esc(id || '')}">${readonly}${sections}${docx}</form>`;
+  const service = s ? `<div class="stu-profile-service"><label>办理类型${stuSelect('application_service',
+    profile.application_service || 'school', [['school', '申请学校'], ['visa_only', '仅办签证']])}</label></div>` : '';
+  const sectionIndex = `<nav class="stu-form-index" aria-label="学生表单分区">${STU_PROFILE_ORDER.map((key) =>
+    stuBtn(esc(stuSectionDef(key)[1]), 'form-section', 'small', `data-key="${key}"`)).join('')}</nav>`;
+  const body = `<form id="stu-form" data-stu-form="student-save" data-id="${esc(id || '')}">${readonly}${service}${sectionIndex}${sections}${docx}</form>`;
   openDialog(s ? '编辑学生资料' : '新建学生', body, `<button class="btn primary" type="submit" form="stu-form">保存修改</button>`, '字段与学生/家长资料表一致；保存后同步更新学生档案。');
+  stuSyncStudentForm(document.querySelector('#stu-form'));
+}
+
+function stuSyncStudentForm(form) {
+  const value = (field) => form.elements.namedItem(field)?.value;
+  const accompanied = value('requires_parent_accompaniment') === '是';
+  const higher = value('application_stream') === 'higher_education';
+  const requirements = {
+    accommodation_preference: !accompanied, smoke_allergy: !accompanied, food_allergy: !accompanied,
+    pet_allergy: !accompanied, medicine_allergy: !accompanied, accompanying_person_relationship: accompanied,
+    applying_year_level: value('application_stream') === 'school_education',
+    higher_education_course_type: higher,
+    higher_education_package_combination: higher && value('higher_education_course_type') === 'Package',
+    parents_australia_visa_refusal_person: value('parents_australia_visa_refusal') === '有',
+  };
+  for (const [key, required] of Object.entries(requirements)) {
+    for (const field of form.querySelectorAll(`[name="${key}"]`)) if (field.type !== 'checkbox') field.required = required;
+  }
 }
 function stuNextStudentId() {
-  const max = DEMO.students.reduce((m, s) => Math.max(m, Number(String(s.id).replace(/\D/g, '').slice(-3)) || 0), 0);
+  const ids = [...Object.keys(STU_DETAILS), ...stuDeleted().map(({ student }) => student.id)];
+  const max = ids.reduce((highest, id) => Math.max(highest, Number(id.match(/^D2026(\d+)$/)?.[1]) || 0), 0);
   return 'D2026' + String(max + 1).padStart(3, '0');
 }
 function stuCityFromValue(v) {
@@ -2665,28 +3243,73 @@ function stuIntakeLabel(profile) {
   return y + ' · ' + (term === '—' ? '2月入学' : term);
 }
 
+function stuProfileSections(values) {
+  const profile = stuBlankProfile();
+  for (const [section, , fields] of STU_SECTIONS) {
+    for (const [key] of fields) profile[section][key] = values[key];
+  }
+  profile.application_service = values.application_service || 'school';
+  return profile;
+}
+
+function stuReadStudentForm(fd) {
+  return Object.fromEntries(Object.entries(STU_FIELD_MAP).map(([key, meta]) => [
+    key, meta.type === 'checkbox' ? fd.getAll(key) : String(fd.get(key) || '').trim(),
+  ]));
+}
+
+function stuMissingStudentFields(profile) {
+  const missing = new Set();
+  const bypass = new Set(['accommodation_preference', 'smoke_allergy', 'food_allergy', 'pet_allergy', 'medicine_allergy']);
+  const accompanied = profile.requires_parent_accompaniment === '是';
+  for (const [key, meta] of Object.entries(STU_FIELD_MAP)) {
+    const value = profile[key];
+    const isEmpty = Array.isArray(value) ? !value.length : !value;
+    if (meta.required && isEmpty && !(accompanied && bypass.has(key))) missing.add(key);
+    if (meta.type === 'date' && value) {
+      const iso = stuAuToIso(value);
+      const date = new Date(iso);
+      if (!iso || isNaN(date) || date.toISOString().slice(0, 10) !== iso) missing.add(key);
+    }
+  }
+  if (accompanied && !profile.accompanying_person_relationship) missing.add('accompanying_person_relationship');
+  if (profile.parents_australia_visa_refusal === '有' && !profile.parents_australia_visa_refusal_person) missing.add('parents_australia_visa_refusal_person');
+  if (!['school_education', 'higher_education'].includes(profile.application_stream)) missing.add('application_stream');
+  if (profile.application_stream === 'school_education' && !profile.applying_year_level) missing.add('applying_year_level');
+  if (profile.application_stream === 'higher_education') {
+    if (!['Foundation', 'Diploma', 'Bachelor', 'Postgraduate', 'Package'].includes(profile.higher_education_course_type)) {
+      missing.add('higher_education_course_type');
+    }
+    if (profile.higher_education_course_type === 'Package' && ![
+      'Foundation + Bachelor', 'Diploma + Bachelor', 'Foundation + Diploma + Bachelor',
+    ].includes(profile.higher_education_package_combination)) missing.add('higher_education_package_combination');
+  }
+  return [...missing].map((key) => STU_FIELD_MAP[key]?.label || key);
+}
+
 function stuSaveStudent(form, fd) {
   const id = form.dataset.id;
-  const profile = {};
-  Object.entries(STU_FIELD_MAP).forEach(([key, meta]) => {
-    profile[key] = meta.type === 'checkbox' ? fd.getAll(key) : String(fd.get(key) || '');
-  });
-  const missing = Object.entries(STU_FIELD_MAP).filter(([key, meta]) => {
-    if (!meta.required) return false;
-    const v = profile[key];
-    return Array.isArray(v) ? !v.length : !String(v).trim();
-  }).map(([, meta]) => meta.label);
+  const profile = stuReadStudentForm(fd);
+  const missing = stuMissingStudentFields(profile);
   if (missing.length) { toast('请填写必填项：' + missing.slice(0, 4).join('、') + (missing.length > 4 ? ' 等' : '')); return; }
   if (id) {
     const s = studentById(id);
     const d = STU_DETAILS[id];
     if (!s || !d) return;
-    d.profile = profile;
+    profile.application_service = String(fd.get('application_service') || 'school');
+    if (!['school', 'visa_only'].includes(profile.application_service)) {
+      toast('请选择有效的办理类型');
+      return;
+    }
+    d.folderPath ||= 'students/' + s.id + '/' + s.english.replace(/\s+/g, '_');
+    d.profile = stuProfileSections(profile);
+    const updatedEnglish = [profile.passport_first_name, profile.passport_last_name].map((part) => part.trim()).join(' ');
+    if (updatedEnglish.trim() !== s.english) s.english = updatedEnglish.trim();
     s.grade = profile.applying_year_level || s.grade;
     s.intake = stuIntakeLabel(profile);
     s.city = stuCityFromValue(profile.preferred_cities);
-    s.email = profile.student_email || s.email;
-    s.phone = profile.mobile_phone || s.phone;
+    s.email = profile.student_email || '';
+    s.phone = profile.mobile_phone || '';
     s.updated = stuIsoToday();
     if (fd.get('student_info_option') === 'regenerate') d.docx.updated_at = stuIsoToday();
     d.history.unshift({ id: 'LOG-' + id + '-' + Date.now(), changed_at: stuIsoToday() + 'T10:30:00', user: state.role, section: '学生资料', field: '资料批量编辑', before: '原资料', after: '已保存 11 个分区' });
@@ -2709,18 +3332,19 @@ function stuSaveStudent(form, fd) {
     offer_course_start: '', visa_grant_date: '', alerts: [],
   };
   const d = stuBuildDetail(s, DEMO.students.length);
-  d.profile = profile;
+  d.profile = stuProfileSections(profile);
   d.parent_form_submitted = false;
   d.materials_checked = false;
   d.alerts = stuBuildAlerts(s, d);
   s.alerts = d.alerts;
   STU_DETAILS[s.id] = d;
   DEMO.students.unshift(s);
-  audit('新建学生 ' + s.name, s.id);
+  const imported = form.dataset.source === 'excel';
+  audit((imported ? '从 Excel 模板建档 ' : '新建学生 ') + s.name, s.id);
   closeDialog();
   location.hash = 'student/' + s.id + '/profile';
   render();
-  toast('学生已建档：' + s.id + '（演示）');
+  toast((imported ? '已从 Excel 模板建档：' : '学生已建档：') + s.id + '（演示）');
 }
 
 /* ---------------- generic dialogs ---------------- */
@@ -2762,14 +3386,41 @@ function stuFromParentDialog() {
   stuDialog('从家长表单建档', body, ``, '家长提交的资料将生成新的学生档案，并保留原始表单记录。');
 }
 function stuExcelImportDialog() {
-  const body = `<form id="stu-form" data-stu-form="excel-import"><div class="form-grid"><label class="wide">选择 Excel 文件<input type="file" name="file" accept=".xlsx,.xls,.csv" required></label><label class="wide">导入选项${stuSelect('mode', 'create', [['create', '新建学生档案'], ['update', '按 Student ID 更新']])}</label></div><div class="info-strip warn">${ico('info')} 导入会校验必填字段、年级与城市映射；演示环境不会写入真实数据。</div><p class="form-hint">可先下载 Excel 模板，按模板列填写后上传。</p></form>`;
-  stuDialog('Excel 导入', body, `<button class="btn primary" type="submit" form="stu-form">开始导入</button>`, '支持批量导入学生资料；重复学生号按所选模式处理。');
+  state.stuExcelDraft = null;
+  const body = `<form id="stu-form" data-stu-form="excel-import"><div class="form-grid">
+    <label class="wide">AAIE 建档模板（.xlsx）<input type="file" name="file" accept=".xlsx" required></label>
+    <p class="wide form-hint">上传后核对资料并确认建档。每份模板建立一名学生。</p>
+    <p class="wide" data-stu-import-message role="status"></p></div></form>`;
+  stuDialog('Excel 导入', body, '<button class="btn primary" type="submit" form="stu-form">预览校验</button>',
+    '资料在浏览器中读取并保存在演示档案。');
+}
+
+async function stuExcelPreview(form, fd) {
+  const status = form.querySelector('[data-stu-import-message]');
+  status.textContent = '正在读取模板';
+  try {
+    const data = await stuReadWorkbook(fd.get('file'));
+    if (!form.isConnected || !document.querySelector('#dialog').open) return;
+    const missing = stuMissingStudentFields(stuReadStudentForm(data));
+    if (missing.length) { status.textContent = '模板缺少必填项或字段无效：' + missing.join('、'); return; }
+    state.stuExcelDraft = data;
+    const factsToVerify = [
+      ['护照姓名', [data.get('passport_first_name'), data.get('passport_last_name')].join(' ')],
+      ['申请类型', stuDisplay('application_stream', data.get('application_stream'))],
+      ['申请年级', data.get('applying_year_level') || '—'],
+      ['学生邮箱', data.get('student_email') || '—'],
+    ];
+    stuDialog('核对建档资料', facts(factsToVerify),
+      stuBtn('确认建档', 'excel-create', 'primary'), '核对无误后建立一名演示学生。');
+  } catch (error) {
+    if (form.isConnected) status.textContent = error instanceof Error ? error.message : '模板读取失败';
+  }
 }
 
 /* ---------------- materials ---------------- */
 function stuMaterialDialog(s, type) {
-  const body = `<form id="stu-form" data-stu-form="material-save" data-id="${s.id}" data-type="${esc(type || '')}"><div class="form-grid"><label>材料类型${stuSelect('material_type', type || 'StudentPassport', STU_MATERIALS.map(([v, l]) => [v, l]))}</label><label>文件名称<input type="text" name="file_name" value="${esc(type ? (STU_MATERIALS.find((x) => x[0] === type) || [type, type])[1] : '学生护照') + '.pdf'}" required></label><label class="wide">上传文件（演示）<input type="file" name="file"></label><label class="wide">备注<textarea name="note" placeholder="例如：家长补充材料"></textarea></label></div></form>`;
-  stuDialog('上传申请材料', body, `<button class="btn primary" type="submit" form="stu-form">上传</button>`, '支持多文件 / ZIP；演示环境仅记录文件元数据。');
+  const body = `<form id="stu-form" data-stu-form="material-save" data-id="${s.id}" data-type="${esc(type || '')}"><div class="form-grid"><label>材料类型${stuSelect('material_type', type || 'StudentPassport', STU_MATERIALS.map(([v, l]) => [v, l]))}</label><label>文件名称<input type="text" name="file_name" value="${esc(type ? (STU_MATERIALS.find((x) => x[0] === type) || [type, type])[1] : '学生护照') + '.pdf'}" required></label><label class="wide">上传文件（演示）<input type="file" name="file" multiple></label><label class="wide">备注<textarea name="note" placeholder="例如：家长补充材料"></textarea></label></div></form>`;
+  stuDialog('上传申请材料', body, `<button class="btn primary" type="submit" form="stu-form">上传</button>`, '可选择多个文件。原型保存文件名和材料类型。');
 }
 function stuDocListDialog(s, type) {
   const docs = (STU_DETAILS[s.id].documents || []).filter((d) => !type || d.type === type);
@@ -2785,8 +3436,10 @@ function stuContractDialog(s) {
   stuDialog('新建合同', body, `<button class="btn primary" type="submit" form="stu-form">创建合同</button>`, '合同创建后进入草稿 / 发送 / 签署流程；费用与付款方式按合同独立保存。');
 }
 function stuContractDeleteDialog(s, c) {
-  const body = `<form id="stu-form" data-stu-form="contract-delete" data-id="${s.id}" data-key="${c.id}"><div class="form-grid"><label class="wide">删除原因${stuSelect('reason', 'content_error', [['content_error', '合同内容错误'], ['parent_info_error', '家长信息错误'], ['regenerate_contract', '重新生成合同'], ['wrong_signature', '家长签错'], ['other', '其他']])}</label><label class="wide">补充说明<textarea name="note" placeholder="记录删除原因，便于后续审计"></textarea></label></div></form>`;
-  stuDialog('删除合同', body, `<button class="btn danger" type="submit" form="stu-form">确认删除</button>`, '删除会保留审计记录；家长端已签署文件不会自动失效。');
+  const verb = ['ParentSigned', 'FullyExecuted'].includes(c.status) ? '作废' : '删除';
+  const body = `<form id="stu-form" data-stu-form="contract-delete" data-id="${s.id}" data-key="${c.id}"><div class="form-grid"><label class="wide">${verb}原因${stuSelect('reason', 'content_error', [['content_error', '合同内容错误'], ['parent_info_error', '家长信息错误'], ['regenerate_contract', '重新生成合同'], ['wrong_signature', '家长签错'], ['other', '其他']])}</label><label class="wide">补充说明<textarea name="note"></textarea></label></div></form>`;
+  stuDialog(verb + '合同', body, `<button class="btn danger" type="submit" form="stu-form">确认${verb}</button>`,
+    '操作会保留合同档案和审计记录，并使演示签署链接失效。');
 }
 
 /* ---------------- school plans ---------------- */
@@ -2865,9 +3518,67 @@ function stuAction(action, el) {
   const id = el.dataset.id;
   const s = id ? studentById(id) : null;
   const d = s ? STU_DETAILS[id] : null;
+  if (id && !s && action !== 'restore-student') return;
   const key = el.dataset.key;
   const type = el.dataset.type;
+  if (!STU_READ_ACTIONS.has(action) && !stuCanWriteAction(action)) {
+    toast('当前角色无权执行此操作');
+    return;
+  }
   switch (action) {
+    case 'enrolment-current':
+    case 'enrolment-upcoming':
+    case 'enrolment-cancel':
+      stuEnrolmentDialog(s, action.slice('enrolment-'.length));
+      return;
+    case 'enrolment-apply':
+      if (!d.enrolment?.upcoming) return;
+      if (d.enrolment.upcoming.date > stuIsoToday()) { toast('尚未到演示生效日期，未执行切换'); return; }
+      stuConfirm('执行学校切换', '生效后，原学校保留在历次入读记录。', 'enrolment-apply-confirm', `data-id="${id}"`);
+      return;
+    case 'enrolment-apply-confirm': {
+      const records = d.enrolment;
+      if (!records?.upcoming || records.upcoming.date > stuIsoToday()) return;
+      records.past.push(records.current);
+      records.current = records.upcoming;
+      delete records.upcoming;
+      stuCycleHistory(d, '执行学校切换', records.past.at(-1).school, records.current.school);
+      stuClose('当前学校已更新');
+      return;
+    }
+    case 'form-section': document.getElementById('stu-profile-section-' + key)?.scrollIntoView({ block: 'start' }); return;
+    case 'cycle-restart': {
+      const cycle = stuCycles(s, d).find((row) => row.id === key);
+      if (!stuRestartCycle(s, d, cycle)) { toast('当前申请无法重新建档'); return; }
+      location.hash = 'student/' + s.id + '/profile';
+      stuClose('已生成新一轮家长表单');
+      return;
+    }
+    case 'cycle-withdraw':
+    case 'cycle-evidence': {
+      const cycle = stuCycles(s, d).find((row) => row.id === key);
+      if (!cycle || cycle.status !== 'active' || (action === 'cycle-withdraw' && !stuWithdrawAllowed(s))) return;
+      stuCycleDialog(s, cycle, action);
+      return;
+    }
+    case 'visa-case-create': {
+      if (!['500', '590'].includes(key)) return;
+      const guardian = key === '590';
+      const fields = guardian ? `<label>申请人${stuSelect('applicant', '', [
+        ['', '请选择家长'], ['母亲', '母亲'], ['父亲', '父亲'],
+      ], 'required')}</label><label class="stu-option wide"><input type="checkbox" name="staff_confirm" required> 已核对并确认需要为所选家长建立 590 签证案件</label>`
+        : `<p>申请人：${esc(s.name)}（学生）</p>`;
+      stuDialog('建立 ' + key + ' 签证案件', `<form id="stu-form" class="form-grid" data-stu-form="visa-case-save"
+        data-id="${esc(s.id)}" data-key="${key}">${fields}</form>`,
+      '<button class="btn primary" type="submit" form="stu-form">确认建案</button>');
+      return;
+    }
+    case 'bulk-toggle':
+      if (!stuDeleteAllowed()) return;
+      state.stuBulkMode = !state.stuBulkMode;
+      stuSelected().clear();
+      render();
+      return;
     case 'close': closeDialog(); return;
     case 'new-student': stuStudentForm(); return;
     case 'edit-student': stuStudentForm(id); return;
@@ -2890,6 +3601,7 @@ function stuAction(action, el) {
       const row = stuDeleted().find((x) => x.student.id === id);
       if (!row) return;
       DEMO.students.unshift(row.student);
+      audit('恢复学生 ' + row.student.name, id);
       state.stuDeleted = stuDeleted().filter((x) => x.student.id !== id);
       toast('学生已恢复：' + row.student.name);
       render();
@@ -2923,15 +3635,22 @@ function stuAction(action, el) {
       toast('已从家长表单建档：' + newStudent.id);
       return;
     }
-    case 'excel-template': {
-      csv('学生导入模板', ['护照姓（拼音）', '护照名（拼音）', '性别', '出生日期', '在读年级', '申请类型', '计划入读年份', '计划入澳学期', '申请年级', '申请意向城市', '学生手机号', '学生Email'], []);
-      toast('Excel 模板已下载（演示）');
+    case 'excel-template':
+      stuDownloadFile('AAIE_Student_Info_Template.xlsx', stuWorkbook(), STU_XLSX_TYPE);
+      toast('已下载 AAIE 学生信息模板');
+      return;
+    case 'excel-import': stuExcelImportDialog(); return;
+    case 'excel-create': {
+      if (!state.stuExcelDraft) return;
+      const draft = state.stuExcelDraft;
+      state.stuExcelDraft = null;
+      stuSaveStudent({ dataset: { source: 'excel' } }, draft);
       return;
     }
-    case 'excel-import': stuExcelImportDialog(); return;
-    case 'reset-filters': state.stuFilters = { ...STU_FILTER_DEFAULTS }; state.stuPage = 1; render(); toast('筛选已重置'); return;
+    case 'reset-filters': state.stuFilters = { ...STU_FILTER_DEFAULTS }; stuSelected().clear(); state.stuPage = 1; render(); toast('筛选已重置'); return;
     case 'stu-stage': {
       stuCaptureFilters();
+      stuSelected().clear();
       const f = stuFilters();
       f.stage = el.dataset.value || '';
       state.stuPage = 1;
@@ -2940,6 +3659,7 @@ function stuAction(action, el) {
     }
     case 'stu-quick': {
       stuCaptureFilters();
+      stuSelected().clear();
       const f = stuFilters();
       f[key] = f[key] === el.dataset.value ? '' : el.dataset.value;
       state.stuPage = 1;
@@ -2950,6 +3670,7 @@ function stuAction(action, el) {
       stuCaptureFilters();
       const f = stuFilters();
       f[key] = '';
+      stuSelected().clear();
       state.stuPage = 1;
       render();
       return;
@@ -2976,6 +3697,7 @@ const f = stuFilters();
         if (idx >= 0) {
           const [removed] = DEMO.students.splice(idx, 1);
           stuDeleted().unshift({ student: removed, deleted_at: stuIsoToday() + 'T11:00:00', deleted_by: state.role });
+          audit('批量软删除学生 ' + removed.name, sid);
         }
       });
       state.stuSelected = new Set();
@@ -2998,21 +3720,69 @@ const f = stuFilters();
     case 'material-upload': stuMaterialDialog(s, type); return;
     case 'material-view': stuDocListDialog(s, type); return;
     case 'doc-review': {
-      const doc = d.documents.find((x) => x.id === key);
+      const doc = d.documents.find((item) => item.id === key);
       if (!doc) return;
+      const proof = `<p>${esc(doc.name)}</p><p>${esc(doc.status)}</p>`;
+      const review = stuCanWriteAction('doc-review') && doc.status !== '已确认'
+        ? stuBtn('确认通过', 'doc-review-confirm', 'primary', `data-id="${id}" data-key="${esc(key)}"`) : '';
+      stuDialog('核对材料', proof, review);
+      return;
+    }
+    case 'doc-review-confirm': {
+      const doc = d.documents.find((item) => item.id === key);
+      if (!doc || doc.status === '已确认') return;
+      const before = doc.status;
       doc.status = '已确认';
-      d.history.unshift({ id: 'LOG-' + id + '-' + Date.now(), changed_at: stuIsoToday() + 'T15:00:00', user: state.role, section: '申请材料', field: doc.name, before: '待审核', after: '已确认' });
-      toast('材料已确认');
-      render();
+      d.history.unshift({ id: 'LOG-' + id + '-' + Date.now(), changed_at: stuIsoToday() + 'T15:00:00',
+        user: state.role, section: '申请材料', field: doc.name, before, after: doc.status });
+      stuClose('材料已确认');
       return;
     }
     case 'contract-new': stuContractDialog(s); return;
+    case 'contract-link':
+    case 'contract-link-revoke':
+    case 'contract-signed-upload':
+    case 'contract-execute': {
+      const contract = d.contracts.find((item) => item.id === key);
+      if (!contract || ['Deleted', 'Voided'].includes(contract.status)
+        || (contract.contract_type === 'TransferApplicationContract' && !stuDeleteAllowed())) return;
+      const before = contract.status;
+      if (action === 'contract-link') {
+        if (!['Draft', 'Active', 'Sent'].includes(before)) return;
+        contract.signingLink = 'SIGN-' + contract.id + '-' + Date.now();
+        contract.status = 'Sent';
+        stuCycleHistory(d, '生成合同签署链接', before, contract.signingLink);
+        stuDialog('合同签署链接', `<p class="mono">${esc(contract.signingLink)}</p>`, '', '演示链接编号。家长签署身份由正式服务校验。');
+        render();
+      } else if (action === 'contract-link-revoke') {
+        if (!contract.signingLink) return;
+        delete contract.signingLink;
+        stuCycleHistory(d, '撤销合同签署链接', '有效', '已撤销');
+        stuClose('签署链接已撤销');
+      } else if (action === 'contract-execute') {
+        if (before !== 'ParentSigned') return;
+        contract.status = 'FullyExecuted';
+        stuCycleHistory(d, '登记双方签署完成', before, contract.status);
+        stuClose('已登记双方签署完成');
+      } else if (['Draft', 'Active', 'Sent'].includes(before)) {
+        stuDialog('上传家长签署版', `<form class="form-grid" id="stu-form" data-stu-form="contract-signed-save"
+          data-id="${id}" data-key="${esc(key)}"><label class="wide">已签署的 PDF<input type="file" name="file" accept=".pdf" required></label></form>`,
+          '<button class="btn primary" type="submit" form="stu-form">保存签署版</button>');
+      }
+      return;
+    }
+
     case 'contract-preview': {
       const c = d.contracts.find((x) => x.id === key);
       if (c) stuFileDialog('合同预览', c.file_name, STU_CONTRACT_TYPES[c.contract_type] + ' · ' + (STU_CONTRACT_STATUS[c.status] || c.status));
       return;
     }
-    case 'contract-download': toast('合同下载已开始（演示）'); return;
+    case 'contract-download': {
+      const contract = d.contracts.find((item) => item.id === key);
+      if (contract) stuDownloadFile('合同演示记录.txt',
+        ['AAIE CRM 演示记录', contract.file_name, STU_CONTRACT_STATUS[contract.status] || contract.status].join('\n'), 'text/plain;charset=utf-8');
+      return;
+    }
     case 'contract-delete': {
       const c = d.contracts.find((x) => x.id === key);
       if (c) stuContractDeleteDialog(s, c);
@@ -3172,7 +3942,9 @@ const f = stuFilters();
       render();
       return;
     }
-    case 'download-demo': toast('演示文件下载已开始：' + (el.dataset.name || 'demo.pdf')); return;
+    case 'download-demo':
+      stuDownloadFile('AAIE-文件演示记录.txt', 'AAIE CRM 演示文件\n' + (el.dataset.name || ''), 'text/plain;charset=utf-8');
+      return;
     default: toast('演示操作：' + action);
   }
 }
@@ -3182,10 +3954,54 @@ function stuSubmit(kind, form, fd) {
   const id = form.dataset.id;
   const s = id ? studentById(id) : null;
   const d = s ? STU_DETAILS[id] : null;
+  if (kind !== 'filters' && !stuCanWriteAction(kind)) {
+    toast('当前角色无权保存此操作');
+    return;
+  }
   switch (kind) {
+    case 'enrolment-save': {
+      const action = form.dataset.key;
+      if (!s || !d || !['current', 'upcoming', 'cancel'].includes(action)) return;
+      const error = stuSaveEnrolment(s, d, action, fd);
+      if (error) toast(error);
+      else stuClose('学校关系已保存');
+      return;
+    }
+    case 'cycle-withdraw-save':
+    case 'cycle-evidence-save': {
+      if (!s || !d) return;
+      const cycle = stuCycles(s, d).find((row) => row.id === form.dataset.key);
+      const error = kind === 'cycle-withdraw-save'
+        ? stuCloseCycle(s, d, cycle, String(fd.get('reason') || ''))
+        : stuSaveCycleDecision(s, d, cycle, fd);
+      if (error) toast(error);
+      else stuClose(kind === 'cycle-withdraw-save' ? '已终止本轮申请' : '已保存当前周期的确认记录');
+      return;
+    }
+    case 'visa-case-save': {
+      if (!s || !d) return;
+      const subclass = form.dataset.key;
+      if (!['500', '590'].includes(subclass)) return;
+      const applicant = subclass === '500' ? s.name : String(fd.get('applicant') || '');
+      if (subclass === '590' && (!['母亲', '父亲'].includes(applicant) || fd.get('staff_confirm') !== 'on')) {
+        toast('请选择家长并确认需要建立 590 签证案件');
+        return;
+      }
+      const cycleId = stuCurrentCycle(s, d).id;
+      d.visaCases ||= [];
+      if (!d.visaCases.some((record) => record.subclass === subclass && record.applicant === applicant && record.cycleId === cycleId)) {
+        d.visaCases.push({ id: 'VCASE-' + s.id + '-' + (d.visaCases.length + 1), subclass, applicant, cycleId });
+        stuCycleHistory(d, '建立 ' + subclass + ' 签证案件', '', applicant);
+      }
+      closeDialog();
+      location.hash = 'student/' + s.id + '/visa/' + cycleId;
+      render();
+      toast('签证案件已就绪');
+      return;
+    }
     case 'filters': {
-      const f = stuFilters();
-      Object.keys(STU_FILTER_DEFAULTS).forEach((k) => { f[k] = String(fd.get(k) || ''); });
+      stuCaptureFilters();
+      stuSelected().clear();
       state.stuPage = 1;
       render();
       toast('筛选已应用');
@@ -3203,19 +4019,39 @@ function stuSubmit(kind, form, fd) {
       toast('家长表单链接已生成：' + link.id + '（演示）');
       return;
     }
-    case 'excel-import': {
-      closeDialog();
-      toast('已解析演示文件：成功 10 行，2 行待修正；未写入真实数据');
-      return;
-    }
+    case 'excel-import': stuExcelPreview(form, fd); return;
     case 'material-save': {
+      if (!s || !d) return;
       const type = String(fd.get('material_type') || form.dataset.type || 'Others');
-      const name = String(fd.get('file_name') || '演示材料.pdf');
-      d.documents.unshift({ id: 'DOC-' + s.id + '-' + type + '-' + Date.now(), type, name, version: 'v1', uploaded_at: stuIsoToday(), status: '待审核' });
-      d.history.unshift({ id: 'LOG-' + s.id + '-' + Date.now(), changed_at: stuIsoToday() + 'T12:00:00', user: state.role, section: '申请材料', field: name, before: '未上传', after: '待审核' });
+      const filenames = fd.getAll('file').map((file) => file?.name).filter(Boolean);
+      if (!filenames.length) filenames.push(String(fd.get('file_name') || '演示材料.pdf'));
+      const stamp = Date.now();
+      const note = String(fd.get('note') || '').trim();
+      for (const [index, name] of filenames.entries()) {
+        d.documents.unshift({ id: 'DOC-' + s.id + '-' + stamp + '-' + index, type, name, note,
+          version: 'v1', uploaded_at: stuIsoToday(), status: '待审核' });
+        d.history.unshift({ id: 'LOG-' + s.id + '-' + stamp + '-' + index, changed_at: stuIsoToday() + 'T12:00:00',
+          user: state.role, section: '申请材料', field: name, before: '未上传', after: '待审核' });
+      }
+      d.materials_checked = false;
       d.alerts = stuBuildAlerts(s, d);
       s.alerts = d.alerts;
-      stuClose('材料已上传（演示）');
+      stuClose('已登记 ' + filenames.length + ' 份材料待审核');
+      return;
+    }
+    case 'contract-signed-save': {
+      const contract = d?.contracts.find((item) => item.id === form.dataset.key);
+      const file = fd.get('file');
+      if (!contract || !['Draft', 'Active', 'Sent'].includes(contract.status)
+        || (contract.contract_type === 'TransferApplicationContract' && !stuDeleteAllowed())) return;
+      if (!file?.name || !/\.pdf$/i.test(file.name)) { toast('请选择已签署合同 PDF'); return; }
+      const before = contract.status;
+      contract.signedFile = file.name;
+      contract.signed_at = stuIsoToday();
+      contract.status = 'ParentSigned';
+      delete contract.signingLink;
+      stuCycleHistory(d, '上传家长签署版', before, file.name);
+      stuClose('合同状态已更新为家长已签署');
       return;
     }
     case 'contract-save': {
@@ -3227,13 +4063,16 @@ function stuSubmit(kind, form, fd) {
       return;
     }
     case 'contract-delete': {
-      const c = d.contracts.find((x) => x.id === form.dataset.key);
-      if (c) {
-        c.status = 'Deleted';
-        c.delete_reason = String(fd.get('reason') || '');
-        c.delete_note = String(fd.get('note') || '');
-      }
-      stuClose('合同已删除（演示）');
+      const c = d?.contracts.find((x) => x.id === form.dataset.key);
+      if (!c || ['Deleted', 'Voided'].includes(c.status)) return;
+      const before = c.status;
+      const signed = ['ParentSigned', 'FullyExecuted'].includes(before) || !!c.signedFile;
+      c.status = signed ? 'Voided' : 'Deleted';
+      c.delete_reason = String(fd.get('reason') || '');
+      c.delete_note = String(fd.get('note') || '');
+      delete c.signingLink;
+      stuCycleHistory(d, signed ? '作废合同' : '删除合同', before, c.delete_note || c.delete_reason);
+      stuClose(signed ? '合同已作废' : '合同已删除');
       return;
     }
     case 'plan-save': {
@@ -3363,6 +4202,23 @@ document.addEventListener('click', (e) => {
 }, true);
 
 document.addEventListener('change', (e) => {
+  const profileForm = e.target.closest('form[data-stu-form="student-save"]');
+  if (profileForm) stuSyncStudentForm(profileForm);
+  const cycle = e.target.closest('[data-stu-cycle-picker]');
+  if (cycle) {
+    const [, id, tab] = route().split('/');
+    location.hash = 'student/' + id + '/' + (tab || 'profile') + '/' + cycle.value;
+    return;
+  }
+  const stage = e.target.closest('[data-stu-stage-mobile]');
+  if (stage) {
+    stuCaptureFilters();
+    stuFilters().stage = stage.value;
+    stuSelected().clear();
+    state.stuPage = 1;
+    render();
+    return;
+  }
   const auto = e.target.closest('[data-stu-auto]');
   if (auto) {
     stuCaptureFilters();
@@ -3373,9 +4229,8 @@ document.addEventListener('change', (e) => {
   const all = e.target.closest('[data-stu-select-all]');
   if (all) {
     const selected = stuSelected();
-    document.querySelectorAll('[data-stu-select]').forEach((x) => {
-      x.checked = all.checked;
-      if (all.checked) selected.add(x.dataset.stuSelect); else selected.delete(x.dataset.stuSelect);
+    stuFilteredStudents().forEach((s) => {
+      if (all.checked) selected.add(s.id); else selected.delete(s.id);
     });
     render();
     return;

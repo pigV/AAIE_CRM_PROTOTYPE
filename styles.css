@@ -846,3 +846,65 @@ button.stu-summary-card:hover { background:#fbf9ff; }
 }
 .stu-chip-clear { align-self:center; border:0; background:none; padding:3px 4px; margin-left:2px; font-size:12px; color:#7a7288; border-radius:6px; }
 .stu-chip-clear:hover { color:var(--brand); background:var(--brand-soft); }
+
+/* Student workbench and application review */
+.stu-workbench-head { align-items: flex-end; margin-bottom: 16px; }
+.stu-workbench-head .stu-toolbar { align-items: center; margin: 0; gap: 8px; }
+.stu-management-menu { position: relative; }
+.stu-management-menu summary { cursor: pointer; list-style: none; }
+.stu-management-menu summary::-webkit-details-marker { display: none; }
+.stu-management-menu summary .icon { width: 14px; height: 14px; }
+.stu-management-options {
+  position: absolute; z-index: 8; right: 0; top: calc(100% + 7px);
+  display: grid; gap: 3px; width: max-content; min-width: 190px; padding: 6px;
+  border: 1px solid #e4d8f3; border-radius: 12px; background: #fff;
+  box-shadow: 0 12px 32px rgba(54, 29, 86, .14);
+}
+.stu-management-options .btn { justify-content: flex-start; border-color: transparent; box-shadow: none; }
+.stu-management-options .btn:hover { background: #f4eefc; }
+.stu-list-table:not(.is-bulk) th { width: auto; }
+.stu-list-table:not(.is-bulk) th:nth-child(1) { width: 8%; }
+.stu-list-table:not(.is-bulk) th:nth-child(2) { width: 17%; }
+.stu-list-table:not(.is-bulk) th:nth-child(3) { width: 14%; }
+.stu-list-table:not(.is-bulk) th:nth-child(4) { width: 15%; }
+.stu-list-table:not(.is-bulk) th:nth-child(5) { width: 7%; }
+.stu-list-table:not(.is-bulk) th:nth-child(6) { width: 10%; }
+.stu-list-table:not(.is-bulk) th:nth-child(9) { width: 14%; }
+.stu-cycle-panel {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 16px;
+  margin: 12px 0 16px; padding: 13px 16px; border: 1px solid #e8ddf6; border-left: 3px solid #6d3ccf;
+  border-radius: 9px; background: #faf7ff;
+}
+.stu-cycle-status, .stu-cycle-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.stu-cycle-status > .icon { color: #6d3ccf; flex: none; }
+.stu-cycle-status strong, .stu-cycle-status span { display: block; }
+.stu-cycle-status span, .stu-cycle-panel > p { color: #5f5374; font-size: 13px; }
+.stu-cycle-panel > p { grid-column: 1 / -1; margin: 0 0 0 26px; overflow-wrap: anywhere; }
+.stu-cycle-picker { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.stu-visa-cases { margin-bottom: 14px; }
+.stu-visa-case { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.stu-visa-case small { display: block; margin-top: 3px; color: #5f5374; }
+.stu-profile-service { margin: 12px 0; }
+.stu-profile-service label { display: grid; gap: 4px; width: min(300px, 100%); }
+.stu-form-index { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+.stu-form-section { scroll-margin-top: 10px; }
+@media (max-width: 760px) {
+  .stu-workbench-head { align-items: flex-start; }
+  .stu-workbench-head .stu-toolbar { flex-wrap: wrap; }
+  .stu-management-options { right: auto; left: 0; }
+  .stu-cycle-panel { grid-template-columns: 1fr; }
+  .stu-cycle-actions .btn, .stu-form-index .btn { min-height: 44px; }
+  .stu-list-table:not(.is-bulk) tbody tr {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas: "name name" "id stage" "school school" "grade created" "offer visa" "ops ops";
+  }
+  .stu-td-grade::before, .stu-td-created::before, .stu-td-offer::before, .stu-td-visa::before { color: #655c73; }
+  .stu-row-actions .btn { min-height: 44px; }
+}
+
+.stu-stage-mobile { display: none; }
+@media (max-width: 760px) {
+  .stu-filter-card .stu-stagebar { display: none; }
+  .stu-stage-mobile { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px; padding: 8px 12px 12px; color: #55446c; font-size: 13px; }
+  .stu-stage-mobile select { min-height: 44px; width: 100%; }
+}

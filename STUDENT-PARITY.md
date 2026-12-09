@@ -1,5 +1,7 @@
 # 学生管理原型 · 源码对齐表
 
+当前源码基线与实际覆盖请见[学生管理源码梳理与原型覆盖](docs/student-management/logic-and-coverage.md)。以下是原型历史版本的对齐记录。
+
 对齐日期：2026-11-08。源码基线：`AAIE_CRM` 提交 `27ca9a7`（`fix/pdf-per-page-ocr`）。原型基线：`AAIE_CRM_PROTOTYPE` 提交 `1c00a38` + 本次学生模块改造。
 
 本表逐项列出源系统学生管理的页面字段、状态规则与原型对应实现。字段定义以 `fields.py`、`app.py` 为准；自动化校验见文末“验收证据”。

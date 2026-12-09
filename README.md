@@ -2,6 +2,10 @@
 
 以公司的紫色为品牌基础，围绕顾问的待办和学生办理流程重新设计。保留原型全部业务模块及关键交互。
 
+## 当前学生管理交付
+
+[源码梳理与覆盖清单](docs/student-management/logic-and-coverage.md) · [学生路由索引](docs/student-management/routes.md) · [当前浏览器验收](qa/student-workbench-results.json)
+
 ## 打开
 
 直接用浏览器打开 `index.html`，保留同目录 CSS/JavaScript 文件；或单独打开 `crm-redesign-demo.html`。
