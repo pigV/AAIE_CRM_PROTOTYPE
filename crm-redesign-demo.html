@@ -911,6 +911,96 @@ button.stu-summary-card:hover { background:#fbf9ff; }
   .stu-stage-mobile select { min-height: 44px; width: 100%; }
 }
 
+/* First application workspace */
+.aaie-first-page { max-width: 1340px; margin: 0 auto; }
+.aaie-workbench-hero {
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 20px;
+  padding: clamp(20px, 3.5vw, 42px); margin-bottom: 20px;
+  color: #23183c; background: #f2ecfb; border: 1px solid #e7dcf5;
+  border-top: 4px solid #7046c6; border-radius: 16px;
+}
+.aaie-workbench-hero h1 { font-size: clamp(31px, 5vw, 51px); letter-spacing: -.04em; line-height: 1.1; margin: 7px 0 12px; }
+.aaie-workbench-hero p { margin: 0; color: #594a6f; }
+.aaie-workbench-hero .aaie-date { font-size: 13px; color: #5c427f; }
+.aaie-hero-actions, .aaie-row-actions, .aaie-form-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.aaie-stage-panel { margin-bottom: 18px; }
+.aaie-stage-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; padding: 0 16px 16px; }
+.aaie-stage-grid button {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 64px;
+  padding: 12px 14px; color: #2b2240; background: #fcfaff; border: 1px solid #eae1f3; border-radius: 9px;
+  cursor: pointer; text-align: left;
+}
+.aaie-stage-grid button:hover { background: #f2e8fb; border-color: #b795e5; }
+.aaie-stage-grid button strong { color: #572d93; font-size: 22px; font-variant-numeric: tabular-nums; }
+.aaie-workbench-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 16px; }
+.aaie-queue { min-width: 0; }
+.aaie-queue-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 17px; border-top: 1px solid #eee8f5; color: inherit; text-decoration: none; }
+.aaie-queue-row:hover { background: #faf6fd; }
+.aaie-queue-row small, .aaie-link-table td small { display: block; margin-top: 4px; color: #655876; overflow-wrap: anywhere; }
+.aaie-empty { padding: 5px 17px 16px; color: #62566e; }
+.aaie-table-toolbar { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; gap: 12px; }
+.aaie-table-toolbar h2 { margin: 0; }
+.aaie-table-toolbar select { max-width: 150px; }
+.aaie-link-preview label { display: grid; gap: 5px; }
+.aaie-link-preview input { min-width: 0; width: 100%; }
+.aaie-link-preview small { display: block; margin-top: 7px; }
+.aaie-family { min-height: 100vh; background: #f7f4fa; color: #261c36; padding: 20px 16px 36px; }
+.aaie-family-wrap { max-width: 1040px; margin: 0 auto; }
+.aaie-family-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 0 16px; border-bottom: 1px solid #e8dff0; }
+.aaie-family-brand { display: flex; align-items: center; gap: 10px; }
+.aaie-family-brand > span { display: grid; place-items: center; width: 41px; height: 41px; background: #5d35a3; border-radius: 12px; color: #fff; font-size: 21px; font-weight: 800; }
+.aaie-family-brand small { display: block; color: #665775; font-size: 12px; }
+.aaie-family-title { padding: 25px 0 16px; }
+.aaie-family-title h1 { font-size: clamp(28px, 5vw, 44px); line-height: 1.15; margin: 0 0 8px; }
+.aaie-family-title p, .aaie-family-card p { color: #5a4f67; }
+.aaie-family-card { padding: 20px; margin: 0 0 14px; }
+.aaie-family-card h2 { margin: 0 0 10px; }
+.aaie-family-layout { display: grid; grid-template-columns: 190px minmax(0, 1fr); align-items: start; gap: 18px; }
+.aaie-family-nav { display: grid; gap: 5px; position: sticky; top: 16px; }
+.aaie-family-nav .btn { justify-content: flex-start; text-align: left; }
+.aaie-draft-status { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; color: #55456c; gap: 8px; }
+.aaie-family-section { background: #fff; border: 1px solid #e9e0ef; border-radius: 11px; margin-bottom: 8px; scroll-margin-top: 10px; }
+.aaie-family-section summary { cursor: pointer; padding: 15px; font-weight: 700; }
+.aaie-family-section .form-grid { padding: 0 15px 15px; }
+.aaie-family-form [data-aaie-result]:not(:empty), .aaie-sign-form [data-aaie-result]:not(:empty) { border-left: 3px solid #9265c7; padding: 8px 11px; background: #f8f2fb; color: #473159; }
+.aaie-contract-sheet ul { padding-left: 22px; }
+.aaie-sign-form { display: grid; gap: 12px; justify-items: start; }
+.aaie-sign-form label { display: grid; gap: 6px; max-width: 100%; }
+.aaie-sign-form .stu-option { display: flex; }
+.aaie-signature { display: block; width: min(560px, 100%); max-width: 100%; height: 135px; border: 1px dashed #a681c8; background: #fcf9fe; border-radius: 8px; touch-action: none; }
+.aaie-review-row { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px solid #eee5f4; }
+.aaie-review-row strong { overflow-wrap: anywhere; }
+.aaie-review-row label { display: grid; gap: 5px; }
+.aaie-mobile-nav { display: none; }
+@media (max-width: 760px) {
+  .aaie-workbench-hero { align-items: flex-start; flex-direction: column; padding: 20px; }
+  .aaie-stage-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0 12px 12px; }
+  .aaie-stage-grid button { padding: 10px; font-size: 12px; min-height: 57px; }
+  .aaie-workbench-grid, .aaie-family-layout { grid-template-columns: minmax(0, 1fr); }
+  .aaie-family-nav { display: flex; position: static; overflow-x: auto; padding-bottom: 5px; }
+  .aaie-family-nav .btn { flex: 0 0 auto; min-height: 44px; }
+  .aaie-mobile-nav { display: grid; position: fixed; z-index: 20; inset: auto 0 0; grid-template-columns: repeat(5, 1fr);
+    background: #fff; padding: 5px 8px calc(5px + env(safe-area-inset-bottom)); border-top: 1px solid #dfd3ed; }
+  .aaie-mobile-nav a, .aaie-mobile-nav button { display: grid; place-items: center; gap: 2px; min-height: 44px;
+    color: #62536f; background: none; border: 0; text-decoration: none; font: inherit; font-size: 12px; }
+  .aaie-mobile-nav .icon { width: 19px; height: 19px; }
+  .aaie-mobile-nav .is-active, .aaie-mobile-add { color: #6034a2; font-weight: 700; }
+  .aaie-mobile-nav [aria-disabled=true] { opacity: .48; pointer-events: none; }
+  body:has(.aaie-mobile-nav) .main { padding-bottom: 66px; }
+  .aaie-link-table, .aaie-link-table tbody { display: block; width: 100%; }
+  .aaie-link-table thead { display: none; }
+  .aaie-link-table tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 12px; border-top: 1px solid #ece4f3; }
+  .aaie-link-table td { display: block; min-width: 0; border: 0; padding: 0; }
+  .aaie-link-table td:first-child, .aaie-link-table td:last-child { grid-column: 1 / -1; }
+  .aaie-link-table td[data-label]:not(:last-child)::before { display: block; content: attr(data-label); color: #655876; font-size: 11px; }
+  .aaie-row-actions .btn, .aaie-hero-actions .btn, .aaie-form-actions .btn { min-height: 44px; }
+  .aaie-family-card { padding: 14px; }
+  .aaie-review-row { grid-template-columns: minmax(0, 1fr); }
+}
+
+.aaie-family-section [aria-invalid=true] { border-color: #a63852; outline-color: #a63852; }
+.aaie-family-section .stu-option { display: inline-flex; align-items: center; gap: 6px; }
+
 </style></head>
 <body><a class="skip" href="#main">跳到内容</a><div id="app"></div><dialog id="dialog" aria-labelledby="dialog-title"></dialog><div id="toast" role="status" aria-live="polite"></div><script>
 /* All records are fictitious. Nothing in this prototype connects to CRM. */
@@ -1881,7 +1971,7 @@ let dialogContext=null,toastTimer;
 function toast(t){$('#toast').textContent=t;$('#toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),3200)}
 function audit(title,studentId=''){const related=studentId||DEMO.students.find(s=>title.includes(s.name))?.id||'';DEMO.audit.unshift({student:related,who:state.role,title,time:'04/11/2026 · 演示操作'});DEMO.timeline.unshift({student:related,title,detail:`${state.role} · 本次演示`,time:'刚刚'});}
 function route(){return decodeURIComponent(location.hash.slice(1)||'dashboard')}
-function moduleAllowed(key){if(state.role==='管理员')return true;const allowed={顾问:['dashboard','students','reminders','transfer','progression','higher','visa','parent','schools','plans','contracts','files','reports','coverage','student','case'],签证专员:['dashboard','students','reminders','visa','files','student','coverage'],财务:['dashboard','students','reminders','contracts','revenue','reports','student','coverage'],内容人员:['dashboard','content','reach','files','coverage'],只读:['dashboard','students','schools','reports','coverage','student']};return (allowed[state.role==='经理'?'顾问':state.role]||[]).includes(key)}
+function moduleAllowed(key){if(state.role==='管理员')return true;if(state.role==='经理'&&['contracts','templates'].includes(key))return true;const allowed={顾问:['dashboard','students','reminders','transfer','progression','higher','visa','parent','schools','plans','contracts','files','reports','coverage','student','case'],签证专员:['dashboard','students','reminders','visa','files','student','coverage'],财务:['dashboard','students','reminders','contracts','revenue','reports','student','coverage'],内容人员:['dashboard','content','reach','files','coverage'],只读:['dashboard','students','schools','reports','coverage','student']};return (allowed[state.role==='经理'?'顾问':state.role]||[]).includes(key)}
 function writable(){return state.role!=='只读'}
 function canViewStudentTab(tab){if(['revenue','payments'].includes(tab))return ['管理员','财务'].includes(state.role);if(state.role==='签证专员')return ['profile','materials','coe','visa','history','notes'].includes(tab);if(state.role==='财务')return ['profile','contracts','payments','revenue','history'].includes(tab);return true}
 function pageTitle(key){return ({dashboard:'工作台',students:'学生管理',reminders:'提醒中心',student:'学生办理工作区',case:'办理工作区',coverage:'业务功能地图'})[key]||PAGES[key]?.title||'工作台'}
@@ -1959,7 +2049,11 @@ function parentState(id,kind='form'){state.parentData=state.parentData||{};const
 function planState(id){state.plans=state.plans||{};return state.plans[id]||(state.plans[id]={schools:[...state.plan],confirmed:false,submitted:false,selected:null})}
 function filterNavigation(query){const q=query.trim().toLowerCase();document.querySelectorAll('[data-nav-group]').forEach(g=>{const links=[...g.querySelectorAll('.nav-link')];links.forEach(a=>a.hidden=!!q&&!a.textContent.toLowerCase().includes(q));g.hidden=links.every(a=>a.hidden);if(q)g.open=true;else{const current=g.querySelector('[aria-current=page]');g.open=!!current||(state.navGroups?.[g.dataset.navGroup]??g.dataset.navGroup==='日常工作')}})}
 document.addEventListener('click',e=>{const summary=e.target.closest('[data-nav-group]>summary');if(summary&&!state.navQuery){state.navGroups=state.navGroups||{};state.navGroups[summary.parentElement.dataset.navGroup]=!summary.parentElement.open}});
-function render(){const r=route();state.route=r;const [key,a,b,c]=r.split('/');if(key==='portal'){$('#app').innerHTML=portal(a,b);document.title='AAIE · 家长协作预览';return}let html;if(!moduleAllowed(key))html=denied();else if(key==='dashboard')html=dashboard();else if(key==='students')html=students();else if(key==='reminders')html=reminders();else if(key==='student')html=student(a,b);else if(key==='case')html=moduleAllowed(a)?casePage(a,b,c):denied();else if(key==='coverage')html=coverage();else if(PAGES[key])html=workspace(key,a);else html=head('页面不存在','请通过左侧导航或业务功能地图进入。',link('返回工作台','dashboard'));$('#app').innerHTML=shell(html,key);document.title=pageTitle(key)+' · AAIE CRM 紫色原型';if(state.navQuery)filterNavigation(state.navQuery)}
+function render(){const r=route();state.route=r;const [key,a,b,c]=r.split('/');if(key==='portal'){
+ const scoped = typeof aaieParentIntakePortal === 'function';
+ $('#app').innerHTML=scoped&&a==='intake'?aaieParentIntakePortal(b):scoped&&a==='sign'?aaieContractPortal(b):portal(a,b);
+ document.title='AAIE · 家长协作预览';return
+}let html;if(!moduleAllowed(key))html=denied();else if(key==='dashboard')html=typeof aaieDashboard==='function'&&a!=='overview'?aaieDashboard():dashboard();else if(key==='contracts'&&a==='intake'&&typeof aaieIntakeContractsPage==='function')html=aaieIntakeContractsPage();else if(key==='parent'&&typeof aaieParentLinksPage==='function'&&(!a||['links','submitted','access'].includes(a)))html=aaieParentLinksPage(a);else if(key==='students')html=students();else if(key==='reminders')html=reminders();else if(key==='student')html=student(a,b);else if(key==='case')html=moduleAllowed(a)?casePage(a,b,c):denied();else if(key==='coverage')html=coverage();else if(PAGES[key])html=workspace(key,a);else html=head('页面不存在','请通过左侧导航或业务功能地图进入。',link('返回工作台','dashboard'));$('#app').innerHTML=shell(html,key)+(typeof aaieMobileNavigation==='function'?aaieMobileNavigation(key):'');document.title=pageTitle(key)+' · AAIE CRM 紫色原型';if(state.navQuery)filterNavigation(state.navQuery)}
 function openDialog(title,body,foot='',desc='演示操作仅在当前页面内存中生效。'){const d=$('#dialog');d.innerHTML=`<div class="dialog-head"><div><h2 id="dialog-title">${esc(title)}</h2><p>${esc(desc)}</p></div><button class="icon-btn" data-action="close-dialog" aria-label="关闭对话框">${ico('close')}</button></div><div class="dialog-body">${body}</div><div class="dialog-foot">${btn('取消','close-dialog')}${foot}</div>`;if(!d.open)d.showModal();}
 function closeDialog(){$('#dialog').close();dialogContext=null}
 function inputField(label,name,value='',opts={}){return `<label class="${opts.wide?'wide':''}">${esc(label)}${opts.textarea?`<textarea name="${name}" ${opts.required?'required':''}>${esc(value)}</textarea>`:opts.options?`<select name="${name}" ${opts.required?'required':''}>${opts.options.map(v=>`<option ${v===value?'selected':''}>${esc(v)}</option>`).join('')}</select>`:`<input name="${name}" value="${esc(value)}" ${opts.required?'required':''} ${opts.type?`type="${opts.type}"`:''} ${opts.min!=null?`min="${opts.min}"`:''}>`}</label>`}
@@ -1992,7 +2086,7 @@ function action(a,el){const id=el.dataset.id,idx=Number(el.dataset.index),type=e
  if(a==='plan-confirm'){const p=planState(id);p.confirmed=true;audit(studentById(id).name+' · 记录方案确认');render();toast('方案已确认，正式递交仍需单独记录');return}if(a==='plan-submit'){const p=planState(id);if(!p.confirmed){toast('请先完成方案确认');return}confirmation('记录正式递交','请核对学校、材料与实际递交证据。本操作只记录演示递交。','plan-submit',`data-id="${id}"`);return}if(a==='confirm-plan-submit'){planState(id).submitted=true;audit(studentById(id).name+' · 记录正式递交');closeDialog();render();toast('已记录本次演示递交');return}
  if(a==='case-check'){const k=caseKey(type,id),i=idx;state.caseEvidence=state.caseEvidence||{};const existing=state.caseEvidence[k+'/'+i]||'';formDialog('核对：'+CASE_REQUIREMENTS[type][i][0],'case-check',inputField('核对依据 / 文件参考','evidence',existing||'示例核对记录：'+CASE_REQUIREMENTS[type][i][1],{required:true,wide:true,textarea:true})+inputField('结论','result',checks(type,id)[i]?'已确认':'待确认',{options:['待确认','已确认']}),{id,type,index:i},'保存条件核对');return}
  if(a==='case-complete'){if(!checks(type,id).every(Boolean)){toast('仍有完成条件未满足');return}confirmation('记录'+(type==='transfer'?'转学':'升学')+'完成','所有演示条件已确认，记录本次办理完成？','case-complete',`data-id="${id}" data-type="${type}"`);return}if(a==='confirm-case-complete'){if(!checks(type,id).every(Boolean))return;state.caseDone[caseKey(type,id)]=true;audit(studentById(id).name+' · '+(type==='transfer'?'转学':'升学')+'演示完成');closeDialog();render();toast('已记录本次演示完成');return}
- if(a==='invite'){formDialog('生成家长表单邀请','invite',inputField('学生 / 家长备注','name','',{required:true})+inputField('负责顾问','owner','陈顾问',{options:['陈顾问','王顾问']})+inputField('有效期至','expires','2026-11-15',{type:'date',required:true}),{},'生成演示邀请');return}
+ if(a==='invite'){if(typeof aaieParentLinkDialog==='function'){aaieParentLinkDialog();return}formDialog('生成家长表单邀请','invite',inputField('学生 / 家长备注','name','',{required:true})+inputField('负责顾问','owner','陈顾问',{options:['陈顾问','王顾问']})+inputField('有效期至','expires','2026-11-15',{type:'date',required:true}),{},'生成演示邀请');return}
  if(a==='portal-draft'){const f=$('#portal-form');Object.assign(parentState(f.dataset.student,f.dataset.kind).draft,Object.fromEntries(new FormData(f)));toast('演示草稿已保存，离开后仍可返回；刷新将恢复');return}
  if(a==='clear-filter'){state.q[state.route]='';state.filter[state.route]='';state.page[state.route]=1;if(state.route==='students')state.selected.clear();render();return}if(a==='prev-page'||a==='next-page'){state.page.students=(state.page.students||1)+(a==='next-page'?1:-1);render();return}
  if(a==='export-students'){const q=(state.q.students||'').toLowerCase(),f=state.filter.students||'全部业务';const rows=DEMO.students.filter(s=>(!state.selected.size||state.selected.has(s.id))&&Object.values(s).join(' ').toLowerCase().includes(q)&&(f==='全部业务'||s.type===f));csv('AAIE-示例学生',['学生编号','姓名','业务类型','阶段','学校','负责人'],rows.map(s=>[s.id,s.name,s.type,s.stage,s.school,s.owner]));return}
@@ -2026,7 +2120,7 @@ document.addEventListener('submit',e=>{const f=e.target;if(!['dialog-form','glob
  if(ctx.kind==='invite'){PAGES.parent.tabs.links.rows.unshift({id:'INV-'+Date.now(),'家长 / 学生':data.name,'表单类型':'学生资料','微信绑定':'未绑定','到期日期':data.expires,'访问次数':'0','状态':'待填写'});audit('生成演示邀请：'+data.name);closeDialog();const url=location.href.split('#')[0]+'#portal/form/D2026001';openDialog('演示邀请已生成',`<p style="font-size:12px">此链接打开虚构学生的家长端预览，不包含真实授权令牌。</p><div class="editor-note" style="overflow-wrap:anywhere">${esc(url)}</div>`,link('打开家长端预览','portal/form/D2026001','primary'));render();return}
  closeDialog();render();toast('已保存本次演示记录');
 });
-window.addEventListener('hashchange',()=>{if($('#dialog').open)closeDialog();state.selected.clear();render();window.scrollTo(0,0);$('#main')?.focus({preventScroll:true})});
+window.addEventListener('hashchange',()=>{if($('#dialog').open)closeDialog();$('#toast').classList.remove('show');state.selected.clear();render();window.scrollTo(0,0);$('#main')?.focus({preventScroll:true})});
 document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('#global-search input')?.focus()}if(e.key==='/'&&!e.metaKey&&!e.ctrlKey&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){e.preventDefault();$('#nav-search')?.focus()}if(e.key==='Escape'){$('#sidebar')?.classList.remove('open');$('.mobile-menu')?.setAttribute('aria-expanded','false')}});
 $('#dialog').addEventListener('click',e=>{if(e.target===$('#dialog')){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeDialog()}});
 render();
@@ -2120,13 +2214,10 @@ function stuWorkbook(values = {}) {
   });
 }
 
-async function stuReadWorkbook(file) {
-  const limit = 4 * 1024 * 1024;
-  if (!file || !/\.xlsx$/i.test(file.name) || file.size > limit) throw new Error('请选择不超过 4 MB 的 .xlsx 建档模板。');
+async function stuReadZipDirectory(file, bad) {
   const buffer = await file.arrayBuffer();
   const view = new DataView(buffer);
   const decoder = new TextDecoder();
-  const bad = () => new Error('无法读取 Excel 文件。请检查文件是否为有效的 AAIE 建档模板。');
   let end = buffer.byteLength - 22;
   while (end >= Math.max(0, buffer.byteLength - 65557)) {
     if (view.getUint32(end, true) === 0x06054b50 && end + 22 + view.getUint16(end + 20, true) === buffer.byteLength) break;
@@ -2147,6 +2238,14 @@ async function stuReadWorkbook(file) {
       size: view.getUint32(offset + 24, true), start: view.getUint32(offset + 42, true) });
     offset = next;
   }
+  return { buffer, view, decoder, end, entries };
+}
+
+async function stuReadWorkbook(file) {
+  const limit = 4 * 1024 * 1024;
+  if (!file || !/\.xlsx$/i.test(file.name) || file.size > limit) throw new Error('请选择不超过 4 MB 的 .xlsx 建档模板。');
+  const bad = () => new Error('无法读取 Excel 文件。请检查文件是否为有效的 AAIE 建档模板。');
+  const { buffer, view, decoder, end, entries } = await stuReadZipDirectory(file, bad);
   const documentAt = async (name) => {
     const entry = entries.get(name);
     if (!entry || entry.size > limit || entry.start + 30 > end || view.getUint32(entry.start, true) !== 0x04034b50) throw bad();
@@ -2225,6 +2324,106 @@ async function stuReadWorkbook(file) {
 }
 
 </script><script>
+'use strict';
+
+// First-application branch of dashboard_confirmed_stages.resolve_dashboard_stage.
+function aaieInitialStage({ form_live = false, form_submitted = false, contract = null, contract_required = true,
+  preparing = false, plan_optional = false } = {}) {
+  if (contract === 'signed' || contract === 'not_required') {
+    if (preparing || (plan_optional && form_submitted)) return ['06_school_application_submission', ''];
+    if (contract === 'signed' || form_submitted) return ['waiting_school_plan', '等待制作学校方案'];
+    return form_live ? ['01_parent_form', ''] : null;
+  }
+  if (contract === 'live') return ['03_contract_signature', ''];
+  if (contract === 'ready' || contract === 'draft') return ['contract_preparation', ''];
+  if (contract === 'inactive_link') return ['contract_link_inactive', '签署链接已失效，等待重发'];
+  if (contract !== null) return null;
+  if (form_submitted && contract_required) return ['02_contract_creation', ''];
+  return form_live ? ['01_parent_form', ''] : null;
+}
+
+// application_material_requirements + application_material_completion.
+function aaieRequiredMaterialTypes(year) {
+  const required = ['StudentPassport', 'BirthCertificate', 'Transcripts', 'Vaccination'];
+  return ['预科+本科', '本科', '研究生'].includes(String(year || '').trim())
+    ? required.filter((type) => type !== 'BirthCertificate') : required;
+}
+
+function aaieMaterialCompletion(cycle, parentSubmitted, year, documents, reviewed) {
+  const required = aaieRequiredMaterialTypes(year);
+  const present = new Set(documents.filter((file) => file.active !== false).map((file) => file.type));
+  if (present.has('Passport')) present.add('StudentPassport');
+  const missing = required.filter((type) => !present.has(type));
+  const initial = cycle?.status === 'active' && cycle?.type === 'initial';
+  return {
+    required, missing, initial, parentSubmitted: initial && !!parentSubmitted,
+    canComplete: initial && !!parentSubmitted && missing.length === 0 && !reviewed,
+    completed: initial && !!parentSubmitted && !!reviewed,
+  };
+}
+
+// ParentFormService.status places submitted and revoked ahead of expiry.
+function aaieParentLinkStatus(record, now = Date.now()) {
+  if (!record) return 'NotFound';
+  if (record.submittedAt || record.status === 'Submitted') return 'Submitted';
+  if (record.revokedAt || ['Invalidated', 'Revoked'].includes(record.status)) return 'Revoked';
+  if (Date.parse(record.expires) <= now) return 'Expired';
+  return 'Pending';
+}
+
+function aaieParentLinkError(record, identity, expectedRevision, now = Date.now()) {
+  const status = aaieParentLinkStatus(record, now);
+  if (status !== 'Pending') return status;
+  if (!identity || !record.identity) return 'authentication_required';
+  if (identity !== record.identity) return 'identity_mismatch';
+  if (expectedRevision !== undefined && expectedRevision !== record.revision) return 'conflict';
+  return '';
+}
+
+// Corresponds to fields.parseAustralianDate's accepted numeric and English-month dates.
+function aaieAustralianDate(value) {
+  const text = String(value || '').trim().replace(/(\d+)(st|nd|rd|th)/gi, '$1').replaceAll(',', ' ')
+    .replace(/\s*([/.-])\s*/g, '$1').replace(/\/{2,}/g, '/').replace(/\s+/g, ' ')
+    .replace(/^[ .;:]+|[ .;:]+$/g, '');
+  let year, month, day;
+  const numeric = /^(\d{1,4})([/.-])(\d{1,2})\2(\d{2,4})$/.exec(text);
+  if (numeric) {
+    const [, first, , second, last] = numeric;
+    if (first.length === 4 && last.length === 2) [year, month, day] = [Number(first), Number(second), Number(last)];
+    else if (first.length <= 2 && [2, 4].includes(last.length)) {
+      [day, month, year] = [Number(first), Number(second), Number(last)];
+      if (last.length === 2) year += year <= 68 ? 2000 : 1900;
+    }
+  } else {
+    const months = 'january february march april may june july august september october november december'.split(' ');
+    const first = /^(\d{1,2})[ -]([a-z]+)[ -](\d{4})$/i.exec(text);
+    const second = /^([a-z]+) (\d{1,2}) (\d{4})$/i.exec(text);
+    const parts = first ? [first[1], first[2], first[3]] : second ? [second[2], second[1], second[3]] : null;
+    if (parts) {
+      [day, year] = [Number(parts[0]), Number(parts[2])];
+      const name = parts[1].toLowerCase();
+      month = months.findIndex((item) => item === name || item.slice(0, 3) === name) + 1;
+    }
+  }
+  if (!year || !month || !day) return '';
+  const date = new Date(0);
+  date.setUTCFullYear(year, month - 1, day);
+  if (date.getUTCFullYear() !== year || date.getUTCMonth() + 1 !== month || date.getUTCDate() !== day) return '';
+  return [String(year).padStart(4, '0'), String(month).padStart(2, '0'), String(day).padStart(2, '0')].join('-');
+}
+
+// ORDINARY_CONTRACT_CYCLE_SQL only binds a single active, eligible cycle.
+function aaieOrdinaryContractCycle(cycles, parent, contractType, studentId) {
+  if (!['NewInternationalStudentContract', 'LocalStudentApplicationContract'].includes(contractType)) return '';
+  const active = cycles.filter((row) => row.status === 'active');
+  if (active.length !== 1) return '';
+  const [cycle] = active;
+  return cycle.type === 'initial' && cycle.educationStream === 'school_education'
+    && parent?.student === studentId && parent?.id === cycle.parentLink
+    && parent?.type === 'ordinary_new_application' && parent.submittedAt && !parent.revokedAt ? cycle.id : '';
+}
+
+</script><script>
 /* Student management module — aligned with the CRM source business flow.
    Loaded after app.js so its page renderers replace the generic demo ones. */
 'use strict';
@@ -2257,6 +2456,8 @@ const STU_WORKBENCH_STAGES = [
   ['08_offer_acceptance', '等待家长接受 Offer'], ['09_waiting_coe', '等待 COE'],
   ['10_visa_submission', '等待递交 Visa'], ['11_visa_result', '等待 Visa 结果'],
   ['granted', '已下签'], ['refused', '已拒签'], ['closed', '申请已结案'],
+  ['contract_preparation', '合同准备签署'], ['contract_link_inactive', '签署链接已失效'],
+  ['waiting_school_plan', '等待制作学校方案'],
 ];
 const STU_WORKBENCH_LABELS = Object.fromEntries(STU_WORKBENCH_STAGES);
 const STU_FIXTURE_STAGE_KEYS = [
@@ -2470,7 +2671,7 @@ function stuCanWriteAction(action) {
   if (action.startsWith('visa-')) return ['管理员', '经理', '顾问', '签证专员'].includes(state.role);
   if (action.startsWith('material-') || action.startsWith('doc-review')) return stuWritable() || state.role === '签证专员';
   if (action.startsWith('payment-')) return ['管理员', '经理', '财务'].includes(state.role);
-  if (action.startsWith('contract-')) return ['管理员', '经理', '顾问', '财务'].includes(state.role);
+  if (action.startsWith('contract-')) return ['管理员', '经理'].includes(state.role);
   if (action.startsWith('coe-') || action.startsWith('note-')) return stuWritable() || state.role === '签证专员';
   return stuWritable();
 }
@@ -2518,6 +2719,7 @@ function stuWorkbenchStage(s) {
   const d = stuDetail(s.id);
   const cycle = d ? stuCycles(s, d).at(-1) : null;
   if (cycle?.reason) return 'closed';
+  if (d?.initialIntake && typeof aaieStageForStudent === 'function') return aaieStageForStudent(s, d) || 'not_started';
   const visa = d?.visas.find((row) => !row.existing && ['granted', 'refused'].includes(row.visa_status));
   if (visa) return visa.visa_status;
   const fixtureStage = STU_FIXTURE_STAGE_KEYS[s.stage_index] || 'not_started';
@@ -2598,7 +2800,7 @@ function students() {
     <details class="stu-management-menu">
       <summary class="btn">建档与管理 ${ico('chevron')}</summary>
       <div class="stu-management-options">
-        ${stuWritable() ? stuBtn('生成家长表单链接', 'parent-link') + stuBtn('从家长表单建档', 'from-parent')
+        ${stuWritable() ? stuBtn('生成家长表单链接', 'parent-link') + stuBtn('查看已提交档案', 'from-parent')
           + stuBtn('下载 Excel 模板', 'excel-template') + stuBtn('Excel 导入', 'excel-import') : ''}
         ${stuDeleteAllowed() ? stuLink('已删除学生', 'students/deleted') : ''}
         ${stuLink('已终止申请', 'students/withdrawn')}
@@ -2753,6 +2955,7 @@ function stuWithdrawnPage() {
 
 function stuCyclePanel(s, d) {
   const cycle = stuCurrentCycle(s, d);
+  if (!cycle) return '';
   const evidence = STU_CYCLE_DECISIONS[cycle.type];
   const inProgress = cycle.status === 'active';
   const offerSelected = d.offers.some((offer) => offer.accepted);
@@ -2779,7 +2982,8 @@ function stuRestartCycle(s, d, cycle) {
   const cycles = stuCycles(s, d);
   if (!stuWithdrawAllowed(s) || !cycle?.reason || cycles.at(-1) !== cycle) return false;
   const id = String(Number(cycle.id) + 1);
-  const link = { id: 'LINK-' + s.id + '-' + id, student: s.id, type: '学生资料', status: 'Pending', expires: '', visits: 0 };
+  const link = { id: 'LINK-' + s.id + '-' + id, student: s.id, reapplyStudent: s.id, type: 'ordinary_new_application',
+    status: 'Pending', expires: new Date(Date.now() + 7 * 86400000).toISOString(), visits: 0, revision: 0, draft: {}, consultant: s.owner };
   const cycleFields = ['contracts', 'plans', 'offers', 'payments', 'coe', 'visas', 'visaCases'];
   cycle.records = Object.fromEntries(cycleFields.map((field) => [field, d[field] || []]));
   for (const field of cycleFields) d[field] = [];
@@ -2793,7 +2997,8 @@ function stuRestartCycle(s, d, cycle) {
   d.materials_checked = false;
   d.alerts = stuBuildAlerts(s, d);
   stuApplyStudentSummary(s);
-  cycles.push({ id, type: 'initial', status: 'active', stage: s.stage, parentLink: link.id });
+  cycles.push({ id, type: 'initial', status: 'active', stage: s.stage, parentLink: link.id, educationStream: d.profile.basic.application_stream });
+  d.initialIntake = { source: 'parent', parentToken: link.id, cycleId: id };
   stuParentLinks().unshift(link);
   stuCycleHistory(d, '重新生成家长表单', '第 ' + cycle.id + ' 轮已终止', link.id);
   return true;
@@ -2886,7 +3091,7 @@ function stuHistoricalCycleTab(d, cycle, tab) {
 function stuEnrolmentCard(s, d) {
   const records = d.enrolment || {};
   const active = stuCycles(s, d).at(-1);
-  const available = active.status === 'active' && ['transfer', 'progression'].includes(active.type);
+  const available = active?.status === 'active' && ['transfer', 'progression'].includes(active.type);
   const writable = stuWritable();
   const attrs = `data-id="${esc(s.id)}"`;
   return `<section class="card stu-enrolment">
@@ -2932,7 +3137,7 @@ function stuSaveEnrolment(s, d, action, fd) {
   if (!school) return '请填写学校名称';
   if (action === 'current' && records.current) return '当前学校已确认';
   if (action === 'upcoming' && (!date || !records.current || records.upcoming
-    || currentCycle.status !== 'active' || !['transfer', 'progression'].includes(currentCycle.type))) {
+    || currentCycle?.status !== 'active' || !['transfer', 'progression'].includes(currentCycle.type))) {
     return '待入读需要当前学校、活动的转学或升学周期和生效日期';
   }
   if (action === 'upcoming' && records.current.school === school) return '当前和待入读学校必须分开记录';
@@ -2943,6 +3148,7 @@ function stuSaveEnrolment(s, d, action, fd) {
 }
 
 function canViewStudentTab(tab) {
+  if (tab === 'contracts' && typeof aaieDashboard === 'function') return stuCanWriteAction('contract-new');
   if (['revenue', 'payments', 'homestay'].includes(tab)) return ['管理员', '经理', '财务'].includes(state.role);
   if (state.role === '签证专员') return ['profile', 'applications', 'coe', 'visa', 'history', 'reminders'].includes(tab);
   if (state.role === '财务') return ['profile', 'contracts', 'payments', 'revenue', 'history'].includes(tab);
@@ -2995,10 +3201,12 @@ function stuProfileTab(s, d) {
 
 /* ---------------- applications ---------------- */
 function stuApplicationsTab(s, d) {
-  const required = stuRequiredMaterials(s);
+  const completion = d.initialIntake && typeof aaieMaterialCompletion === 'function'
+    ? aaieMaterialCompletion(stuCurrentCycle(s, d), d.parent_form_submitted, s.grade, d.documents, d.materials_checked) : null;
+  const required = completion?.required || stuRequiredMaterials(s);
   const byType = {};
   d.documents.forEach((doc) => { (byType[doc.type] = byType[doc.type] || []).push(doc); });
-  const missing = required.filter((t) => !(byType[t] || []).length);
+  const missing = completion?.missing || required.filter((t) => !(byType[t] || []).length);
   const checklist = STU_MATERIALS.map(([type, label]) => {
     const docs = byType[type] || [];
     const isRequired = required.includes(type);
@@ -3023,14 +3231,14 @@ function stuContractsTab(s, d) {
     const active = !['Deleted', 'Voided'].includes(contract.status);
     const editable = stuCanWriteAction('contract-new') && active
       && (contract.contract_type !== 'TransferApplicationContract' || stuDeleteAllowed());
-    const open = ['Draft', 'Active', 'Sent'].includes(contract.status);
+    const open = ['Draft', 'Active', 'Sent', 'Revoked', 'Expired'].includes(contract.status);
     return `${editable && open ? stuBtn(contract.signingLink ? '重新生成签署链接' : '生成签署链接', 'contract-link', 'small', attrs)
       + stuBtn('上传家长签署版', 'contract-signed-upload', 'small', attrs) : ''}
       ${editable && contract.signingLink ? stuBtn('撤销签署链接', 'contract-link-revoke', 'small', attrs) : ''}
       ${editable && contract.status === 'ParentSigned' ? stuBtn('登记双方签署完成', 'contract-execute', 'small', attrs) : ''}`;
   };
   const cards = d.contracts.length ? d.contracts.map((c) => `<section class="card stu-record-card"><div class="card-head"><div><h2>${esc(STU_CONTRACT_TYPES[c.contract_type] || c.contract_type)}</h2><p>${esc(/^v/i.test(c.version) ? c.version : 'v' + c.version)} · 创建 ${esc(stuIsoToAu(c.created_at))} · ${esc(c.file_name)}</p></div>${stuBadge(STU_CONTRACT_STATUS[c.status] || c.status)}</div><div class="card-pad">
-    <div class="stu-meta-grid"><div><small>服务费</small><strong>¥ ${esc(c.fee)}</strong></div><div><small>优惠</small><strong>¥ ${esc(c.discount || '0.00')}</strong></div><div><small>付款方式</small><strong>${esc(c.payment_method)}</strong></div><div><small>签署时间</small><strong>${esc(c.signed_at ? stuIsoToAu(c.signed_at) : '—')}</strong></div></div>
+    <div class="stu-meta-grid"><div><small>服务费</small><strong>${esc(c.currency || 'CNY')} ${esc(c.fee)}</strong></div><div><small>优惠</small><strong>${esc(c.currency || 'CNY')} ${esc(c.discount || '0.00')}</strong></div><div><small>付款方式</small><strong>${esc(c.payment_method)}</strong></div><div><small>签署时间</small><strong>${esc(c.signed_at ? stuIsoToAu(c.signed_at) : '—')}</strong></div></div>
     <h3 class="stu-subtitle">服务范围</h3><ul class="stu-scope-list">${c.service_scopes.map((k) => `<li>${esc((STU_SERVICE_SCOPES.find((x) => x[0] === k) || [k, k])[1])}</li>`).join('')}</ul>
     <div class="link-row">${stuBtn('预览合同', 'contract-preview', 'small', `data-id="${s.id}" data-key="${c.id}"`)}${stuBtn('下载', 'contract-download', 'small', `data-id="${s.id}" data-key="${c.id}"`)}${contractActions(c)}
       ${stuDeleteAllowed() && !['Deleted', 'Voided'].includes(c.status) ? stuBtn(
@@ -3165,7 +3373,8 @@ function stuBlankProfile() {
 }
 function stuFormField(field, values) {
   const [key, label, type, required, options] = field;
-  const value = values ? values[key] : '';
+  const stored = values ? values[key] : '';
+  const value = type === 'date' ? stuIsoToAu(stored) : stored;
   const star = required ? ' <span class="stu-req">*</span>' : '';
   const wide = type === 'textarea' ? ' wide' : '';
   if (type === 'radio') {
@@ -3185,13 +3394,13 @@ function stuFormField(field, values) {
       const lab = String(opt).split('|').slice(1).join('|') || raw;
       return [raw, lab];
     });
-    return `<label class="${wide.trim()}">${esc(label)}${star}${stuSelect(key, value, opts, required ? 'required' : '')}</label>`;
+    return `<label class="${wide.trim()}"><span>${esc(label)}${star}</span>${stuSelect(key, value, opts, required ? 'required' : '')}</label>`;
   }
   if (type === 'textarea') {
-    return `<label class="wide">${esc(label)}${star}<textarea name="${key}" ${required ? 'required' : ''}>${esc(value || '')}</textarea></label>`;
+    return `<label class="wide"><span>${esc(label)}${star}</span><textarea name="${key}" ${required ? 'required' : ''}>${esc(value || '')}</textarea></label>`;
   }
   const inputType = type === 'date' ? 'text' : type === 'tel' ? 'tel' : type === 'email' ? 'email' : 'text';
-  return `<label>${esc(label)}${star}<input type="${inputType}" name="${key}" value="${esc(value || '')}" ${required ? 'required' : ''} ${type === 'date' ? 'placeholder="DD/MM/YYYY" inputmode="numeric"' : ''}></label>`;
+  return `<label><span>${esc(label)}${star}</span><input type="${inputType}" name="${key}" value="${esc(value || '')}" ${required ? 'required' : ''} ${type === 'date' ? 'placeholder="DD/MM/YYYY" inputmode="numeric"' : ''}></label>`;
 }
 function stuStudentForm(id) {
   const s = id ? studentById(id) : null;
@@ -3229,9 +3438,14 @@ function stuSyncStudentForm(form) {
   }
 }
 function stuNextStudentId() {
+  const year = typeof aaieIntakeDay === 'function' ? aaieIntakeDay().slice(0, 4) : '2026';
   const ids = [...Object.keys(STU_DETAILS), ...stuDeleted().map(({ student }) => student.id)];
-  const max = ids.reduce((highest, id) => Math.max(highest, Number(id.match(/^D2026(\d+)$/)?.[1]) || 0), 0);
-  return 'D2026' + String(max + 1).padStart(3, '0');
+  const max = ids.reduce((highest, id) => {
+    const normalized = id.replace(/^D/, '');
+    return normalized.startsWith(year) ? Math.max(highest, Number(normalized.slice(4)) || 0) : highest;
+  }, 0);
+  if (max >= 9999) throw new Error('本年度 Student ID 流水号已用完');
+  return year + String(max + 1).padStart(4, '0');
 }
 function stuCityFromValue(v) {
   const hit = STU_CITIES.find((x) => x[0] === (Array.isArray(v) ? v[0] : v));
@@ -3252,9 +3466,15 @@ function stuProfileSections(values) {
   return profile;
 }
 
+function stuReadFieldValue(meta, raw) {
+  const text = String(raw || '').trim();
+  if (meta.type === 'date' && typeof aaieAustralianDate === 'function') return aaieAustralianDate(text) || text;
+  return text;
+}
+
 function stuReadStudentForm(fd) {
   return Object.fromEntries(Object.entries(STU_FIELD_MAP).map(([key, meta]) => [
-    key, meta.type === 'checkbox' ? fd.getAll(key) : String(fd.get(key) || '').trim(),
+    key, meta.type === 'checkbox' ? fd.getAll(key) : stuReadFieldValue(meta, fd.get(key)),
   ]));
 }
 
@@ -3267,7 +3487,7 @@ function stuMissingStudentFields(profile) {
     const isEmpty = Array.isArray(value) ? !value.length : !value;
     if (meta.required && isEmpty && !(accompanied && bypass.has(key))) missing.add(key);
     if (meta.type === 'date' && value) {
-      const iso = stuAuToIso(value);
+      const iso = typeof aaieAustralianDate === 'function' ? aaieAustralianDate(value) : stuAuToIso(value);
       const date = new Date(iso);
       if (!iso || isNaN(date) || date.toISOString().slice(0, 10) !== iso) missing.add(key);
     }
@@ -3316,6 +3536,16 @@ function stuSaveStudent(form, fd) {
     closeDialog(); render(); toast('学生资料已保存（演示）');
     return;
   }
+  const imported = form.dataset.source === 'excel';
+  const s = stuCreateStudentData(profile, { source: imported ? 'excel' : 'manual' });
+  closeDialog();
+  location.hash = 'student/' + s.id + '/profile';
+  render();
+  toast((imported ? '已从 Excel 模板建档：' : '学生已建档：') + s.id + '（演示）');
+}
+
+function stuCreateStudentData(profile, { source = 'manual', parentToken = '', owner = '' } = {}) {
+  const today = typeof aaieIntakeDay === 'function' ? aaieIntakeDay() : stuIsoToday();
   const last = String(profile.passport_last_name || '').toUpperCase();
   const first = String(profile.passport_first_name || '').toUpperCase();
   const s = {
@@ -3325,26 +3555,31 @@ function stuSaveStudent(form, fd) {
     avatar: (first || '新').slice(0, 1),
     lifecycle: 'initial', stage: '建档', stage_index: 0, school: '待确认', final_school: '待确认',
     grade: profile.applying_year_level || profile.current_year_level || '不确定',
-    intake: stuIntakeLabel(profile), owner: state.role === '管理员' ? '陈顾问' : state.role,
-    updated: stuIsoToday(), created_at: stuIsoToday(), city: stuCityFromValue(profile.preferred_cities),
+    intake: stuIntakeLabel(profile), owner: owner || (['管理员', '经理', '顾问'].includes(state.role) ? '陈顾问' : state.role),
+    updated: today, created_at: today, city: stuCityFromValue(profile.preferred_cities),
     email: profile.student_email || '', phone: profile.mobile_phone || '',
-    parent_form: 'Pending', type: profile.application_stream === 'higher_education' ? '高等教育' : '中小学申请',
+    parent_form: parentToken ? 'Submitted' : 'Unsent', type: profile.application_stream === 'higher_education' ? '高等教育' : '中小学申请',
     offer_course_start: '', visa_grant_date: '', alerts: [],
   };
   const d = stuBuildDetail(s, DEMO.students.length);
-  d.profile = stuProfileSections(profile);
-  d.parent_form_submitted = false;
+  d.profile = stuProfileSections({ ...profile, account_password: '' });
+  d.parent_form_submitted = !!parentToken;
+  d.initialIntake = { parentToken, cycleId: parentToken ? '1' : null, source };
+  d.cycles = parentToken ? [{ id: '1', type: 'initial', status: 'active', stage: s.stage,
+    parentLink: parentToken, educationStream: profile.application_stream }] : [];
+  d.documents = [];
+  d.notes = [];
+  d.other_reminders = [];
+  d.history = [{ id: 'CREATED-' + s.id, changed_at: today + 'T10:00:00', user: parentToken ? '家长' : state.role,
+    section: '档案', field: parentToken ? '家长表单正式提交' : '建立学生档案', before: '', after: s.id }];
+  d.storage_status = '已就绪（演示）';
   d.materials_checked = false;
   d.alerts = stuBuildAlerts(s, d);
   s.alerts = d.alerts;
   STU_DETAILS[s.id] = d;
   DEMO.students.unshift(s);
-  const imported = form.dataset.source === 'excel';
-  audit((imported ? '从 Excel 模板建档 ' : '新建学生 ') + s.name, s.id);
-  closeDialog();
-  location.hash = 'student/' + s.id + '/profile';
-  render();
-  toast((imported ? '已从 Excel 模板建档：' : '学生已建档：') + s.id + '（演示）');
+  audit(parentToken ? '家长提交后建立学生 ' + s.name : '新建学生 ' + s.name, s.id);
+  return s;
 }
 
 /* ---------------- generic dialogs ---------------- */
@@ -3432,7 +3667,11 @@ function stuDocListDialog(s, type) {
 function stuContractDialog(s) {
   const types = [['NewInternationalStudentContract', '新留学生合同'], ['LocalStudentApplicationContract', '本地生申请合同']];
   if (s.lifecycle === 'transfer') types.unshift(['TransferApplicationContract', '转学申请合同']);
-  const body = `<form id="stu-form" data-stu-form="contract-save" data-id="${s.id}"><div class="form-grid"><fieldset class="stu-radio wide"><legend>合同类型</legend><div class="stu-option-row">${types.map(([v, l], i) => `<label class="stu-option"><input type="radio" name="contract_type" value="${v}" ${i === 0 ? 'checked' : ''} required> ${l}</label>`).join('')}</div></fieldset><label>服务费（元）<input type="text" name="fee" value="2400.00" required></label><label>优惠（元）<input type="text" name="discount" value="0.00"></label><label>付款方式${stuSelect('payment_method', '支付宝', STU_CONTRACT_PAYMENT_METHODS.map((x) => [x, x]))}</label><label>合同文件名称<input type="text" name="file_name" value="Study_Contract_${s.id}.pdf"></label></div><h3 class="stu-subtitle">服务范围</h3><div class="stu-scope-check">${STU_SERVICE_SCOPES.map(([v, l], i) => `<label class="stu-option"><input type="checkbox" name="scopes" value="${v}" ${i < 5 ? 'checked' : ''}> ${esc(l)}</label>`).join('')}</div></form>`;
+  const initial = stuDetail(s.id)?.initialIntake;
+  const currency = initial ? `<label>收费币种${stuSelect('currency', 'AUD', [['AUD', 'AUD'], ['CNY', 'CNY']])}</label>` : '';
+  const signingService = initial ? `<label>链接服务演示结果${stuSelect('signing_service', 'success',
+    [['success', '生成签署链接'], ['failed', '生成链接失败']])}</label>` : '';
+  const body = `<form id="stu-form" data-stu-form="contract-save" data-id="${s.id}"><div class="form-grid"><fieldset class="stu-radio wide"><legend>合同类型</legend><div class="stu-option-row">${types.map(([v, l], i) => `<label class="stu-option"><input type="radio" name="contract_type" value="${v}" ${i === 0 ? 'checked' : ''} required> ${l}</label>`).join('')}</div></fieldset>${currency}<label>服务费<input type="text" name="fee" value="2400.00" required></label><label>优惠<input type="text" name="discount" value="0.00"></label><label>付款方式${stuSelect('payment_method', '支付宝', STU_CONTRACT_PAYMENT_METHODS.map((x) => [x, x]))}</label><label>合同文件名称<input type="text" name="file_name" value="Study_Contract_${s.id}.pdf"></label></div><h3 class="stu-subtitle">服务范围</h3><div class="stu-scope-check">${STU_SERVICE_SCOPES.map(([v, l], i) => `<label class="stu-option"><input type="checkbox" name="scopes" value="${v}" ${i < 5 ? 'checked' : ''}> ${esc(l)}</label>`).join('')}${signingService}</div></form>`;
   stuDialog('新建合同', body, `<button class="btn primary" type="submit" form="stu-form">创建合同</button>`, '合同创建后进入草稿 / 发送 / 签署流程；费用与付款方式按合同独立保存。');
 }
 function stuContractDeleteDialog(s, c) {
@@ -3607,8 +3846,14 @@ function stuAction(action, el) {
       render();
       return;
     }
-    case 'parent-link': stuParentLinkDialog(); return;
-    case 'from-parent': stuFromParentDialog(); return;
+    case 'parent-link':
+      if (typeof aaieParentLinkDialog === 'function') aaieParentLinkDialog();
+      else stuParentLinkDialog();
+      return;
+    case 'from-parent':
+      if (typeof aaieParentLinksPage === 'function') location.hash = 'parent/submitted';
+      else stuFromParentDialog();
+      return;
     case 'parent-create': {
       const submission = stuParentSubmissions().find((x) => x.key === key);
       if (!submission) return;
@@ -3705,6 +3950,10 @@ const f = stuFilters();
       return;
     }
     case 'materials-check': {
+      if (d.initialIntake && typeof aaieCompleteMaterials === 'function') {
+        aaieCompleteMaterials(s, d);
+        return;
+      }
       const missing = stuRequiredMaterials(s).filter((t) => !d.documents.some((x) => x.type === t));
       if (missing.length) { toast('仍有必填材料未上传：' + missing.join('、')); return; }
       d.materials_checked = true;
@@ -3717,7 +3966,10 @@ const f = stuFilters();
       render();
       return;
     }
-    case 'material-upload': stuMaterialDialog(s, type); return;
+    case 'material-upload':
+      if (d.initialIntake && typeof aaieUploadDialog === 'function') aaieUploadDialog(s, type);
+      else stuMaterialDialog(s, type);
+      return;
     case 'material-view': stuDocListDialog(s, type); return;
     case 'doc-review': {
       const doc = d.documents.find((item) => item.id === key);
@@ -3738,7 +3990,10 @@ const f = stuFilters();
       stuClose('材料已确认');
       return;
     }
-    case 'contract-new': stuContractDialog(s); return;
+    case 'contract-new':
+      if (d.initialIntake && s.type === '高等教育') { toast('高等教育申请无需生成新合同'); return; }
+      stuContractDialog(s);
+      return;
     case 'contract-link':
     case 'contract-link-revoke':
     case 'contract-signed-upload':
@@ -3747,6 +4002,8 @@ const f = stuFilters();
       if (!contract || ['Deleted', 'Voided'].includes(contract.status)
         || (contract.contract_type === 'TransferApplicationContract' && !stuDeleteAllowed())) return;
       const before = contract.status;
+      if (d.initialIntake && typeof aaieContractAction === 'function'
+        && aaieContractAction(action, s, d, contract)) return;
       if (action === 'contract-link') {
         if (!['Draft', 'Active', 'Sent'].includes(before)) return;
         contract.signingLink = 'SIGN-' + contract.id + '-' + Date.now();
@@ -3987,7 +4244,7 @@ function stuSubmit(kind, form, fd) {
         toast('请选择家长并确认需要建立 590 签证案件');
         return;
       }
-      const cycleId = stuCurrentCycle(s, d).id;
+      const cycleId = stuCurrentCycle(s, d)?.id || '';
       d.visaCases ||= [];
       if (!d.visaCases.some((record) => record.subclass === subclass && record.applicant === applicant && record.cycleId === cycleId)) {
         d.visaCases.push({ id: 'VCASE-' + s.id + '-' + (d.visaCases.length + 1), subclass, applicant, cycleId });
@@ -4058,7 +4315,25 @@ function stuSubmit(kind, form, fd) {
       const scopes = fd.getAll('scopes');
       if (!scopes.length) { toast('请至少选择一个服务范围'); return; }
       const type = String(fd.get('contract_type'));
-      d.contracts.unshift({ id: 'CON-' + s.id + '-' + Date.now(), contract_type: type, status: 'Draft', version: 'v1', service_scopes: scopes, fee: String(fd.get('fee') || '2400.00'), discount: String(fd.get('discount') || '0.00'), payment_method: String(fd.get('payment_method') || '支付宝'), file_name: String(fd.get('file_name') || 'Contract.pdf'), created_at: stuIsoToday(), signed_at: '' });
+      if (d.initialIntake && s.type === '高等教育') { toast('高等教育申请无需生成新合同'); return; }
+      const linkedForm = d.initialIntake && typeof aaieRecordById === 'function'
+        ? aaieRecordById('intake', d.initialIntake.parentToken) : null;
+      const cycleId = d.initialIntake && typeof aaieOrdinaryContractCycle === 'function'
+        ? aaieOrdinaryContractCycle(stuCycles(s, d), linkedForm, type, s.id) : stuCurrentCycle(s, d)?.id || '';
+      d.contracts.unshift({ cycleId, id: 'CON-' + s.id + '-' + Date.now(), contract_type: type, status: 'Draft', version: 'v1', service_scopes: scopes, fee: String(fd.get('fee') || '2400.00'), discount: String(fd.get('discount') || '0.00'), payment_method: String(fd.get('payment_method') || '支付宝'), file_name: String(fd.get('file_name') || 'Contract.pdf'), created_at: stuIsoToday(), signed_at: '' });
+      if (d.initialIntake && typeof aaieContractLinkCreate === 'function') {
+        const contract = d.contracts[0];
+        contract.currency = String(fd.get('currency') || 'AUD');
+        if (fd.get('signing_service') === 'failed') {
+          stuCycleHistory(d, '合同已生成', '', '签署链接生成失败，可重试');
+          stuClose('合同已保留。请点击生成签署链接重试。');
+          return;
+        }
+        const record = aaieContractLinkCreate(s, d, contract);
+        render();
+        aaiePortalLinkDialog(record, 'sign');
+        return;
+      }
       stuClose('合同已创建（演示）');
       return;
     }
@@ -4253,6 +4528,696 @@ document.addEventListener('submit', (e) => {
 }, true);
 
 function studentForm(id) { stuStudentForm(id); }
+
+render();
+
+</script><script>
+'use strict';
+
+const AAIE_INTAKE = { formIdentities: new Map(), contractIdentities: new Map(), contractLinks: [], review: null, expanded: '' };
+const AAIE_LINK_STATUS = { Pending: '待提交', Submitted: '已提交', Expired: '已过期', Revoked: '已撤销', NotFound: '链接不存在' };
+const AAIE_FORM_ERRORS = {
+  authentication_required: '请先完成微信身份验证。',
+  identity_mismatch: '该链接已绑定其他微信身份。',
+  conflict: '草稿版本已更新，请重新载入后再递交。',
+  Submitted: '该表单已经正式递交，不能重复提交。',
+  Expired: '链接已过期。请联系顾问重新生成。',
+  Revoked: '链接已撤销。请联系顾问。',
+};
+
+function aaieIntakeDay() {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Australia/Melbourne', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+}
+
+function aaieFirstIntakeLinks() {
+  return stuParentLinks();
+}
+
+function aaieRecordEvent(record, label) {
+  record.events ||= [];
+  record.events.unshift({ label, time: new Date().toISOString() });
+}
+
+function aaieCreateParentLink({ consultant, hint, prior }) {
+  if (!stuWritable() || (prior && aaieParentLinkStatus(prior) === 'Submitted')) return null;
+  if (prior && !prior.revokedAt) {
+    prior.revokedAt = new Date().toISOString();
+    aaieRecordEvent(prior, '原链接已失效');
+  }
+  const record = {
+    id: 'form-' + crypto.randomUUID(), consultant: prior?.consultant || consultant,
+    hint: prior?.hint || hint, type: 'ordinary_new_application',
+    expires: new Date(Date.now() + 7 * 86400000).toISOString(), reapplyStudent: prior?.reapplyStudent || '',
+    status: 'Pending', visits: 0, revision: 0, draft: {}, events: [],
+  };
+  aaieRecordEvent(record, prior ? '重新生成链接' : '生成链接');
+  aaieFirstIntakeLinks().unshift(record);
+  return record;
+}
+
+function aaieParentLinkDialog() {
+  if (!stuWritable()) { toast('当前角色无权生成家长表单'); return; }
+  const choices = [...new Set(DEMO.students.map((student) => student.owner))].map((name) => [name, name]);
+  stuDialog('生成家长表单链接', `<form id="aaie-parent-create" class="form-grid" data-aaie-form="parent-link">
+    <label>申请类型${stuSelect('type', '', [['', '请选择'], ['ordinary_new_application', '普通新申请']], 'required')}</label>
+    <label>负责顾问${stuSelect('consultant', '陈顾问', choices, 'required')}</label>
+    <label class="wide">学生备注<input name="hint" maxlength="100" placeholder="便于员工识别链接"></label>
+    </form>`, '<button class="btn primary" type="submit" form="aaie-parent-create">生成链接</button>',
+  '链接有效期为 7 天。家长正式提交后，系统建立学生档案。');
+}
+
+function aaiePortalLinkDialog(record, kind = 'intake') {
+  const href = '#portal/' + kind + '/' + record.id;
+  stuDialog(kind === 'intake' ? '家长链接已生成' : '合同签署链接', `<div class="aaie-link-preview">
+    <label>演示链接<input readonly value="${esc(location.href.split('#')[0] + href)}"></label>
+    <small>有效期至 ${esc(stuIsoToAu(record.expires))}</small></div>`,
+  `<a class="btn primary" href="${href}">打开家长端</a>`, '这个链接可在当前原型演练中打开。');
+}
+
+function aaieParentLinksPage(sub) {
+  if (!stuWritable()) return denied();
+  const mode = sub === 'submitted' ? 'Submitted' : (state.aaieParentStatus || '');
+  const records = aaieFirstIntakeLinks().filter((row) => !mode || aaieParentLinkStatus(row) === mode);
+  const rows = records.map((row) => {
+    const status = aaieParentLinkStatus(row);
+    const student = row.student ? studentById(row.student) : null;
+    const attrs = `data-id="${esc(row.id)}"`;
+    const actions = [
+      status === 'Pending' ? `<a class="btn small" href="#portal/intake/${esc(row.id)}">打开家长端</a>` : '',
+      status === 'Pending' ? aaieButton('撤销', 'parent-revoke', attrs, 'small') : '',
+      status !== 'Submitted' ? aaieButton('重新生成', 'parent-regenerate', attrs, 'small') : '',
+      aaieButton('访问历史', 'parent-history', attrs, 'small'),
+    ].join('');
+    return `<tr><td data-label="学生或备注"><strong>${student ? `<a href="#student/${esc(student.id)}/profile">${esc(student.name)}</a>` : esc(row.hint || '待填写')}</strong><small>${esc(student?.id || row.id)}</small></td>
+      <td data-label="负责顾问">${esc(row.consultant || student?.owner || '—')}</td>
+      <td data-label="表单状态">${stuBadge(AAIE_LINK_STATUS[status])}</td><td data-label="身份">${row.identity ? '已绑定' : '待绑定'}</td>
+      <td data-label="有效期">${esc(stuIsoToAu(row.expires))}</td><td data-label="操作"><div class="aaie-row-actions">${actions}</div></td></tr>`;
+  }).join('');
+  return `<div class="aaie-first-page">${head('家长表单', '查看邀请进度和正式提交的学生档案。', aaieButton('生成家长链接', 'parent-create', '', 'primary'))}
+    <section class="card aaie-table-card"><div class="aaie-table-toolbar">
+      <h2>${mode === 'Submitted' ? '已提交档案' : '家长表单链接'}</h2>
+      ${stuSelect('linkStatus', mode, [['', '全部状态'], ...Object.entries(AAIE_LINK_STATUS).filter(([key]) => key !== 'NotFound')], 'data-aaie-filter aria-label="链接状态"')}
+    </div>
+    <div class="table-wrap"><table class="aaie-link-table"><thead><tr><th>学生或备注</th><th>负责顾问</th><th>表单状态</th><th>身份</th><th>有效期</th><th>操作</th></tr></thead>
+    <tbody>${rows || '<tr><td colspan="6">没有符合条件的家长表单。</td></tr>'}</tbody></table></div></section></div>`;
+}
+
+function aaieButton(label, action, attrs = '', style = '') {
+  return `<button type="button" class="btn ${style}" data-aaie-action="${action}" ${attrs}>${esc(label)}</button>`;
+}
+
+function aaiePortalFrame(title, detail, body) {
+  return `<main id="main" tabindex="-1" class="aaie-family"><div class="aaie-family-wrap">
+    <header class="aaie-family-head"><div class="aaie-family-brand"><span>A</span><div><strong>AAIE CRM</strong><small>学生与家庭服务</small></div></div>
+    <a href="#parent/links">返回员工端</a></header>
+    <div class="aaie-family-title"><h1>${esc(title)}</h1><p>${esc(detail)}</p></div>
+    ${body}</div></main>`;
+}
+
+function aaieIdentityPanel(record, kind) {
+  return `<section class="card aaie-family-card"><h2>验证家长身份</h2><p>此步骤模拟微信身份验证。首次成功验证后，链接绑定该演示身份。</p>
+    <form class="form-grid" data-aaie-form="identify" data-kind="${kind}" data-id="${esc(record.id)}">
+    <label>演示微信身份${stuSelect('identity', 'parent-a', [['parent-a', '演示家长 A'], ['parent-b', '演示家长 B']])}</label>
+    <button class="btn primary" type="submit">模拟微信验证</button>
+    <p class="wide" data-aaie-result role="status"></p></form></section>`;
+}
+
+function aaieParentIntakePortal(id) {
+  const record = aaieFirstIntakeLinks().find((link) => link.id === id);
+  const title = '学生信息表';
+  const subtitle = '资料可分段保存。请在最后核对，再正式提交。';
+  const status = aaieParentLinkStatus(record);
+  if (status !== 'Pending') return aaiePortalFrame(title, subtitle, `<section class="card aaie-family-card aaie-receipt">
+    <h2>${esc(AAIE_LINK_STATUS[status])}</h2><p>${esc(AAIE_FORM_ERRORS[status] || '请使用顾问发给您的学生信息表链接。')}</p>
+    ${status === 'Submitted' && record.student ? `<strong>学生号 ${esc(record.student)}</strong>` : ''}</section>`);
+  if (aaieParentLinkError(record, AAIE_INTAKE.formIdentities.get(id))) {
+    return aaiePortalFrame(title, subtitle, aaieIdentityPanel(record, 'intake'));
+  }
+  const groups = STU_PROFILE_ORDER.map((key) => {
+    const [section, label, fields] = stuSectionDef(key);
+    const selected = record.section || 'basic';
+    return `<details class="aaie-family-section" id="aaie-family-${esc(key)}" ${section === selected ? 'open' : ''}>
+      <summary>${esc(label)}</summary><div class="form-grid">${fields.map((field) => stuFormField(field, record.draft || {})).join('')}</div></details>`;
+  }).join('');
+  return aaiePortalFrame(title, subtitle, `<div class="aaie-family-layout">
+    <nav aria-label="资料分区" class="aaie-family-nav">${STU_PROFILE_ORDER.map((key) =>
+      aaieButton(stuSectionDef(key)[1], 'open-section', `data-section="${esc(key)}"`, 'small')).join('')}</nav>
+    <form id="aaie-intake-form" class="aaie-family-form" data-aaie-form="parent-submit" data-id="${esc(id)}" data-revision="${record.revision}" novalidate>
+      <div class="aaie-draft-status" data-aaie-draft>草稿版本 ${record.revision}${record.lastSaved ? ' · 已保存' : ' · 尚未保存'}
+      ${aaieButton('切换演示身份', 'forget-identity', `data-id="${esc(id)}" data-kind="intake"`, 'small')}</div>
+      ${groups}
+      <section class="card aaie-family-card"><h2>核对并提交</h2>
+        <label class="stu-option"><input name="declaration" type="checkbox" value="yes"> 我确认提供的信息真实完整。</label>
+        <p data-aaie-result role="status" aria-live="polite"></p>
+        <div class="aaie-form-actions">${aaieButton('保存草稿', 'save-draft', '', '')}<button class="btn primary" type="submit">正式提交</button></div>
+      </section></form></div>`);
+}
+
+function aaieSetFormResult(form, message) {
+  const result = form.querySelector('[data-aaie-result]');
+  if (result) result.textContent = message;
+}
+
+function aaieSaveParentDraft(form, record) {
+  const identity = AAIE_INTAKE.formIdentities.get(record?.id);
+  const error = aaieParentLinkError(record, identity, Number(form.dataset.revision));
+  if (error) { aaieSetFormResult(form, AAIE_FORM_ERRORS[error]); return false; }
+  clearTimeout(AAIE_INTAKE.draftTimer);
+  record.draft = stuReadStudentForm(new FormData(form));
+  // Demo account password values are transient, matching the production profile's separate secret storage.
+  delete record.draft.account_password;
+  record.revision += 1;
+  record.lastSaved = new Date().toISOString();
+  form.dataset.revision = String(record.revision);
+  form.querySelector('[data-aaie-draft]').firstChild.textContent = '草稿版本 ' + record.revision + ' · 已保存 ';
+  aaieRecordEvent(record, '保存草稿');
+  aaieSetFormResult(form, '草稿已保存。');
+  return true;
+}
+
+function aaieSubmitParent(form, record) {
+  const declaration = new FormData(form).get('declaration') === 'yes';
+  if (!aaieSaveParentDraft(form, record)) return;
+  const missing = stuMissingStudentFields(record.draft);
+  if (missing.length || !declaration) {
+    for (const field of form.querySelectorAll('[aria-invalid="true"]')) field.removeAttribute('aria-invalid');
+    for (const [key, meta] of Object.entries(STU_FIELD_MAP)) {
+      if (!missing.includes(meta.label)) continue;
+      for (const field of form.querySelectorAll(`[name="${key}"]`)) {
+        field.setAttribute('aria-invalid', 'true');
+        if (field.closest('details')) field.closest('details').open = true;
+      }
+    }
+    aaieSetFormResult(form, missing.length ? '请完善：' + missing.join('、') : '请先勾选资料真实完整声明。');
+    return;
+  }
+  const existing = record.reapplyStudent && studentById(record.reapplyStudent);
+  const detail = existing && stuDetail(existing.id);
+  const cycle = detail && stuCurrentCycle(existing, detail);
+  if (record.reapplyStudent && (!cycle || cycle.status !== 'active' || cycle.type !== 'initial' || cycle.parentLink !== record.id)) {
+    aaieSetFormResult(form, '申请状态已变化，请重新打开链接。');
+    return;
+  }
+  const student = existing || stuCreateStudentData(record.draft, { source: 'parent', parentToken: record.id, owner: record.consultant });
+  if (existing) {
+    detail.profile = stuProfileSections(record.draft);
+    detail.parent_form_submitted = true;
+    detail.initialIntake = { source: 'parent', parentToken: record.id, cycleId: cycle.id };
+    existing.parent_form = 'Submitted';
+    existing.grade = record.draft.applying_year_level || existing.grade;
+    existing.intake = stuIntakeLabel(record.draft);
+    existing.updated = aaieIntakeDay();
+    stuCycleHistory(detail, '家长表单重新提交', '', existing.id);
+  }
+  record.student = student.id;
+  record.submittedAt = new Date().toISOString();
+  record.status = 'Submitted';
+  record.draft = {};
+  aaieRecordEvent(record, '正式提交');
+  render();
+  window.scrollTo(0, 0);
+}
+
+function aaieIntakeContractsPage() {
+  if (!stuCanWriteAction('contract-new')) return denied();
+  const records = DEMO.students.flatMap((student) => {
+    const detail = stuDetail(student.id);
+    return detail.initialIntake ? detail.contracts.map((contract) => ({ student, contract })) : [];
+  });
+  const rows = records.map(({ student, contract }) => `<a class="aaie-queue-row" href="#student/${esc(student.id)}/contracts">
+    <div><strong>${esc(student.name)} · ${esc(STU_CONTRACT_TYPES[contract.contract_type] || contract.contract_type)}</strong>
+    <small>${esc(student.id)} · ${esc(contract.id)}</small></div>
+    ${stuBadge(STU_CONTRACT_STATUS[contract.status] || contract.status)}</a>`).join('');
+  return `<div class="aaie-first-page">${head('首次申请合同', '查看合同签署状态并进入对应学生档案。', link('合同总览', 'contracts/list'))}
+    <section class="card aaie-queue"><div class="card-head"><h2>办理记录</h2></div>
+    ${rows || '<p class="aaie-empty">尚未建立首次申请合同。</p>'}</section></div>`;
+}
+
+function aaieContractLinkStatus(link) {
+  if (!link) return 'NotFound';
+  if (['Voided', 'Deleted', 'Superseded', 'Cancelled'].includes(link.contract.status) || link.revokedAt) return 'Revoked';
+  if (link.signedAt) return 'Submitted';
+  return aaieParentLinkStatus(link);
+}
+
+function aaieContractLinkCreate(student, detail, contract) {
+  const active = AAIE_INTAKE.contractLinks.find((row) => row.id === contract.signingLink);
+  if (active && !active.signedAt) active.revokedAt = new Date().toISOString();
+  const record = {
+    id: 'sign-' + crypto.randomUUID(), student: student.id, contract, cycleId: contract.cycleId,
+    status: 'Pending', expires: new Date(Date.now() + 7 * 86400000).toISOString(), events: [],
+  };
+  AAIE_INTAKE.contractLinks.unshift(record);
+  contract.signingLink = record.id;
+  contract.hadSigningLink = true;
+  contract.status = 'Sent';
+  aaieRecordEvent(record, '生成签署链接');
+  stuCycleHistory(detail, '生成合同签署链接', '', contract.id);
+  return record;
+}
+
+function aaieContractAction(action, student, detail, contract) {
+  if (action === 'contract-link') {
+    if (['Draft', 'Active', 'Sent', 'Expired', 'Revoked'].includes(contract.status)) {
+      const record = aaieContractLinkCreate(student, detail, contract);
+      render();
+      aaiePortalLinkDialog(record, 'sign');
+    }
+    return true;
+  }
+  if (action === 'contract-link-revoke') {
+    const record = AAIE_INTAKE.contractLinks.find((row) => row.id === contract.signingLink);
+    if (aaieContractLinkStatus(record) !== 'Pending') { toast('当前链接不可撤销。'); return true; }
+    record.revokedAt = new Date().toISOString();
+    contract.status = 'Revoked';
+    delete contract.signingLink;
+    stuCycleHistory(detail, '撤销合同签署链接', '有效', '已撤销');
+    stuClose('签署链接已撤销');
+    return true;
+  }
+  if (action === 'contract-execute') {
+    if (contract.status !== 'ParentSigned') return true;
+    aaieArchiveContract(student, detail, contract);
+    stuClose('合同已双方签署并归档（演示）');
+    return true;
+  }
+  return false;
+}
+
+function aaieArchiveContract(student, detail, contract) {
+  contract.archiveStatus = 'archived';
+  contract.status = 'FullyExecuted';
+  contract.finalDocument = contract.id + '-final.pdf';
+  student.updated = aaieIntakeDay();
+  stuCycleHistory(detail, '双方签署版归档', 'ParentSigned', 'FullyExecuted');
+}
+
+function aaieContractPortal(id) {
+  const record = AAIE_INTAKE.contractLinks.find((link) => link.id === id);
+  const title = '服务合同签署';
+  const subtitle = '请核对学生、服务范围和合同费用，再确认签名。';
+  const status = aaieContractLinkStatus(record);
+  if (status === 'Submitted' && AAIE_INTAKE.contractIdentities.get(id) !== record?.identity) {
+    return aaiePortalFrame(title, subtitle, aaieIdentityPanel(record, 'sign'));
+  }
+  if (status !== 'Pending') {
+    const contract = record?.contract;
+    return aaiePortalFrame(title, subtitle, `<section class="card aaie-family-card aaie-receipt">
+      <h2>${status === 'Submitted' ? '合同已签署' : esc(AAIE_LINK_STATUS[status])}</h2>
+      <p>${status === 'Submitted' ? (contract.archiveStatus === 'archived' ? '双方签署版已归档。' : '家长签署已保存，等待归档。') :
+      esc(AAIE_FORM_ERRORS[status] || '请使用顾问发来的签署链接。')}</p></section>`);
+  }
+  if (!record.identity || AAIE_INTAKE.contractIdentities.get(id) !== record.identity) {
+    return aaiePortalFrame(title, subtitle, aaieIdentityPanel(record, 'sign'));
+  }
+  const { contract } = record;
+  const student = studentById(record.student);
+  const service = contract.service_scopes.map((scope) => STU_SERVICE_SCOPES.find(([key]) => key === scope)?.[1] || scope);
+  return aaiePortalFrame(title, subtitle, `<section class="card aaie-family-card aaie-contract-sheet">
+    <h2>${esc(STU_CONTRACT_TYPES[contract.contract_type] || contract.contract_type)}</h2>
+    ${facts([['学生', student?.name], ['学生号', record.student], ['版本', contract.version],
+      ['服务费', (contract.currency || 'AUD') + ' ' + contract.fee], ['减免', contract.discount],
+      ['付款方式', contract.payment_method]])}
+    <h3>服务范围</h3><ul>${service.map((item) => `<li>${esc(item)}</li>`).join('')}</ul></section>
+    <section class="card aaie-family-card"><h2>确认签署</h2>
+      <form class="aaie-sign-form" data-aaie-form="contract-submit" data-id="${esc(id)}" novalidate>
+        <label>电子签名示意<canvas class="aaie-signature" width="560" height="140" aria-label="签名区"></canvas></label>
+        ${aaieButton('清除签名', 'clear-signature', '', 'small')}
+        <label class="stu-option"><input type="checkbox" name="declaration" value="yes"> 我已阅读并确认以上合同内容，同意以本人电子签名方式完成确认。</label>
+        <label>归档服务演示结果${stuSelect('archive', 'success', [['success', '归档成功'], ['failed', '归档失败']])}</label>
+        <p data-aaie-result role="status" aria-live="polite"></p><button class="btn primary" type="submit">提交签名</button>
+      </form></section>`);
+}
+
+function aaieSubmitSignature(form, record) {
+  if (aaieContractLinkStatus(record) !== 'Pending') { aaieSetFormResult(form, '链接已失效或已经完成签署。'); return; }
+  if (!record.identity || AAIE_INTAKE.contractIdentities.get(record.id) !== record.identity) {
+    aaieSetFormResult(form, '请先完成微信身份验证。'); return;
+  }
+  const fields = new FormData(form);
+  if (fields.get('declaration') !== 'yes') { aaieSetFormResult(form, '请先勾选确认声明。'); return; }
+  if (form.querySelector('canvas').dataset.signed !== 'true') { aaieSetFormResult(form, '请在签名区签名。'); return; }
+  const student = studentById(record.student);
+  const detail = student && stuDetail(student.id);
+  if (!detail || !detail.contracts.includes(record.contract)) {
+    aaieSetFormResult(form, '合同已经变化，请联系顾问。'); return;
+  }
+  const stamp = new Date().toISOString();
+  const contract = record.contract;
+  record.signedAt = stamp;
+  contract.signed_at = stamp;
+  contract.signedFile = contract.id + '-parent-signature.png';
+  contract.status = 'ParentSigned';
+  stuCycleHistory(detail, '家长签署已保存', '', 'ParentSigned');
+  if (fields.get('archive') === 'success') aaieArchiveContract(student, detail, contract);
+  else contract.archiveStatus = 'failed';
+  aaieRecordEvent(record, '签名已提交');
+  render();
+  window.scrollTo(0, 0);
+}
+
+function aaieStageForStudent(s, detail) {
+  const intake = detail.initialIntake;
+  const cycle = stuCycles(s, detail).at(-1);
+  if (!cycle || cycle.status !== 'active' || cycle.type !== 'initial') return null;
+  const form = aaieFirstIntakeLinks().find((link) => link.id === intake.parentToken);
+  const contract = detail.contracts.find((item) => item.cycleId === cycle.id &&
+    !['Deleted', 'Voided', 'Superseded', 'Cancelled'].includes(item.status));
+  let contractState = null;
+  if (contract) {
+    const link = AAIE_INTAKE.contractLinks.find((item) => item.id === contract.signingLink);
+    if (contract.signed_at || ['ParentSigned', 'FullyExecuted'].includes(contract.status)) contractState = 'signed';
+    else if (aaieContractLinkStatus(link) === 'Pending') contractState = 'live';
+    else if (contract.hadSigningLink || ['Sent', 'Expired', 'Revoked'].includes(contract.status)) contractState = 'inactive_link';
+    else contractState = contract.status === 'Active' ? 'ready' : 'draft';
+  }
+  const contractRequired = s.type !== '高等教育' && cycle.decision?.value !== 'optional';
+  const plan = detail.plans.find((record) => record.is_current);
+  return aaieInitialStage({
+    form_live: aaieParentLinkStatus(form) === 'Pending', form_submitted: detail.parent_form_submitted,
+    contract: contractRequired ? contractState : 'not_required', contract_required: contractRequired,
+    preparing: !!plan && plan.status === 'confirmed',
+  })?.[0] || null;
+}
+
+async function aaiePrepareApplicationFiles(files) {
+  const prepared = [];
+  for (const file of files) {
+    if (!/\.zip$/i.test(file.name)) {
+      prepared.push({ name: file.name, size: file.size });
+      continue;
+    }
+    const { entries } = await stuReadZipDirectory(file, () => new Error('无法读取 ZIP 附件。'));
+    const members = [...entries].filter(([name]) => !name.endsWith('/') && !name.startsWith('__MACOSX/'));
+    if (members.length > 100) throw new Error('ZIP 文件超过 100 份。');
+    if (members.reduce((total, [, member]) => total + member.size, 0) > 200 * 1024 * 1024) {
+      throw new Error('ZIP 解压大小超过 200 MB。');
+    }
+    for (const [name, member] of members) {
+      if (name.startsWith('/') || name.split('/').includes('..')) throw new Error('ZIP 包含无效的文件路径。');
+      const filename = name.split('/').at(-1);
+      if (filename && !filename.startsWith('._')) prepared.push({ name: filename, size: member.size });
+    }
+  }
+  if (!prepared.length) throw new Error('请选择文件。');
+  return prepared;
+}
+
+function aaieUploadDialog(s, type) {
+  stuDialog('选择申请材料', `<form id="aaie-upload" class="form-grid" data-aaie-form="upload" data-id="${esc(s.id)}">
+    <label class="wide">本地文件<input type="file" name="files" multiple required></label>
+    <label class="wide">建议材料类型${stuSelect('type', type || 'StudentPassport', STU_MATERIALS)}</label>
+    <p class="wide" data-aaie-result role="status"></p></form>`, '<button class="btn primary" type="submit" form="aaie-upload">进入上传审核</button>',
+  '确认文件类型后才归入学生材料。支持 ZIP。演示仅保留文件元数据。');
+}
+
+function aaieMaterialReviewDialog(student, files, type) {
+  AAIE_INTAKE.review = { student: student.id, files };
+  const rows = files.map((file, index) => `<div class="aaie-review-row"><strong>${esc(file.name)}</strong>
+    <label>确认材料类型${stuSelect('type_' + index, type, STU_MATERIALS)}</label></div>`).join('');
+  stuDialog('审核上传文件', `<form id="aaie-review" data-aaie-form="material-review" data-id="${esc(student.id)}">
+    ${rows}<p data-aaie-result role="status"></p></form>`, '<button class="btn primary" type="submit" form="aaie-review">确认并归入材料</button>',
+  '取消后文件不会进入学生档案。');
+}
+
+function aaieReviewMaterials(student, files, data) {
+  const detail = stuDetail(student.id);
+  const stamp = Date.now();
+  const records = files.map((file, index) => ({
+    id: 'MAT-' + student.id + '-' + stamp + '-' + index,
+    type: String(data.get('type_' + index)), name: file.name, size: file.size,
+    version: 'v1', uploaded_at: aaieIntakeDay(), status: '已确认', active: true,
+  }));
+  if (records.some((record) => !STU_MATERIALS.some(([type]) => type === record.type))) return false;
+  detail.documents.unshift(...records);
+  records.forEach((record) => stuCycleHistory(detail, '材料入档', '', record.name));
+  detail.alerts = stuBuildAlerts(student, detail);
+  student.alerts = detail.alerts;
+  return true;
+}
+
+function aaieCompleteMaterials(s, detail) {
+  const result = aaieMaterialCompletion(stuCurrentCycle(s, detail), detail.parent_form_submitted, s.grade,
+    detail.documents, detail.materials_checked);
+  if (!result.initial) { toast('当前没有可审核的首次申请周期。'); return; }
+  if (!result.parentSubmitted) { toast('家长在线表单尚未提交。'); return; }
+  if (result.missing.length) {
+    toast('缺少：' + result.missing.map((type) => STU_MATERIALS.find(([value]) => value === type)?.[1] || type).join('、'));
+    return;
+  }
+  if (!result.canComplete) return;
+  detail.materials_checked = true;
+  detail.materials_checked_at = new Date().toISOString();
+  detail.materials_checker_name = state.role;
+  detail.alerts = stuBuildAlerts(s, detail);
+  s.alerts = detail.alerts;
+  stuCycleHistory(detail, '材料审核完成', '待审核', '已完成');
+  stuClose('材料审核已完成');
+}
+
+function aaieDashboard() {
+  const stages = [
+    ['01_parent_form', '等待家长填写表单'],
+    ['02_contract_creation', '等待建立合同'],
+    ['contract_preparation', '合同准备签署'],
+    ['03_contract_signature', '等待家长签合同'],
+    ['contract_link_inactive', '签署链接已失效'],
+    ['waiting_school_plan', '等待制作学校方案'],
+  ];
+  const counts = new Map(stages.map(([key]) => [key, 0]));
+  for (const student of DEMO.students) {
+    const stage = stuWorkbenchStage(student);
+    if (counts.has(stage)) counts.set(stage, counts.get(stage) + 1);
+  }
+  const intakeLinks = aaieFirstIntakeLinks().filter((row) => ['ordinary_new_application', '学生资料'].includes(row.type));
+  const latest = intakeLinks.slice(0, 4).map((row) => {
+    const status = aaieParentLinkStatus(row);
+    const student = row.student && studentById(row.student);
+    const href = student ? '#student/' + student.id + '/profile' : '#parent/links';
+    return `<a class="aaie-queue-row" href="${esc(href)}"><div><strong>${esc(student?.name || row.hint || '家长表单')}</strong>
+      <small>${esc(row.consultant || '—')}${student ? ' · ' + esc(student.id) : ''}</small></div>${stuBadge(AAIE_LINK_STATUS[status])}</a>`;
+  }).join('');
+  return `<div class="aaie-first-page aaie-dashboard">
+    <header class="aaie-workbench-hero"><div><p class="aaie-date">${esc(stuIsoToAu(aaieIntakeDay()))} · 墨尔本</p>
+      <h1>工作台</h1><p>跟进首次申请，从家长填表到材料审核。</p></div>
+      <div class="aaie-hero-actions">${stuWritable() ? aaieButton('生成家长链接', 'parent-create', '', 'primary')
+        + stuBtn('新建学生', 'new-student') : ''}${link('业务总览', 'dashboard/overview')}</div></header>
+    <section class="card aaie-stage-panel"><div class="card-head"><div><h2>首次申请阶段</h2><p>点击阶段进入对应的学生列表。</p></div>
+      ${stuCanWriteAction('contract-new') ? link('首次申请合同', 'contracts/intake', 'small') : ''}</div>
+      <div class="aaie-stage-grid">${stages.map(([key, label]) => `<button type="button" data-aaie-action="stage-open" data-stage="${key}">
+        <span>${esc(label)}</span><strong>${counts.get(key)}</strong></button>`).join('')}</div>
+    </section>
+    <div class="aaie-workbench-grid">
+      <section class="card aaie-queue"><div class="card-head"><h2>最近家长表单</h2>${stuWritable() ? link('全部表单', 'parent/links', 'small') : ''}</div>
+        ${stuWritable() ? latest || '<p class="aaie-empty">暂无新生成的家长表单。</p>' : '<p class="aaie-empty">当前演示角色无权管理家长表单。</p>'}</section>
+      <section class="card aaie-queue"><div class="card-head"><h2>待办与提醒</h2>${moduleAllowed('reminders') ? link('查看提醒', 'reminders', 'small') : ''}</div>
+        ${moduleAllowed('reminders') ? tasksHTML(false) : '<p class="aaie-empty">当前演示角色无权查看提醒。</p>'}</section>
+    </div>
+  </div>`;
+}
+
+function aaieMobileNavigation(active) {
+  const links = [
+    ['dashboard', '首页', 'grid', 'dashboard'], ['students', '学生', 'users', 'students'],
+    ['', '新增', 'plus', ''], ['schools', '学校', 'school', 'schools/list'],
+    ['visa', '签证', 'passport', 'visa/cases'],
+  ];
+  return `<nav class="aaie-mobile-nav" aria-label="手机底部导航">${links.map(([key, label, icon, href]) => key ?
+    `<a href="#${href}" class="${active === key || (active === 'student' && key === 'students') ? 'is-active' : ''}"
+    ${moduleAllowed(key) ? '' : 'aria-disabled="true" tabindex="-1"'}>${ico(icon)}<span>${label}</span></a>` :
+    `<button type="button" class="aaie-mobile-add" data-aaie-action="quick-add">${ico(icon)}<span>${label}</span></button>`).join('')}</nav>`;
+}
+
+function aaieMobileQuickAdd() {
+  const view = state.role;
+  const options = ['管理员', '内容人员'].includes(view)
+    ? (moduleAllowed('content') ? link('上传文件', 'content/dashboard') + link('视频链接', 'content/extract') : '')
+    : view === '顾问' ? aaieButton('新建家长表单', 'parent-create') + link('搜索学生', 'students')
+      + (moduleAllowed('plans') ? link('制作学校方案', 'plans/list') : '') : '';
+  stuDialog('快速操作', options || '<p>当前演示账户没有可用的快速操作。</p>', '', '快捷入口按演示账户和权限显示。');
+}
+
+function aaieRecordById(kind, id) {
+  return (kind === 'sign' ? AAIE_INTAKE.contractLinks : aaieFirstIntakeLinks()).find((row) => row.id === id);
+}
+
+function aaieOpenFamilySection(key) {
+  const section = document.getElementById('aaie-family-' + key);
+  if (!section) return;
+  section.open = true;
+  section.scrollIntoView({ block: 'start', behavior: 'smooth' });
+}
+
+document.addEventListener('click', (event) => {
+  const element = event.target.closest('[data-aaie-action]');
+  if (!element) return;
+  event.preventDefault();
+  const { aaieAction, id, kind, stage, section } = element.dataset;
+  const record = aaieRecordById(kind, id);
+  switch (aaieAction) {
+    case 'parent-create': aaieParentLinkDialog(); break;
+    case 'parent-revoke':
+      if (!stuWritable() || aaieParentLinkStatus(record) !== 'Pending') return;
+      stuDialog('撤销家长表单链接', '<p>撤销后，家长无法继续保存或正式提交此链接。</p>',
+        aaieButton('确认撤销', 'confirm-parent-revoke', `data-id="${esc(id)}"`, 'danger'));
+      break;
+    case 'confirm-parent-revoke':
+      if (!stuWritable() || aaieParentLinkStatus(record) !== 'Pending') return;
+      record.revokedAt = new Date().toISOString();
+      aaieRecordEvent(record, '撤销链接');
+      stuClose('链接已撤销');
+      break;
+    case 'parent-regenerate': {
+      if (!record || !stuWritable()) return;
+      const newLink = aaieCreateParentLink({ prior: record });
+      if (!newLink) { toast('已提交的链接不能重新生成'); return; }
+      render();
+      aaiePortalLinkDialog(newLink);
+      break;
+    }
+    case 'parent-history':
+      if (!record || !stuWritable()) return;
+      stuDialog('访问历史', (record.events || []).map((item) =>
+        `<div class="aaie-queue-row"><strong>${esc(item.label)}</strong><time>${esc(stuIsoToAu(item.time))}</time></div>`).join('')
+        || '<p>暂无记录。</p>');
+      break;
+    case 'save-draft': {
+      const form = element.closest('form');
+      aaieSaveParentDraft(form, aaieRecordById('intake', form.dataset.id));
+      break;
+    }
+    case 'forget-identity':
+      (kind === 'sign' ? AAIE_INTAKE.contractIdentities : AAIE_INTAKE.formIdentities).delete(id);
+      render();
+      break;
+    case 'open-section': aaieOpenFamilySection(section); break;
+    case 'clear-signature': {
+      const canvas = element.closest('form').querySelector('canvas');
+      canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+      delete canvas.dataset.signed;
+      break;
+    }
+    case 'stage-open':
+      if (!moduleAllowed('students')) { toast('当前演示角色无权查看学生管理'); return; }
+      state.stuFilters = { ...STU_FILTER_DEFAULTS, stage };
+      stuSelected().clear();
+      state.stuPage = 1;
+      location.hash = 'students';
+      break;
+    case 'quick-add': aaieMobileQuickAdd(); break;
+  }
+});
+
+document.addEventListener('input', (event) => {
+  const form = event.target.closest('#aaie-intake-form');
+  if (!form || event.target.name === 'declaration') return;
+  event.target.removeAttribute('aria-invalid');
+  clearTimeout(AAIE_INTAKE.draftTimer);
+  AAIE_INTAKE.draftTimer = setTimeout(() => {
+    if (form.isConnected) aaieSaveParentDraft(form, aaieRecordById('intake', form.dataset.id));
+  }, 900);
+});
+
+document.addEventListener('change', (event) => {
+  if (!event.target.matches('[data-aaie-filter]')) return;
+  state.aaieParentStatus = event.target.value;
+  if (route() === 'parent/submitted') location.hash = 'parent/links';
+  else render();
+});
+
+document.addEventListener('submit', (event) => {
+  const form = event.target.closest('form[data-aaie-form]');
+  if (!form) return;
+  event.preventDefault();
+  const data = new FormData(form);
+  const { aaieForm, id, kind } = form.dataset;
+  switch (aaieForm) {
+    case 'parent-link': {
+      if (data.get('type') !== 'ordinary_new_application') return;
+      const record = aaieCreateParentLink({ consultant: String(data.get('consultant') || '陈顾问'), hint: String(data.get('hint') || '') });
+      if (record) {
+        audit('生成家长链接 ' + record.id);
+        render();
+        aaiePortalLinkDialog(record);
+      }
+      break;
+    }
+    case 'identify': {
+      const record = aaieRecordById(kind, id);
+      if (!record) return;
+      const status = kind === 'sign' ? aaieContractLinkStatus(record) : aaieParentLinkStatus(record);
+      if (status !== 'Pending' && !(kind === 'sign' && status === 'Submitted')) return;
+      const identity = String(data.get('identity'));
+      if (!['parent-a', 'parent-b'].includes(identity)) return;
+      if (record.identity && record.identity !== identity) {
+        aaieSetFormResult(form, AAIE_FORM_ERRORS.identity_mismatch);
+        return;
+      }
+      record.identity = identity;
+      (kind === 'sign' ? AAIE_INTAKE.contractIdentities : AAIE_INTAKE.formIdentities).set(id, identity);
+      aaieRecordEvent(record, '演示微信身份验证通过');
+      render();
+      break;
+    }
+    case 'parent-submit': aaieSubmitParent(form, aaieRecordById('intake', id)); break;
+    case 'contract-submit': aaieSubmitSignature(form, aaieRecordById('sign', id)); break;
+    case 'upload': {
+      if (!stuWritable()) return;
+      const student = studentById(id);
+      const files = data.getAll('files').filter((file) => file.name);
+      if (!student || !files.length) return;
+      aaieSetFormResult(form, '正在读取材料清单。');
+      aaiePrepareApplicationFiles(files).then((prepared) => {
+        if (form.isConnected && document.querySelector('#dialog').open && stuWritable()) aaieMaterialReviewDialog(student, prepared, String(data.get('type')));
+      }).catch((error) => aaieSetFormResult(form, error.message));
+      break;
+    }
+    case 'material-review': {
+      if (!stuWritable()) return;
+      const review = AAIE_INTAKE.review;
+      const student = studentById(id);
+      if (!review || review.student !== id || !student) return;
+      if (!aaieReviewMaterials(student, review.files, data)) { aaieSetFormResult(form, '请选择有效的材料分类。'); return; }
+      AAIE_INTAKE.review = null;
+      stuClose('文件已确认并归入申请材料');
+      break;
+    }
+  }
+});
+
+function aaieSignaturePoint(event, canvas) {
+  const bounds = canvas.getBoundingClientRect();
+  return [(event.clientX - bounds.left) * canvas.width / bounds.width,
+    (event.clientY - bounds.top) * canvas.height / bounds.height];
+}
+
+document.addEventListener('pointerdown', (event) => {
+  if (!event.target.matches('canvas.aaie-signature')) return;
+  const canvas = event.target;
+  canvas.dataset.drawing = String(event.pointerId);
+  if (canvas.hasPointerCapture(event.pointerId) || event.isTrusted) canvas.setPointerCapture(event.pointerId);
+  const ctx = canvas.getContext('2d');
+  ctx.strokeStyle = '#2c204b';
+  ctx.lineWidth = 3;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(...aaieSignaturePoint(event, canvas));
+});
+
+document.addEventListener('pointermove', (event) => {
+  const canvas = event.target;
+  if (!canvas.matches('canvas.aaie-signature') || canvas.dataset.drawing !== String(event.pointerId)) return;
+  const ctx = canvas.getContext('2d');
+  ctx.lineTo(...aaieSignaturePoint(event, canvas));
+  ctx.stroke();
+  canvas.dataset.signed = 'true';
+});
+
+for (const type of ['pointerup', 'pointercancel']) {
+  document.addEventListener(type, (event) => {
+    if (event.target.matches('canvas.aaie-signature')) delete event.target.dataset.drawing;
+  });
+}
 
 render();
 

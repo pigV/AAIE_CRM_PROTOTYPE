@@ -2,7 +2,13 @@
 
 以公司的紫色为品牌基础，围绕顾问的待办和学生办理流程重新设计。保留原型全部业务模块及关键交互。
 
-## 当前学生管理交付
+## 第一批 · 统一框架与首次申请
+
+从「工作台」生成家长链接，演练提交建档、合同签署与归档、申请材料审核。操作在同一原型会话内回读。
+
+[可点击单文件版](crm-redesign-demo.html) · [本批覆盖表](docs/first-intake/coverage.md) · [本批浏览器验收](qa/first-intake-browser-results.json)
+
+## 学生管理交付记录
 
 [源码梳理与覆盖清单](docs/student-management/logic-and-coverage.md) · [学生路由索引](docs/student-management/routes.md) · [当前浏览器验收](qa/student-workbench-results.json)
 
@@ -18,7 +24,7 @@ python3 qa/preview-server.py
 
 访问 `http://127.0.0.1:9137/index.html`。预览服务只提供原型文件，不接入 CRM 服务或真实业务数据。
 
-## 这版调整
+## 紫色原型历史版本调整
 
 - 紫色品牌导航、白色业务画布、独立业务状态色。
 - 逾期待办入口、功能搜索、可折叠模块导航。
@@ -33,11 +39,11 @@ python3 qa/preview-server.py
 
 [业务覆盖](BUSINESS-COVERAGE.md) · [学生模块源码对齐表](STUDENT-PARITY.md) · [设计说明](DESIGN.md) · [验收记录](VALIDATION.md)
 
-## 验证
+## 历史版本验收
 
 学生管理模块按源系统重新对齐：列表列、工具栏、筛选、汇总卡片与 12 个详情分区逐项一致；`fields.py` 的 11 个资料分区、105 个字段逐项一致。详见 [学生模块源码对齐表](STUDENT-PARITY.md)。
 
-本次通过237项浏览器检查，并补充通过91项单文件版检查：89个页面状态、89个手机页面宽度检查、关键业务流程、角色预览、导航、表单、360/390/768/1440宽度与品牌样式。
+紫色第二版通过237项浏览器检查，并补充通过91项单文件版检查：89个页面状态、89个手机页面宽度检查、关键业务流程、角色预览、导航、表单、360/390/768/1440宽度与品牌样式。
 
 [本次逐项结果](qa/purple-results.json) · [源码模块对照](qa/module-coverage.json)
 

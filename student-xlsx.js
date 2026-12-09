@@ -86,13 +86,10 @@ function stuWorkbook(values = {}) {
   });
 }
 
-async function stuReadWorkbook(file) {
-  const limit = 4 * 1024 * 1024;
-  if (!file || !/\.xlsx$/i.test(file.name) || file.size > limit) throw new Error('请选择不超过 4 MB 的 .xlsx 建档模板。');
+async function stuReadZipDirectory(file, bad) {
   const buffer = await file.arrayBuffer();
   const view = new DataView(buffer);
   const decoder = new TextDecoder();
-  const bad = () => new Error('无法读取 Excel 文件。请检查文件是否为有效的 AAIE 建档模板。');
   let end = buffer.byteLength - 22;
   while (end >= Math.max(0, buffer.byteLength - 65557)) {
     if (view.getUint32(end, true) === 0x06054b50 && end + 22 + view.getUint16(end + 20, true) === buffer.byteLength) break;
@@ -113,6 +110,14 @@ async function stuReadWorkbook(file) {
       size: view.getUint32(offset + 24, true), start: view.getUint32(offset + 42, true) });
     offset = next;
   }
+  return { buffer, view, decoder, end, entries };
+}
+
+async function stuReadWorkbook(file) {
+  const limit = 4 * 1024 * 1024;
+  if (!file || !/\.xlsx$/i.test(file.name) || file.size > limit) throw new Error('请选择不超过 4 MB 的 .xlsx 建档模板。');
+  const bad = () => new Error('无法读取 Excel 文件。请检查文件是否为有效的 AAIE 建档模板。');
+  const { buffer, view, decoder, end, entries } = await stuReadZipDirectory(file, bad);
   const documentAt = async (name) => {
     const entry = entries.get(name);
     if (!entry || entry.size > limit || entry.start + 30 > end || view.getUint32(entry.start, true) !== 0x04034b50) throw bad();
