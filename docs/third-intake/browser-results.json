@@ -1,0 +1,291 @@
+{
+  "browser": "Chrome/150.0.7871.24",
+  "date": "2026-12-09",
+  "results": [
+    {
+      "surface": "directory desktop",
+      "name": "主页分组与正式入口",
+      "passed": true,
+      "observed": 12
+    },
+    {
+      "surface": "directory desktop",
+      "name": "财务模块授权与合同权分开",
+      "passed": true,
+      "observed": "同一财务角色有授权可读，移除后直达拒绝，合同独立拒绝"
+    },
+    {
+      "surface": "directory desktop",
+      "name": "未入试点 Admin 无法打开学校证据",
+      "passed": true,
+      "observed": "试点名单独立；通用一级代理仍可读"
+    },
+    {
+      "surface": "directory desktop",
+      "name": "录取手工无文件登记直接完成付款事实",
+      "passed": true,
+      "observed": "付款事实已更新，付款无文件"
+    },
+    {
+      "surface": "directory desktop",
+      "name": "客户实收、收据快照与部分退款",
+      "passed": true,
+      "observed": {
+        "receipt": "RCT-2026-000001",
+        "received": "AUD 550.00",
+        "refund": "AUD 110.00",
+        "remainingRefund": "AUD 440.00"
+      }
+    },
+    {
+      "surface": "directory desktop",
+      "name": "独立 500 正式收据回读实际申请人",
+      "passed": true,
+      "observed": {
+        "subclass": "500",
+        "applicant": "Chloe Song",
+        "amount": "AUD 900.00"
+      }
+    },
+    {
+      "surface": "directory desktop",
+      "name": "口径分开并追溯本轮 Offer 付款",
+      "passed": true,
+      "observed": "录取证据回读原始 2500"
+    },
+    {
+      "surface": "directory desktop",
+      "name": "同一合同旧版失败与发布版生成",
+      "passed": true,
+      "observed": "NewInternationalStudentContract-V1"
+    },
+    {
+      "surface": "directory desktop",
+      "name": "普通合同手动完成产生同轮应收",
+      "passed": true,
+      "observed": {
+        "contract": "CON-D2026-FIN01-1796817876879",
+        "status": "FullyExecuted"
+      }
+    },
+    {
+      "surface": "directory desktop",
+      "name": "佣金预测与申领凭证门槛",
+      "passed": true,
+      "observed": true
+    },
+    {
+      "surface": "directory desktop",
+      "name": "同主体发票签发、逐行到账与核销",
+      "passed": true,
+      "observed": {
+        "invoice": "COM-2026-0003",
+        "total": "AUD 4,290.00",
+        "payments": [
+          "AUD 1,000.00",
+          "AUD 3,290.00"
+        ],
+        "status": "已核销"
+      }
+    },
+    {
+      "surface": "directory desktop",
+      "name": "一级代理导入保留对账单且无自动匹配",
+      "passed": true,
+      "observed": "CSV 已读回，自动匹配建议为零"
+    },
+    {
+      "surface": "directory desktop",
+      "name": "维州原件重发、先到账与差额原因",
+      "passed": true,
+      "observed": {
+        "original": "AUD 1,100.00",
+        "current": "AUD 1,200.00",
+        "received": "AUD 200.00",
+        "remaining": "AUD 1,000.00"
+      }
+    },
+    {
+      "surface": "directory desktop",
+      "name": "ACT 初始发票、核定差异与最终单据",
+      "passed": true,
+      "observed": "初始 PDF 留档，正式发票 AUD 1,600.00"
+    },
+    {
+      "surface": "directory desktop",
+      "name": "NSW 禁止从估算直接开票",
+      "passed": true,
+      "observed": true
+    },
+    {
+      "surface": "directory desktop",
+      "name": "历史收款追加凭证后确认并回查",
+      "passed": true,
+      "observed": "800到账，900议定，两份原件，系统收据未生成"
+    },
+    {
+      "surface": "directory desktop",
+      "name": "发票模板版本与财务资料入口",
+      "passed": true,
+      "observed": true
+    },
+    {
+      "surface": "directory mobile",
+      "name": "手机档案、分区切换与宽度",
+      "passed": true,
+      "observed": 537
+    },
+    {
+      "surface": "directory mobile",
+      "name": "桌面专用机构发票保持受限",
+      "passed": true,
+      "observed": true
+    },
+    {
+      "surface": "offline desktop",
+      "name": "主页分组与正式入口",
+      "passed": true,
+      "observed": 12
+    },
+    {
+      "surface": "offline desktop",
+      "name": "财务模块授权与合同权分开",
+      "passed": true,
+      "observed": "同一财务角色有授权可读，移除后直达拒绝，合同独立拒绝"
+    },
+    {
+      "surface": "offline desktop",
+      "name": "未入试点 Admin 无法打开学校证据",
+      "passed": true,
+      "observed": "试点名单独立；通用一级代理仍可读"
+    },
+    {
+      "surface": "offline desktop",
+      "name": "录取手工无文件登记直接完成付款事实",
+      "passed": true,
+      "observed": "付款事实已更新，付款无文件"
+    },
+    {
+      "surface": "offline desktop",
+      "name": "客户实收、收据快照与部分退款",
+      "passed": true,
+      "observed": {
+        "receipt": "RCT-2026-000001",
+        "received": "AUD 550.00",
+        "refund": "AUD 110.00",
+        "remainingRefund": "AUD 440.00"
+      }
+    },
+    {
+      "surface": "offline desktop",
+      "name": "独立 500 正式收据回读实际申请人",
+      "passed": true,
+      "observed": {
+        "subclass": "500",
+        "applicant": "Chloe Song",
+        "amount": "AUD 900.00"
+      }
+    },
+    {
+      "surface": "offline desktop",
+      "name": "口径分开并追溯本轮 Offer 付款",
+      "passed": true,
+      "observed": "录取证据回读原始 2500"
+    },
+    {
+      "surface": "offline desktop",
+      "name": "同一合同旧版失败与发布版生成",
+      "passed": true,
+      "observed": "NewInternationalStudentContract-V1"
+    },
+    {
+      "surface": "offline desktop",
+      "name": "普通合同手动完成产生同轮应收",
+      "passed": true,
+      "observed": {
+        "contract": "CON-D2026-FIN01-1796817881587",
+        "status": "FullyExecuted"
+      }
+    },
+    {
+      "surface": "offline desktop",
+      "name": "佣金预测与申领凭证门槛",
+      "passed": true,
+      "observed": true
+    },
+    {
+      "surface": "offline desktop",
+      "name": "同主体发票签发、逐行到账与核销",
+      "passed": true,
+      "observed": {
+        "invoice": "COM-2026-0003",
+        "total": "AUD 4,290.00",
+        "payments": [
+          "AUD 1,000.00",
+          "AUD 3,290.00"
+        ],
+        "status": "已核销"
+      }
+    },
+    {
+      "surface": "offline desktop",
+      "name": "一级代理导入保留对账单且无自动匹配",
+      "passed": true,
+      "observed": "CSV 已读回，自动匹配建议为零"
+    },
+    {
+      "surface": "offline desktop",
+      "name": "维州原件重发、先到账与差额原因",
+      "passed": true,
+      "observed": {
+        "original": "AUD 1,100.00",
+        "current": "AUD 1,200.00",
+        "received": "AUD 200.00",
+        "remaining": "AUD 1,000.00"
+      }
+    },
+    {
+      "surface": "offline desktop",
+      "name": "ACT 初始发票、核定差异与最终单据",
+      "passed": true,
+      "observed": "初始 PDF 留档，正式发票 AUD 1,600.00"
+    },
+    {
+      "surface": "offline desktop",
+      "name": "NSW 禁止从估算直接开票",
+      "passed": true,
+      "observed": true
+    },
+    {
+      "surface": "offline desktop",
+      "name": "历史收款追加凭证后确认并回查",
+      "passed": true,
+      "observed": "800到账，900议定，两份原件，系统收据未生成"
+    },
+    {
+      "surface": "offline desktop",
+      "name": "发票模板版本与财务资料入口",
+      "passed": true,
+      "observed": true
+    },
+    {
+      "surface": "offline mobile",
+      "name": "手机档案、分区切换与宽度",
+      "passed": true,
+      "observed": 537
+    },
+    {
+      "surface": "offline mobile",
+      "name": "桌面专用机构发票保持受限",
+      "passed": true,
+      "observed": true
+    },
+    {
+      "surface": "offline mobile",
+      "name": "离线单文件无外部请求",
+      "passed": true,
+      "observed": true
+    }
+  ],
+  "runtimeErrors": []
+}

@@ -1062,3 +1062,165 @@ button.stu-summary-card:hover { background:#fbf9ff; }
 }
 @media (max-width:480px){.admit-index{grid-template-columns:1fr}}
 .admit-summary select,.admit-row-actions select{min-height:33px;padding:5px 7px;border:1px solid #dcd2e8;border-radius:7px;background:#fff;color:#352553}
+
+/* Finance and contracts */
+.fin-page-heading .page-head {
+  margin: 0 0 20px;
+}
+.fin-page-heading h1 {
+  letter-spacing: -.025em;
+}
+.fin-nav {
+  display: flex;
+  gap: 4px 12px;
+  flex-wrap: wrap;
+  padding: 7px 12px;
+  margin: 0 0 24px;
+  background: #fff;
+  border: 1px solid #e7e0f2;
+  border-radius: 12px;
+}
+.fin-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 9px;
+  color: #4d3f67;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 8px;
+}
+.fin-nav a:hover, .fin-nav a[aria-current="page"] {
+  background: #f2ecfc;
+  color: #412478;
+}
+.fin-route-picker {
+  display: none;
+}
+.fin-overview {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 16px;
+}
+.fin-card {
+  min-width: 0;
+  margin-bottom: 16px;
+}
+.fin-card .card-head {
+  gap: 10px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid #eee9f5;
+}
+.fin-card .card-head h2 {
+  font-size: 16px;
+}
+.fin-card .fin-card-body {
+  padding: 16px;
+}
+.fin-card .fin-card-body > :first-child { margin-top: 0; }
+.fin-card .fin-card-body > :last-child { margin-bottom: 0; }
+.fin-empty {
+  padding: 24px 14px;
+  color: #645a74;
+  background: #faf8fd;
+  border-radius: 8px;
+}
+.fin-table {
+  overflow-x: auto;
+  font-variant-numeric: tabular-nums;
+}
+.fin-table table {
+  width: 100%;
+  min-width: 0;
+}
+.fin-table th {
+  background: #f9f7fc;
+  font-size: 12px;
+  letter-spacing: .015em;
+}
+.fin-table :is(th, td) {
+  padding: 10px 12px;
+  overflow-wrap: anywhere;
+}
+.fin-table tr:focus-within, .fin-table tbody tr:hover {
+  background: #fcfaff;
+}
+.fin-table td .btn + .btn {
+  margin-inline-start: 6px;
+}
+.fin-overview-links a {
+  display: grid;
+  grid-template-columns: 38px 1fr 16px;
+  align-items: center;
+  column-gap: 10px;
+  min-height: 56px;
+  border-bottom: 1px solid #eee9f5;
+  color: #352650;
+}
+.fin-overview-links a:last-child { border-bottom: 0; }
+.fin-overview-links a:hover { color: #6d3ccf; }
+.fin-overview-icon {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  place-items: center;
+  background: #f2ecfc;
+  color: #6d3ccf;
+}
+.fin-form-error {
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  color: #9a242c;
+  background: #fff0f0;
+  border-radius: 8px;
+}
+.fin-nav a:focus-visible, .fin-overview-links a:focus-visible, [data-fin-action]:focus-visible {
+  outline: 2px solid #6d3ccf;
+  outline-offset: 2px;
+}
+@media (max-width: 1100px) {
+  .fin-overview { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .fin-nav { display: none; }
+  .fin-route-picker {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 4px;
+    margin-bottom: 16px;
+    color: #4d3f67;
+    font-size: 12px;
+  }
+  .fin-route-picker select, .fin-card .btn { min-height: 44px; }
+  .fin-overview { grid-template-columns: 1fr; gap: 4px; }
+  .fin-card .fin-card-body { padding: 12px; }
+  .fin-table table, .fin-table tbody, .fin-table tr { display: block; width: 100%; }
+  .fin-table thead { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); }
+  .fin-table tr { padding: 8px 0; border-bottom: 1px solid #eae5f2; }
+  .fin-table tr:last-child { border-bottom: 0; }
+  .fin-table td {
+    display: grid;
+    grid-template-columns: minmax(72px, 33%) minmax(0, 1fr);
+    gap: 8px;
+    align-items: start;
+    padding: 7px 3px;
+    border: 0;
+  }
+  .fin-table td::before {
+    content: attr(data-label);
+    color: #645a74;
+    font-size: 12px;
+  }
+  .fin-table td .btn + .btn { margin-inline-start: 0; }
+}
+.fin-cell {
+  min-width: 0;
+}
+.fin-cell .btn {
+  margin-block: 2px;
+}
+@media (max-width: 760px) {
+  .fin-cell .btn + .btn { margin-inline-start: 0; }
+}

@@ -5,13 +5,13 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const ico=n=>`<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[n]||ICONS.file}"/></svg>`;
 const btn=(text,action,kind='',extra='')=>`<button class="btn ${kind}" data-action="${action}" ${extra}>${text}</button>`;
 const link=(text,route,kind='')=>`<a class="btn ${kind}" href="#${route}">${text}</a>`;
-const badge=v=>{const t=String(v??'—');const tone=/逾期|拒|失败|缺失/.test(t)?'red':/已确认|已完成|已收清|有效|已获签|成功|已签发|可申领/.test(t)?'green':/待|准备|草稿|预测|填写|暂停/.test(t)?'amber':/进行|递交|发送|补件/.test(t)?'blue':'neutral';return `<span class="badge ${tone}">${esc(t)}</span>`};
+const badge=v=>{const t=String(v??'—');const tone=/逾期|拒|失败|缺失/.test(t)?'red':/已确认|已完成|已收清|有效|已获签|成功|已签发|可申领|已核销|双方签署完成/.test(t)?'green':/待|准备|草稿|预测|填写|暂停/.test(t)?'amber':/进行|递交|发送|补件/.test(t)?'blue':'neutral';return `<span class="badge ${tone}">${esc(t)}</span>`};
 const state={role:'管理员',q:{},filter:{},page:{},selected:new Set(),taskTab:'全部待办',route:'',portalForm:{},portalConfirmed:false,portalSigned:false,plan:['Northfield College（虚构）','Westhaven School（虚构）','Eastwood Academy（虚构）'],planConfirmed:false,planSubmitted:false,caseChecks:{},caseDone:{},templateBody:'AAIE 留学服务协议\n\n甲方：{{学生姓名}}\n乙方：AAIE\n\n服务范围：学校申请咨询与材料协助。\n费用与付款：以双方确认的服务项目和正式合同为准。\n\n此处为演示模板，不构成真实协议。',studentOffers:{},studentCoes:{},workflowStages:{}};
 let dialogContext=null,toastTimer;
 function toast(t){$('#toast').textContent=t;$('#toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),3200)}
 function audit(title,studentId=''){const related=studentId||DEMO.students.find(s=>title.includes(s.name))?.id||'';DEMO.audit.unshift({student:related,who:state.role,title,time:'04/11/2026 · 演示操作'});DEMO.timeline.unshift({student:related,title,detail:`${state.role} · 本次演示`,time:'刚刚'});}
 function route(){return decodeURIComponent(location.hash.slice(1)||'dashboard')}
-function moduleAllowed(key){if(key==='admissions')return typeof aaieAdmissionCanView==='function'&&aaieAdmissionCanView();if(state.role==='管理员')return true;if(state.role==='经理'&&['contracts','templates'].includes(key))return true;const allowed={顾问:['dashboard','students','reminders','transfer','progression','higher','visa','parent','schools','plans','contracts','files','reports','coverage','student','case'],签证专员:['dashboard','students','reminders','visa','files','student','coverage'],财务:['dashboard','students','reminders','contracts','revenue','reports','student','coverage'],内容人员:['dashboard','content','reach','files','coverage'],只读:['dashboard','students','schools','reports','coverage','student']};return (allowed[state.role==='经理'?'顾问':state.role]||[]).includes(key)}
+function moduleAllowed(key){if(typeof finCan==='function'){if(key==='revenue')return finCan('revenue');if(key==='contracts')return finCan('contract');}if(key==='admissions')return typeof aaieAdmissionCanView==='function'&&aaieAdmissionCanView();if(state.role==='管理员')return true;if(state.role==='经理'&&['contracts','templates'].includes(key))return true;const allowed={顾问:['dashboard','students','reminders','transfer','progression','higher','visa','parent','schools','plans','contracts','files','reports','coverage','student','case'],签证专员:['dashboard','students','reminders','visa','files','student','coverage'],财务:['dashboard','students','reminders','contracts','revenue','reports','student','coverage'],内容人员:['dashboard','content','reach','files','coverage'],只读:['dashboard','students','schools','reports','coverage','student']};return (allowed[state.role==='经理'?'顾问':state.role]||[]).includes(key)}
 function writable(){return state.role!=='只读'}
 function canViewStudentTab(tab){if(['revenue','payments'].includes(tab))return ['管理员','财务'].includes(state.role);if(state.role==='签证专员')return ['profile','materials','coe','visa','history','notes'].includes(tab);if(state.role==='财务')return ['profile','contracts','payments','revenue','history'].includes(tab);return true}
 function pageTitle(key){return ({dashboard:'工作台',students:'学生管理',reminders:'提醒中心',admissions:'录取与入学',student:'学生办理工作区',case:'办理工作区',coverage:'业务功能地图'})[key]||PAGES[key]?.title||'工作台'}
@@ -89,11 +89,45 @@ function parentState(id,kind='form'){state.parentData=state.parentData||{};const
 function planState(id){state.plans=state.plans||{};return state.plans[id]||(state.plans[id]={schools:[...state.plan],confirmed:false,submitted:false,selected:null})}
 function filterNavigation(query){const q=query.trim().toLowerCase();document.querySelectorAll('[data-nav-group]').forEach(g=>{const links=[...g.querySelectorAll('.nav-link')];links.forEach(a=>a.hidden=!!q&&!a.textContent.toLowerCase().includes(q));g.hidden=links.every(a=>a.hidden);if(q)g.open=true;else{const current=g.querySelector('[aria-current=page]');g.open=!!current||(state.navGroups?.[g.dataset.navGroup]??g.dataset.navGroup==='日常工作')}})}
 document.addEventListener('click',e=>{const summary=e.target.closest('[data-nav-group]>summary');if(summary&&!state.navQuery){state.navGroups=state.navGroups||{};state.navGroups[summary.parentElement.dataset.navGroup]=!summary.parentElement.open}});
-function render(){const r=route();state.route=r;const [key,a,b,c]=r.split('/');if(key==='portal'){
- const scoped = typeof aaieParentIntakePortal === 'function';
- $('#app').innerHTML=a==='admissions'&&typeof aaieAdmissionPortal==='function'?aaieAdmissionPortal(b):scoped&&a==='intake'?aaieParentIntakePortal(b):scoped&&a==='sign'?aaieContractPortal(b):portal(a,b);
- document.title='AAIE · 家长协作预览';return
-}let html;if(!moduleAllowed(key))html=denied();else if(key==='dashboard')html=typeof aaieDashboard==='function'&&a!=='overview'?aaieDashboard():dashboard();else if(key==='contracts'&&a==='intake'&&typeof aaieIntakeContractsPage==='function')html=aaieIntakeContractsPage();else if(key==='parent'&&typeof aaieParentLinksPage==='function'&&(!a||['links','submitted','access'].includes(a)))html=aaieParentLinksPage(a);else if(key==='admissions')html=aaieAdmissionPage(a,b,c);else if(key==='students')html=students();else if(key==='reminders')html=reminders();else if(key==='student')html=student(a,b);else if(key==='case')html=moduleAllowed(a)?casePage(a,b,c):denied();else if(key==='coverage')html=coverage();else if(PAGES[key])html=workspace(key,a);else html=head('页面不存在','请通过左侧导航或业务功能地图进入。',link('返回工作台','dashboard'));$('#app').innerHTML=shell(html,key)+(typeof aaieMobileNavigation==='function'?aaieMobileNavigation(key):'');document.title=pageTitle(key)+' · AAIE CRM 紫色原型';if(state.navQuery)filterNavigation(state.navQuery)}
+function render() {
+  if (typeof FIN_ACTIONS !== 'undefined') FIN_ACTIONS.clear();
+  state.route = route();
+  const [key, tab, id, detail] = state.route.split('/');
+  if (key === 'portal') {
+    const scoped = typeof aaieParentIntakePortal === 'function';
+    if (tab === 'admissions' && typeof aaieAdmissionPortal === 'function') {
+      $('#app').innerHTML = aaieAdmissionPortal(id);
+    } else if (scoped && tab === 'intake') {
+      $('#app').innerHTML = aaieParentIntakePortal(id);
+    } else if (scoped && tab === 'sign') {
+      $('#app').innerHTML = aaieContractPortal(id);
+    } else {
+      $('#app').innerHTML = portal(tab, id);
+    }
+    document.title = 'AAIE · 家长协作预览';
+    return;
+  }
+  let html = typeof finThirdRoute === 'function' ? finThirdRoute(key, tab, id, detail) : null;
+  if (html === null) {
+    if (!moduleAllowed(key)) html = denied();
+    else if (key === 'dashboard') html = typeof aaieDashboard === 'function' && tab !== 'overview' ? aaieDashboard() : dashboard();
+    else if (key === 'contracts' && tab === 'intake' && typeof aaieIntakeContractsPage === 'function') html = aaieIntakeContractsPage();
+    else if (key === 'parent' && typeof aaieParentLinksPage === 'function' && (!tab || ['links','submitted','access'].includes(tab))) html = aaieParentLinksPage(tab);
+    else if (key === 'admissions') html = aaieAdmissionPage(tab, id, detail);
+    else if (key === 'students') html = students();
+    else if (key === 'reminders') html = reminders();
+    else if (key === 'student') {
+      html = student(tab, id);
+      if (typeof finStudentEntry === 'function') html += finStudentEntry(tab, id) || '';
+    } else if (key === 'case') html = moduleAllowed(tab) ? casePage(tab, id, detail) : denied();
+    else if (key === 'coverage') html = coverage();
+    else if (PAGES[key]) html = workspace(key, tab);
+    else html = head('页面不存在','请通过左侧导航或业务功能地图进入。',link('返回工作台','dashboard'));
+  }
+  $('#app').innerHTML = shell(html,key) + (typeof aaieMobileNavigation === 'function' ? aaieMobileNavigation(key) : '');
+  document.title = pageTitle(key) + ' · AAIE CRM 紫色原型';
+  if (state.navQuery) filterNavigation(state.navQuery);
+}
 function openDialog(title,body,foot='',desc='演示操作仅在当前页面内存中生效。'){const d=$('#dialog');d.innerHTML=`<div class="dialog-head"><div><h2 id="dialog-title">${esc(title)}</h2><p>${esc(desc)}</p></div><button class="icon-btn" data-action="close-dialog" aria-label="关闭对话框">${ico('close')}</button></div><div class="dialog-body">${body}</div><div class="dialog-foot">${btn('取消','close-dialog')}${foot}</div>`;if(!d.open)d.showModal();}
 function closeDialog(){$('#dialog').close();dialogContext=null}
 function inputField(label,name,value='',opts={}){return `<label class="${opts.wide?'wide':''}">${esc(label)}${opts.textarea?`<textarea name="${name}" ${opts.required?'required':''}>${esc(value)}</textarea>`:opts.options?`<select name="${name}" ${opts.required?'required':''}>${opts.options.map(v=>`<option ${v===value?'selected':''}>${esc(v)}</option>`).join('')}</select>`:`<input name="${name}" value="${esc(value)}" ${opts.required?'required':''} ${opts.type?`type="${opts.type}"`:''} ${opts.min!=null?`min="${opts.min}"`:''}>`}</label>`}

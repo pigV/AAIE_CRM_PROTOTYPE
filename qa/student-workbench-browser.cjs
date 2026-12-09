@@ -131,9 +131,10 @@ async function main() {
       (async () => {
         await go('student/D2026008/contracts');
         click('[data-stu=contract-link]');
-        if (!$q('#dialog').innerText.includes('SIGN-')) return false;
+        const signing = $q('#dialog a[href^="#portal/sign/"]');
+        if (!signing || !signing.hash.startsWith('#portal/sign/sign-')) return false;
         click('[data-action=close-dialog]'); click('[data-stu=contract-link-revoke]');
-        if ($q('[data-stu=contract-link-revoke]')) return false;
+        if ($q('[data-stu=contract-link-revoke]') || STU_DETAILS.D2026008.contracts[0].status !== 'Sent') return false;
         click('[data-stu=contract-signed-upload]');
         const files = new DataTransfer();
         files.items.add(new File(['%PDF-1.4'], 'signed-example.pdf', { type: 'application/pdf' }));

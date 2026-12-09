@@ -221,14 +221,19 @@ function aaieIntakeContractsPage() {
 
 function aaieContractLinkStatus(link) {
   if (!link) return 'NotFound';
-  if (['Voided', 'Deleted', 'Superseded', 'Cancelled'].includes(link.contract.status) || link.revokedAt) return 'Revoked';
+  if (['Voided', 'Deleted', 'Revoked', 'Superseded'].includes(link.contract.status) || link.revokedAt) return 'Revoked';
   if (link.signedAt) return 'Submitted';
   return aaieParentLinkStatus(link);
 }
 
-function aaieContractLinkCreate(student, detail, contract) {
+function aaieContractLinkCreate(student, detail, contract, regenerate = false) {
   const active = AAIE_INTAKE.contractLinks.find((row) => row.id === contract.signingLink);
-  if (active && !active.signedAt) active.revokedAt = new Date().toISOString();
+  if (aaieContractLinkStatus(active) === 'Pending' && !regenerate) return active;
+  if (active && !active.signedAt && !active.revokedAt) {
+    active.revokedAt = new Date().toISOString();
+    active.linkDisposition = 'superseded';
+    aaieRecordEvent(active, '原链接已被新链接替代');
+  }
   const record = {
     id: 'sign-' + crypto.randomUUID(), student: student.id, contract, cycleId: contract.cycleId,
     status: 'Pending', expires: new Date(Date.now() + 7 * 86400000).toISOString(), events: [],
@@ -236,34 +241,46 @@ function aaieContractLinkCreate(student, detail, contract) {
   AAIE_INTAKE.contractLinks.unshift(record);
   contract.signingLink = record.id;
   contract.hadSigningLink = true;
-  contract.status = 'Sent';
+  if (['Draft', 'Active', 'Sent'].includes(contract.status)) contract.status = 'Sent';
   aaieRecordEvent(record, '生成签署链接');
-  stuCycleHistory(detail, '生成合同签署链接', '', contract.id);
+  if (typeof finContractNote === 'function') finContractNote(detail, contract, '生成合同签署链接', '', record.id);
+  else stuCycleHistory(detail, '生成合同签署链接', '', contract.id);
   return record;
+}
+
+function aaieRevokeContractLink(student, detail, contract, disposition = 'revoked') {
+  const record = AAIE_INTAKE.contractLinks.find((row) => row.id === contract.signingLink && row.student === student.id);
+  if (aaieContractLinkStatus(record) !== 'Pending') return false;
+  record.revokedAt = new Date().toISOString();
+  record.linkDisposition = disposition;
+  aaieRecordEvent(record, disposition === 'superseded' ? '原链接已被修订替代' : '员工撤销签署链接');
+  delete contract.signingLink;
+  if (typeof finContractNote === 'function') finContractNote(detail, contract, '撤销合同签署链接', '有效', record.id);
+  else stuCycleHistory(detail, '撤销合同签署链接', '有效', '已撤销');
+  return true;
 }
 
 function aaieContractAction(action, student, detail, contract) {
   if (action === 'contract-link') {
-    if (['Draft', 'Active', 'Sent', 'Expired', 'Revoked'].includes(contract.status)) {
-      const record = aaieContractLinkCreate(student, detail, contract);
+    if (['Draft', 'Active', 'Sent', 'Expired', 'Cancelled'].includes(contract.status)) {
+      if (contract.contract_type === 'TransferApplicationContract' && !contract.transferSourceVerified
+        && typeof finContractPage === 'function') { toast('请先核对转学合同来源与费用。'); return true; }
+      const record = aaieContractLinkCreate(student, detail, contract, Boolean(contract.signingLink));
       render();
       aaiePortalLinkDialog(record, 'sign');
     }
     return true;
   }
   if (action === 'contract-link-revoke') {
-    const record = AAIE_INTAKE.contractLinks.find((row) => row.id === contract.signingLink);
-    if (aaieContractLinkStatus(record) !== 'Pending') { toast('当前链接不可撤销。'); return true; }
-    record.revokedAt = new Date().toISOString();
-    contract.status = 'Revoked';
-    delete contract.signingLink;
-    stuCycleHistory(detail, '撤销合同签署链接', '有效', '已撤销');
+    if (!aaieRevokeContractLink(student, detail, contract)) { toast('当前链接不可撤销。'); return true; }
     stuClose('签署链接已撤销');
     return true;
   }
   if (action === 'contract-execute') {
     if (contract.status !== 'ParentSigned') return true;
-    aaieArchiveContract(student, detail, contract);
+    if (typeof finArchiveStaffContract === 'function') {
+      try { finArchiveStaffContract(student, detail, contract, 'success'); } catch (error) { toast(error.message); return true; }
+    } else aaieArchiveContract(student, detail, contract);
     stuClose('合同已双方签署并归档（演示）');
     return true;
   }
@@ -271,11 +288,22 @@ function aaieContractAction(action, student, detail, contract) {
 }
 
 function aaieArchiveContract(student, detail, contract) {
+  if (contract.archiveStatus === 'archived' && contract.status === 'FullyExecuted') return;
+  const previous = contract.status;
   contract.archiveStatus = 'archived';
   contract.status = 'FullyExecuted';
   contract.finalDocument = contract.id + '-final.pdf';
+  contract.fullyExecutedAt = aaieIntakeDay();
+  contract.completedAt = contract.fullyExecutedAt;
+  if (contract.signedSource !== 'manual') {
+    contract.signedFile = contract.id + '-parent-signed.pdf';
+    contract.confirmationDocument = contract.id + '-signature-confirmation.pdf';
+  }
+  if (contract.contract_type === 'TransferApplicationContract') contract.transferFinalVerified = Boolean(contract.transferSourceVerified);
   student.updated = aaieIntakeDay();
-  stuCycleHistory(detail, '双方签署版归档', 'ParentSigned', 'FullyExecuted');
+  if (typeof finContractNote === 'function') finContractNote(detail, contract, '双方签署版归档', previous, 'FullyExecuted');
+  else stuCycleHistory(detail, '双方签署版归档', previous, 'FullyExecuted');
+  if (typeof finSyncContract === 'function') finSyncContract(student, detail, contract);
 }
 
 function aaieContractPortal(id) {
@@ -291,7 +319,11 @@ function aaieContractPortal(id) {
     return aaiePortalFrame(title, subtitle, `<section class="card aaie-family-card aaie-receipt">
       <h2>${status === 'Submitted' ? '合同已签署' : esc(AAIE_LINK_STATUS[status])}</h2>
       <p>${status === 'Submitted' ? (contract.archiveStatus === 'archived' ? '双方签署版已归档。' : '家长签署已保存，等待归档。') :
-      esc(AAIE_FORM_ERRORS[status] || '请使用顾问发来的签署链接。')}</p></section>`);
+      esc(AAIE_FORM_ERRORS[status] || '请使用顾问发来的签署链接。')}</p>
+      ${status === 'Submitted' && contract.archiveStatus === 'archived' && contract.finalDocument
+        ? '<h3>双方签署最终版</h3><p>' + esc(contract.finalDocument) + '</p>'
+          + (typeof finContractDownloadLink === 'function' ? finContractDownloadLink(record) : '') : ''}
+      </section>`);
   }
   if (!record.identity || AAIE_INTAKE.contractIdentities.get(id) !== record.identity) {
     return aaiePortalFrame(title, subtitle, aaieIdentityPanel(record, 'sign'));
@@ -304,7 +336,9 @@ function aaieContractPortal(id) {
     ${facts([['学生', student?.name], ['学生号', record.student], ['版本', contract.version],
       ['服务费', (contract.currency || 'AUD') + ' ' + contract.fee], ['减免', contract.discount],
       ['付款方式', contract.payment_method]])}
-    <h3>服务范围</h3><ul>${service.map((item) => `<li>${esc(item)}</li>`).join('')}</ul></section>
+    <h3>服务范围</h3><ul>${service.map((item) => `<li>${esc(item)}</li>`).join('')}</ul>
+    ${contract.templateSnapshot ? '<h3>合同及退款条款</h3><p>' + esc(contract.templateSnapshot.clause)
+      + '</p><p>' + esc(contract.templateSnapshot.refund) + '</p>' : ''}</section>
     <section class="card aaie-family-card"><h2>确认签署</h2>
       <form class="aaie-sign-form" data-aaie-form="contract-submit" data-id="${esc(id)}" novalidate>
         <label>电子签名示意<canvas class="aaie-signature" width="560" height="140" aria-label="签名区"></canvas></label>
@@ -333,8 +367,11 @@ function aaieSubmitSignature(form, record) {
   record.signedAt = stamp;
   contract.signed_at = stamp;
   contract.signedFile = contract.id + '-parent-signature.png';
+  contract.signatureImage = contract.signedFile;
+  contract.signedSource = 'online';
   contract.status = 'ParentSigned';
-  stuCycleHistory(detail, '家长签署已保存', '', 'ParentSigned');
+  if (typeof finContractNote === 'function') finContractNote(detail, contract, '家长签署已保存', '', 'ParentSigned', '家长（模拟）');
+  else stuCycleHistory(detail, '家长签署已保存', '', 'ParentSigned');
   if (fields.get('archive') === 'success') aaieArchiveContract(student, detail, contract);
   else contract.archiveStatus = 'failed';
   aaieRecordEvent(record, '签名已提交');
@@ -347,8 +384,11 @@ function aaieStageForStudent(s, detail) {
   const cycle = stuCycles(s, detail).at(-1);
   if (!cycle || cycle.status !== 'active' || cycle.type !== 'initial') return null;
   const form = aaieFirstIntakeLinks().find((link) => link.id === intake.parentToken);
-  const contract = detail.contracts.find((item) => item.cycleId === cycle.id &&
-    !['Deleted', 'Voided', 'Superseded', 'Cancelled'].includes(item.status));
+  const currentContracts = detail.contracts.filter((item) => item.cycleId === cycle.id &&
+    !['Deleted', 'Voided', 'Superseded', 'Revoked'].includes(item.status));
+  const executionComplete = (item) => item.status === 'FullyExecuted'
+    && (item.signedSource !== 'online' || item.archiveStatus === 'archived');
+  const contract = currentContracts.find(executionComplete) || currentContracts[0];
   let contractState = null;
   if (contract) {
     const link = AAIE_INTAKE.contractLinks.find((item) => item.id === contract.signingLink);
@@ -359,6 +399,8 @@ function aaieStageForStudent(s, detail) {
   }
   const contractRequired = s.type !== '高等教育' && cycle.decision?.value !== 'optional';
   const plan = detail.plans.find((record) => record.is_current);
+  if (typeof finContractPage === 'function' && contractRequired && !plan && contract
+    && contractState === 'signed' && !executionComplete(contract)) return 'contract_execution_pending';
   return aaieInitialStage({
     form_live: aaieParentLinkStatus(form) === 'Pending', form_submitted: detail.parent_form_submitted,
     contract: contractRequired ? contractState : 'not_required', contract_required: contractRequired,
@@ -447,6 +489,7 @@ function aaieDashboard() {
     ['02_contract_creation', '等待建立合同'],
     ['contract_preparation', '合同准备签署'],
     ['03_contract_signature', '等待家长签合同'],
+    ['contract_execution_pending', '等待 AAIE 完成签章／归档'],
     ['contract_link_inactive', '签署链接已失效'],
     ['waiting_school_plan', '等待制作学校方案'],
   ];

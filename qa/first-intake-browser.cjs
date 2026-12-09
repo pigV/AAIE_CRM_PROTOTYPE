@@ -198,7 +198,7 @@ async function main() {
       set('[name=archive]','failed');
       $q('[data-aaie-form=contract-submit]').requestSubmit();
       const retained = testContract.status === 'ParentSigned' && testContract.archiveStatus === 'failed'
-        && aaieStageForStudent(firstStudent, firstDetail) === 'waiting_school_plan';
+        && aaieStageForStudent(firstStudent, firstDetail) === (typeof finContractPage === 'function' ? 'contract_execution_pending' : 'waiting_school_plan');
       render();
       retained && text().includes('家长签署已保存') && !$q('[data-aaie-form=contract-submit]')
     `);

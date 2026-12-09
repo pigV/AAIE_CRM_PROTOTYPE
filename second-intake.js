@@ -203,15 +203,26 @@ function aaieAdmissionOffers(ctx, write) {
     return aaieAdmissionRow(offer.name, [offer.file, offer.course, offer.city, offer.signedFile, offer.valid && '已核对有效'].filter(Boolean).join(' · '),
       offer.id === current?.offerId ? '最终 Offer' : {received:'已收到',accepted:'已接受文件',withdrawn:'已撤回接受'}[offer.status], actions);
   }).join('');
+  const pendingPayment = r.payments.some(row => row.status === 'pending-review' &&
+    (!transfer || row.branchId === current?.branchId));
+  const linkedPayment = transfer && r.payments.some(row => row.status === 'linked' &&
+    row.branchId === current?.branchId);
+  const mayConfirm = write && (pendingPayment || linkedPayment && !current?.paid);
   const proof = current ? aaieAdmissionRow('签回 Offer', current.signed || '待核对已签文件', current.signed ? '已确认' : '待确认',
     canOffer && !transfer && !current.signed ? aaieAdmissionButton('确认签回 Offer', 'signed-offer') : '')
-    + aaieAdmissionRow('最终 Offer 付款证据', current.paid ? current.paidReference : '核对付款凭证后单独确认', current.paid ? '已确认' : '待确认',
-      write && !current.paid ? aaieAdmissionButton('确认付款凭证', 'confirm-payment') : '') : '';
-  const payments = r.payments.map((row) => aaieAdmissionRow(row.category, [row.amount && row.currency + ' ' + row.amount, stuIsoToAu(row.date),
-    row.file, row.payer, row.payee].filter(Boolean).join(' · '), row.id === current?.paid ? '已确认为当前凭证' : '已登记')).join('');
+    + aaieAdmissionRow('最终 Offer 付款证据', current.paid ? current.paidReference : transfer ? '核对当前转学分支的付款记录' : '等待付款登记或上传审核', current.paid ? '已确认' : '待确认',
+      mayConfirm ? aaieAdmissionButton(pendingPayment ? '核对上传付款凭证' : '确认本分支付款', 'confirm-payment') : '') : '';
+  const payments = r.payments.map((row) => aaieAdmissionRow(row.category,
+    [row.amount && row.currency + ' ' + row.amount, stuIsoToAu(row.date), row.file, row.payer, row.payee].filter(Boolean).join(' · '),
+    row.id === current?.paid ? '已确认为当前凭证' : row.status === 'pending-review' ? '待上传审核' : '已登记')).join('');
+  const uploadReview = !current && mayConfirm ? aaieAdmissionButton('核对上传付款凭证', 'confirm-payment') : '';
+  const actions = (write ? aaieAdmissionButton('登记付款', 'new-payment') : '') + uploadReview
+    + (typeof finCan === 'function' && finCan('revenue')
+      ? link('本轮客户账务', 'revenue/cases/' + encodeURIComponent(ctx.student.id) + '/' + encodeURIComponent(ctx.cycle.id), 'small') : '');
+  const guidance = transfer ? '手工登记后请确认本分支付款。上传的凭证经审核时同时确认本分支付款。'
+    : '手工登记后更新当前录取付款事实。附文件的付款先经过上传审核。';
   return aaieAdmissionCard('录取通知', offers, canOffer ? aaieAdmissionButton('登记 Offer', 'new-offer', '', true) : '')
-    + aaieAdmissionCard('签回与付款', proof + payments, write ? aaieAdmissionButton('登记付款', 'new-payment') : '',
-      '登记一笔付款与确认该付款为最终 Offer 的凭证是两个步骤。');
+    + aaieAdmissionCard('签回与付款', proof + payments, actions, guidance);
 }
 
 function aaieAdmissionEnrolment(ctx, write) {
@@ -439,9 +450,11 @@ function aaieAdmissionOpen(ctx, operation, id) {
       field('金额','amount',{type:'number',min:0,required:false}).replace('type="number"','type="number" step="0.01"') +
       field('币种','currency',{value:'AUD'}) + field('付款人','payer',{required:false}) + field('收款人','payee',{required:false}) +
       field('付款凭证文件名','file',{required:false,wide:true})],
-    'confirm-payment': () => ['确认付款凭证', select('当前录取依据的凭证','payment',r.payments
-      .filter((row) => row.file && row.finalId === final?.id).map((row) => [String(row.id),row.file])) +
-      check('我已核对凭证与当前最终 Offer。','ack')],
+    'confirm-payment': () => ['审核付款记录', select('本轮付款记录','payment',aaieAdmissionPaymentChoices(ctx).map((row) =>
+      [String(row.id),row.file || row.category + ' · ' + stuIsoToAu(row.date)])) +
+      check('我已核对付款记录及适用的录取依据。','ack')
+      + (aaieAdmissionPaymentChoices(ctx).some(row => row.status === 'pending-review')
+        ? check('取消本次文件上传。','cancelUpload',false) : '')],
     'new-document': () => ['登记 CoE／OSHC', select('文件类型','kind',[['COE','CoE'],['COE_CAAW','CoE + CAAW'],['OSHC','OSHC'],['CAAW','CAAW']]) +
       file() + field('文件编号／保单编号','reference',{required:false}) + date('开始日期','date')],
     'link-higher-coe': () => ['关联高等教育 CoE', select('大学申请','application',r.applications.map((row) => [String(row.id), row.name + ' · ' + row.course]))],
@@ -532,6 +545,15 @@ function aaieAdmissionSelectFinal(ctx, offer, values) {
   offer.status = 'accepted';
   r.acceptances.push({id:++r.sequence, offerId:offer.id, status:'active', branchId:offer.branchId, signed:offer.signedFile});
   return '选定最终 Offer · ' + offer.name;
+}
+
+function aaieAdmissionPaymentChoices(ctx) {
+  const final = aaieAdmissionFinal(ctx.record);
+  if (ctx.cycle.type === 'transfer') {
+    return ctx.record.payments.filter(row => final?.branchId && row.branchId === final.branchId &&
+      (row.status === 'pending-review' || row.status === 'linked'));
+  }
+  return ctx.record.payments.filter(row => row.status === 'pending-review');
 }
 
 function aaieAdmissionStaffAction(ctx, operation, id, values = {}) {
@@ -630,16 +652,43 @@ function aaieAdmissionStaffAction(ctx, operation, id, values = {}) {
       if (!final || final.signed) return '';
       final.signed = requireText('file','已签 Offer 文件名');
       return '确认签回 Offer · ' + final.signed;
-    case 'new-payment':
-      if (ctx.cycle.type === 'transfer' && !final?.branchId) throw new Error('请选择已接受的目标分支后再登记付款。');
-      r.payments.push({id:++r.sequence, finalId:final?.id, category:requireText('category','付款类别'), date:values.date, amount:text('amount'),
-        currency:requireText('currency','币种'), payer:text('payer'), payee:text('payee'), file:text('file')});
-      return '登记付款 · ' + values.category;
+    case 'new-payment': {
+      const branch = ctx.cycle.type === 'transfer' ? 'transfer' : 'ordinary';
+      const file = text('file');
+      const decision = finAdmissionPaymentDecision({
+        branch, active: branch === 'transfer' ? !!final?.branchId : !!final, file, event:'save',
+      });
+      if (decision === 'denied') throw new Error('请选择已接受的目标分支后再登记付款。');
+      const row = {id:++r.sequence, finalId:decision === 'review' && branch === 'ordinary' ? undefined : final?.id,
+        branchId:final?.branchId, category:requireText('category','付款类别'), date:values.date,
+        amount:text('amount'), currency:requireText('currency','币种'), payer:text('payer'), payee:text('payee'), file,
+        status:decision === 'review' ? 'pending-review' : 'linked'};
+      r.payments.push(row);
+      if (decision === 'complete' && !final.paid) {
+        Object.assign(final, {paid:row.id, paidReference:row.category + ' · 手工登记'});
+      }
+      return (decision === 'review' ? '付款提交上传审核 · ' : '登记付款 · ') + row.category;
+    }
     case 'confirm-payment': {
-      const proof = r.payments.find((row) => row.id === Number(values.payment) && row.file && final && row.finalId === final.id);
-      if (!proof || !values.ack) throw new Error('请先为当前最终 Offer 登记含凭证的付款。');
-      Object.assign(final, {paid:proof.id, paidReference:proof.file});
-      return '确认最终 Offer 付款凭证 · ' + proof.file;
+      const row = aaieAdmissionPaymentChoices(ctx).find(payment => payment.id === Number(values.payment));
+      if (!row || !values.ack) throw new Error('请先核对本轮付款记录。');
+      if (values.cancelUpload && row.status === 'pending-review') {
+        r.payments.splice(r.payments.indexOf(row),1);
+        return '取消付款凭证上传 · ' + row.file;
+      }
+      const branch = ctx.cycle.type === 'transfer' ? 'transfer' : 'ordinary';
+      const active = branch === 'transfer' ? !!final?.branchId : !!final;
+      const decision = finAdmissionPaymentDecision({
+        branch, active, exact:!!row.branchId && row.branchId === final?.branchId,
+        file:!!row.file, event:row.status === 'pending-review' ? 'approve' : 'confirm',
+      });
+      if (decision === 'denied') throw new Error('付款记录与当前目标学校不匹配。');
+      row.status = 'linked';
+      row.finalId = final?.id;
+      if (decision === 'complete' && !final.paid) {
+        Object.assign(final, {paid:row.id, paidReference:row.file || row.category + ' · 手工登记'});
+      }
+      return '审核付款记录 · ' + (row.file || row.category);
     }
     case 'new-document': {
       const kind = values.kind;

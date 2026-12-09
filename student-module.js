@@ -31,7 +31,7 @@ const STU_WORKBENCH_STAGES = [
   ['10_visa_submission', '等待递交 Visa'], ['11_visa_result', '等待 Visa 结果'],
   ['granted', '已下签'], ['refused', '已拒签'], ['closed', '申请已结案'],
   ['contract_preparation', '合同准备签署'], ['contract_link_inactive', '签署链接已失效'],
-  ['waiting_school_plan', '等待制作学校方案'],
+  ['contract_execution_pending', '等待 AAIE 完成签章／归档'], ['waiting_school_plan', '等待制作学校方案'],
 ];
 const STU_WORKBENCH_LABELS = Object.fromEntries(STU_WORKBENCH_STAGES);
 const STU_FIXTURE_STAGE_KEYS = [
@@ -812,11 +812,13 @@ function stuContractsTab(s, d) {
     const active = !['Deleted', 'Voided'].includes(contract.status);
     const editable = stuCanWriteAction('contract-new') && active
       && (contract.contract_type !== 'TransferApplicationContract' || stuDeleteAllowed());
-    const open = ['Draft', 'Active', 'Sent', 'Revoked', 'Expired'].includes(contract.status);
+    const open = ['Draft', 'Active', 'Sent', 'Cancelled', 'Expired'].includes(contract.status);
     return `${editable && open ? stuBtn(contract.signingLink ? '重新生成签署链接' : '生成签署链接', 'contract-link', 'small', attrs)
       + stuBtn('上传家长签署版', 'contract-signed-upload', 'small', attrs) : ''}
       ${editable && contract.signingLink ? stuBtn('撤销签署链接', 'contract-link-revoke', 'small', attrs) : ''}
-      ${editable && contract.status === 'ParentSigned' ? stuBtn('登记双方签署完成', 'contract-execute', 'small', attrs) : ''}`;
+      ${editable && contract.status === 'ParentSigned' ? stuBtn('登记双方签署完成', 'contract-execute', 'small', attrs) : ''}
+      ${editable && contract.status === 'Draft' && contract.templateSnapshot ? stuBtn('编辑发布版草稿', 'contract-edit-draft', 'small', attrs) : ''}
+      ${typeof finContractRoute === 'function' && finCan('contract') ? stuLink('合同中心', finContractRoute('signing', contract.id), 'small') : ''}`;
   };
   const cards = d.contracts.length ? d.contracts.map((c) => `<section class="card stu-record-card"><div class="card-head"><div><h2>${esc(STU_CONTRACT_TYPES[c.contract_type] || c.contract_type)}</h2><p>${esc(/^v/i.test(c.version) ? c.version : 'v' + c.version)} · 创建 ${esc(stuIsoToAu(c.created_at))} · ${esc(c.file_name)}</p></div>${stuBadge(STU_CONTRACT_STATUS[c.status] || c.status)}</div><div class="card-pad">
     <div class="stu-meta-grid"><div><small>服务费</small><strong>${esc(c.currency || 'CNY')} ${esc(c.fee)}</strong></div><div><small>优惠</small><strong>${esc(c.currency || 'CNY')} ${esc(c.discount || '0.00')}</strong></div><div><small>付款方式</small><strong>${esc(c.payment_method)}</strong></div><div><small>签署时间</small><strong>${esc(c.signed_at ? stuIsoToAu(c.signed_at) : '—')}</strong></div></div>
@@ -1252,7 +1254,15 @@ function stuContractDialog(s) {
   const currency = initial ? `<label>收费币种${stuSelect('currency', 'AUD', [['AUD', 'AUD'], ['CNY', 'CNY']])}</label>` : '';
   const signingService = initial ? `<label>链接服务演示结果${stuSelect('signing_service', 'success',
     [['success', '生成签署链接'], ['failed', '生成链接失败']])}</label>` : '';
-  const body = `<form id="stu-form" data-stu-form="contract-save" data-id="${s.id}"><div class="form-grid"><fieldset class="stu-radio wide"><legend>合同类型</legend><div class="stu-option-row">${types.map(([v, l], i) => `<label class="stu-option"><input type="radio" name="contract_type" value="${v}" ${i === 0 ? 'checked' : ''} required> ${l}</label>`).join('')}</div></fieldset>${currency}<label>服务费<input type="text" name="fee" value="2400.00" required></label><label>优惠<input type="text" name="discount" value="0.00"></label><label>付款方式${stuSelect('payment_method', '支付宝', STU_CONTRACT_PAYMENT_METHODS.map((x) => [x, x]))}</label><label>合同文件名称<input type="text" name="file_name" value="Study_Contract_${s.id}.pdf"></label></div><h3 class="stu-subtitle">服务范围</h3><div class="stu-scope-check">${STU_SERVICE_SCOPES.map(([v, l], i) => `<label class="stu-option"><input type="checkbox" name="scopes" value="${v}" ${i < 5 ? 'checked' : ''}> ${esc(l)}</label>`).join('')}${signingService}</div></form>`;
+  const published = typeof finContractTemplateSnapshot === 'function';
+  const templateFields = published ? `<label>生成配置（演示）${stuSelect('generation_mode', 'published_v2',
+    [['published_v2', '当前发布模板'], ['legacy_v6', '旧版生成分支']])}</label>
+    <label>乙方签署人来源${stuSelect('signer_source', 'mother', [['mother', '母亲'], ['father', '父亲'], ['manual', '手动填写']])}</label>
+    <label>乙方签署人<input name="signer_name" placeholder="使用档案家长，或手动填入"></label>
+    <label>优惠原因<input name="discount_reason"></label>
+    ${s.lifecycle === 'transfer' ? '<label class="stu-option"><input type="checkbox" name="transfer_verified" value="yes"> 转学来源与服务费演示核对通过</label>' : ''}
+    <p class="wide form-hint">服务费由所选类型的发布模板计算。</p>` : '';
+  const body = `<form id="stu-form" data-stu-form="contract-save" data-id="${s.id}"><div class="form-grid"><fieldset class="stu-radio wide"><legend>合同类型</legend><div class="stu-option-row">${types.map(([v, l], i) => `<label class="stu-option"><input type="radio" name="contract_type" value="${v}" ${i === 0 ? 'checked' : ''} required> ${l}</label>`).join('')}</div></fieldset>${currency}${published ? templateFields : '<label>服务费<input type="text" name="fee" value="2400.00" required></label>'}<label>优惠<input type="text" name="discount" value="0.00"></label><label>付款方式${stuSelect('payment_method', '支付宝', STU_CONTRACT_PAYMENT_METHODS.map((x) => [x, x]))}</label><label>合同文件名称<input type="text" name="file_name" value="Study_Contract_${s.id}.${published ? 'docx' : 'pdf'}"></label></div><h3 class="stu-subtitle">服务范围</h3><div class="stu-scope-check">${STU_SERVICE_SCOPES.map(([v, l], i) => `<label class="stu-option"><input type="checkbox" name="scopes" value="${v}" ${i < 5 ? 'checked' : ''}> ${esc(l)}</label>`).join('')}${signingService}</div></form>`;
   stuDialog('新建合同', body, `<button class="btn primary" type="submit" form="stu-form">创建合同</button>`, '合同创建后进入草稿 / 发送 / 签署流程；费用与付款方式按合同独立保存。');
 }
 function stuContractDeleteDialog(s, c) {
@@ -1572,9 +1582,17 @@ const f = stuFilters();
       return;
     }
     case 'contract-new':
-      if (d.initialIntake && s.type === '高等教育') { toast('高等教育申请无需生成新合同'); return; }
+      if ((d.initialIntake || typeof finContractPage === 'function') && s.type === '高等教育') { toast('高等教育申请无需生成新合同'); return; }
       stuContractDialog(s);
       return;
+    case 'contract-edit-draft': {
+      const contract = d.contracts.find((item) => item.id === key);
+      if (!contract?.templateSnapshot || contract.status !== 'Draft' || typeof finReviseContract !== 'function') return;
+      finForm('编辑发布版草稿', inputField('修订原因', 'reason', '', { required: true })
+        + inputField('补充服务范围及特别条款', 'scope', contract.additionalScope || '', { textarea: true }),
+      (data) => finReviseContract(s, d, contract, data.reason || '', data.scope || ''));
+      return;
+    }
     case 'contract-link':
     case 'contract-link-revoke':
     case 'contract-signed-upload':
@@ -1583,7 +1601,7 @@ const f = stuFilters();
       if (!contract || ['Deleted', 'Voided'].includes(contract.status)
         || (contract.contract_type === 'TransferApplicationContract' && !stuDeleteAllowed())) return;
       const before = contract.status;
-      if (d.initialIntake && typeof aaieContractAction === 'function'
+      if ((d.initialIntake || typeof finContractPage === 'function') && typeof aaieContractAction === 'function'
         && aaieContractAction(action, s, d, contract)) return;
       if (action === 'contract-link') {
         if (!['Draft', 'Active', 'Sent'].includes(before)) return;
@@ -1604,7 +1622,8 @@ const f = stuFilters();
         stuClose('已登记双方签署完成');
       } else if (['Draft', 'Active', 'Sent'].includes(before)) {
         stuDialog('上传家长签署版', `<form class="form-grid" id="stu-form" data-stu-form="contract-signed-save"
-          data-id="${id}" data-key="${esc(key)}"><label class="wide">已签署的 PDF<input type="file" name="file" accept=".pdf" required></label></form>`,
+          data-id="${id}" data-key="${esc(key)}"><label class="wide">已签署的 PDF<input type="file" name="file" accept=".pdf" required></label>
+          ${contract.contract_type === 'TransferApplicationContract' ? '<label><input type="checkbox" name="transfer_verified" value="yes"> 转学 PDF 来源与费用演示核对通过</label>' : ''}</form>`,
           '<button class="btn primary" type="submit" form="stu-form">保存签署版</button>');
       }
       return;
@@ -1882,6 +1901,12 @@ function stuSubmit(kind, form, fd) {
       const file = fd.get('file');
       if (!contract || !['Draft', 'Active', 'Sent'].includes(contract.status)
         || (contract.contract_type === 'TransferApplicationContract' && !stuDeleteAllowed())) return;
+      if (typeof finSaveSignedUpload === 'function') {
+        try { finSaveSignedUpload(s, d, contract, file, fd.get('transfer_verified') === 'yes'); }
+        catch (error) { toast(error.message); return; }
+        stuClose('合同状态已更新为家长已签署');
+        return;
+      }
       if (!file?.name || !/\.pdf$/i.test(file.name)) { toast('请选择已签署合同 PDF'); return; }
       const before = contract.status;
       contract.signedFile = file.name;
@@ -1896,13 +1921,19 @@ function stuSubmit(kind, form, fd) {
       const scopes = fd.getAll('scopes');
       if (!scopes.length) { toast('请至少选择一个服务范围'); return; }
       const type = String(fd.get('contract_type'));
-      if (d.initialIntake && s.type === '高等教育') { toast('高等教育申请无需生成新合同'); return; }
+      if ((d.initialIntake || typeof finContractPage === 'function') && s.type === '高等教育') { toast('高等教育申请无需生成新合同'); return; }
+      let generation = {};
+      if (typeof finContractGeneration === 'function') {
+        try { generation = finContractGeneration(s, d, fd, type); }
+        catch (error) { toast(error.message); return; }
+      }
       const linkedForm = d.initialIntake && typeof aaieRecordById === 'function'
         ? aaieRecordById('intake', d.initialIntake.parentToken) : null;
       const cycleId = d.initialIntake && typeof aaieOrdinaryContractCycle === 'function'
         ? aaieOrdinaryContractCycle(stuCycles(s, d), linkedForm, type, s.id) : stuCurrentCycle(s, d)?.id || '';
-      d.contracts.unshift({ cycleId, id: 'CON-' + s.id + '-' + Date.now(), contract_type: type, status: 'Draft', version: 'v1', service_scopes: scopes, fee: String(fd.get('fee') || '2400.00'), discount: String(fd.get('discount') || '0.00'), payment_method: String(fd.get('payment_method') || '支付宝'), file_name: String(fd.get('file_name') || 'Contract.pdf'), created_at: stuIsoToday(), signed_at: '' });
-      if (d.initialIntake && typeof aaieContractLinkCreate === 'function') {
+      d.contracts.unshift({ cycleId, id: 'CON-' + s.id + '-' + Date.now(), contract_type: type, status: 'Draft', version: 'v1', service_scopes: scopes, fee: String(fd.get('fee') || '2400.00'), discount: String(fd.get('discount') || '0.00'), payment_method: String(fd.get('payment_method') || '支付宝'), file_name: String(fd.get('file_name') || 'Contract.pdf'), created_at: typeof FIN_DATE === 'string' ? FIN_DATE : stuIsoToday(), signed_at: '', ...generation });
+      if (typeof finContractNote === 'function') finContractNote(d, d.contracts[0], '合同已生成', '', d.contracts[0].templateSnapshot?.id || '草稿');
+      if ((d.initialIntake || typeof finContractPage === 'function') && typeof aaieContractLinkCreate === 'function') {
         const contract = d.contracts[0];
         contract.currency = String(fd.get('currency') || 'AUD');
         if (fd.get('signing_service') === 'failed') {
@@ -1921,6 +1952,12 @@ function stuSubmit(kind, form, fd) {
     case 'contract-delete': {
       const c = d?.contracts.find((x) => x.id === form.dataset.key);
       if (!c || ['Deleted', 'Voided'].includes(c.status)) return;
+      if (typeof finVoidContract === 'function') {
+        try { finVoidContract(s, d, c, String(fd.get('reason') || ''), String(fd.get('note') || '')); }
+        catch (error) { toast(error.message); return; }
+        stuClose(c.status === 'Voided' ? '合同已作废' : '合同已删除');
+        return;
+      }
       const before = c.status;
       const signed = ['ParentSigned', 'FullyExecuted'].includes(before) || !!c.signedFile;
       c.status = signed ? 'Voided' : 'Deleted';

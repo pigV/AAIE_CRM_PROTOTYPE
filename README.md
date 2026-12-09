@@ -61,3 +61,11 @@ python3 qa/preview-server.py
 
 - [功能覆盖表与生产源码对照](docs/second-intake/coverage.md)
 - [浏览器验收记录与截图](docs/second-intake/browser-acceptance.md)
+
+## 第 3 批 · 财务与合同中心
+
+打开 [离线财务原型](crm-redesign-demo.html#revenue) 或 [目录版财务入口](index.html#revenue)。从许安然的原周期演练实收、收据和退款，从林知遥（FIN01）的档案核对佣金申领、机构发票及逐行核销。家长合同沿用学生档案的签署入口。模板管理可查看条款、版本及发布历史。
+
+[生产业务逻辑](docs/third-intake/module-logic.md) · [页面设计](docs/third-intake/page-design.md) · [功能覆盖](docs/third-intake/coverage.md) · [浏览器验收](docs/third-intake/browser-acceptance.md)
+
+第 3 批使用虚构 `published_v2` 配置，同时保留旧合同生成失败的演示选项。演示状态在当前页面保留，刷新恢复样例。
