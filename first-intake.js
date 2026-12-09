@@ -730,5 +730,3 @@ for (const type of ['pointerup', 'pointercancel']) {
     if (event.target.matches('canvas.aaie-signature')) delete event.target.dataset.drawing;
   });
 }
-
-render();

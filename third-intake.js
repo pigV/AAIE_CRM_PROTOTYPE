@@ -19,21 +19,23 @@ let finActionId = 0;
 let finSubmit = null;
 const FIN_CURRENCY = new Map();
 const financialDemo = {
-  grants: {财务: true, 经理: false},
   pilot: true,
 };
 
 function finCan(capability) {
-  const admin = state.role === '管理员';
-  const manager = state.role === '经理';
+  const actor = opActor();
+  if (capability === 'desktop') return !matchMedia('(max-width: 760px)').matches;
+  if (!actor) return false;
+  const admin = actor.role === '管理员';
   switch (capability) {
-    case 'revenue': return admin || financialDemo.grants[state.role] === true;
+    case 'revenue': return opHasModule('revenue',actor);
     case 'admin': return admin;
-    case 'pilot': return admin && financialDemo.pilot;
-    case 'history': return admin || manager && financialDemo.grants.经理;
-    case 'contract':
-    case 'template': return admin || manager;
-    case 'desktop': return !matchMedia('(max-width: 760px)').matches;
+    case 'pilot': return admin && actor.id==='OP-001' && financialDemo.pilot;
+    case 'history': return opHasModule('revenue',actor) && (admin || actor.role==='经理');
+    case 'contract': return opHasModule('contracts',actor);
+    case 'student-contract': return opHasModule('student-contracts',actor);
+    case 'template': return opHasModule('templates',actor);
+    case 'template-edit': return opHasModule('template-edit',actor);
     default: return false;
   }
 }
@@ -144,15 +146,22 @@ function finSeedPrivateStudent() {
 }
 
 function finPermissionPage() {
-  const rows = [['财务', 'revenue_commission'], ['经理', 'revenue_commission'], ['管理员', '学校佣金试点管理员']]
-    .map(([role, name]) => {
-      const checked = role === '管理员' ? financialDemo.pilot : financialDemo.grants[role];
+  if (!finCan('admin')) return denied();
+  const rows = [['OP-005','revenue_commission'], ['OP-002','revenue_commission'], ['OP-001','学校佣金试点管理员']]
+    .map(([id,name]) => {
+      const target = opAccounts.find(account=>account.id===id && !account.deleted);
+      const pilot = id === 'OP-001';
+      const checked = pilot ? financialDemo.pilot : Boolean(target && opHasModule('revenue',target));
       const toggle = finButton(checked ? '移出演示授权' : '授予演示权限', () => {
-        if (role === '管理员') financialDemo.pilot = !financialDemo.pilot;
-        else financialDemo.grants[role] = !financialDemo.grants[role];
+        if (!finCan('admin')) throw new Error('当前账号无权更改演示授权。');
+        if (pilot) {
+          if (opActor().id!=='OP-001') throw new Error('学校佣金试点的维护账号当前不可用。');
+          financialDemo.pilot = !financialDemo.pilot;
+          opEvent('revenue_commission','revenue_pilot_changed','OP-001',financialDemo.pilot?'演示试点启用':'演示试点停用');
+        } else if (target) opSetModuleGrant(target.id,'revenue',!opHasModule('revenue',target));
         render();
       });
-      return [esc(role), esc(name), badge(checked ? '已授权' : '未授权'), toggle];
+      return [esc(target?.role || '已删除'),esc(name),badge(checked?'已授权':'未授权'),target?toggle:''];
     });
   return finHeader('演示权限', '按角色切换，再用同一条档案核对模块权限与学校试点。', link('返回收入与佣金', 'revenue'))
     + finCard('演示账号能力', finTable(['角色', '权限或试点', '当前设置', '操作'], rows));
@@ -177,7 +186,7 @@ function finRevenueHome() {
     ${section.links.filter(key => finCan('desktop') || !['rules','invoices','master','invoice-templates'].includes(key))
       .map(key => `<a href="#revenue/${key}"><span class="fin-overview-icon">${ico(section.icon)}</span><strong>${esc(FIN_TABS[key])}</strong>${ico('chevron')}</a>`).join('')}
     </div>`)).join('');
-  return finHeader('收入与佣金', '按学生、申请轮次和付款主体查找收费、佣金及账务凭证。', link('演示权限','revenue/access'))
+  return finHeader('收入与佣金', '按学生、申请轮次和付款主体查找收费、佣金及账务凭证。', finCan('admin') ? link('演示权限','revenue/access') : '')
     + (finCan('desktop') ? '' : '<div class="info-strip">手机支持查看与筛选。财务确认和签发在桌面办理。</div>')
     + `<div class="fin-overview">${summary}</div>`;
 }
@@ -187,7 +196,7 @@ function finThirdRoute(key, tab, id, sub) {
       (key === 'contracts' && tab === 'new' && id === 'D2026-FIN01')) finSeedPrivateStudent();
   if (key === 'revenue') {
     if (tab === 'access') return finPermissionPage();
-    if (!finCan('revenue')) return denied() + link('核对演示授权','revenue/access');
+    if (!finCan('revenue')) return denied();
     finSeedPrivateStudent();
     if (!tab || tab === 'overview') return finRevenueHome();
     if (!FIN_TABS[tab]) return finHeader('找不到该财务分区', '', link('返回收入与佣金', 'revenue'));
@@ -210,14 +219,15 @@ function finThirdRoute(key, tab, id, sub) {
 }
 
 function finStudentEntry(studentId, tab) {
-  if (!['payments','revenue'].includes(tab) || !finCan('revenue')) return null;
+  if (!['payments','revenue'].includes(tab) || !finCan('revenue') || !opHasModule('students') ||
+      (tab === 'payments' && !opHasModule('payments'))) return null;
   const student = studentById(studentId);
   const detail = student && stuDetail(studentId);
   if (!detail) return null;
   const cycle = stuCurrentCycle(student, detail);
   if (!cycle) return null;
   const entries = link('打开本轮财务档案', 'revenue/cases/' + encodeURIComponent(student.id) + '/' + encodeURIComponent(cycle.id), 'small')
-    + link('录取与付款', aaieAdmissionRoute({student,cycle}, 'offers'), 'small');
+    + (aaieAdmissionCanView('offers',{student,cycle}) ? link('录取与付款', aaieAdmissionRoute({student,cycle}, 'offers'), 'small') : '');
   return finCard('账务记录', '<p>核对本轮客户收费、公司到账或原录取付款依据。</p>', entries);
 }
 

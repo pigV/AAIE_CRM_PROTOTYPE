@@ -39,6 +39,9 @@ function opEvent(module, action, object, detail, status = '已完成') {
 }
 
 function opModuleAllowed(key) {
+  const legacy = {students:'students',student:'students',transfer:'student-cases',progression:'progression-cases',
+    higher:'higher-education',visa:'visa',plans:'school-plans',reminders:'reminders'};
+  if (Object.hasOwn(legacy,key)) return opCan(legacy[key]);
   if (!OP_MODULES.includes(key)) return null;
   return key === 'system' ? Object.values(OP_SYSTEM_TABS).some(tab => opCan(tab.capability)) : opCan(key);
 }

@@ -21,18 +21,57 @@ const AAIE_ADMISSIONS_FIXTURES = {
   D2026004:'高等教育 · 大学申请', D2026005:'校内升学 · 入学转换',
 };
 
-function aaieAdmissionCanView(tab = 'history') {
-  if (['管理员','经理','顾问','只读'].includes(state.role)) return true;
-  if (state.role === '财务') return ['offers','history'].includes(tab);
-  return state.role === '签证专员' && ['enrolment','visa','history'].includes(tab);
+function aaieAdmissionCaseModule(context) {
+  if (context?.record?.higher || context?.student?.type==='高等教育') return 'higher-education';
+  if (context?.cycle?.type==='transfer') return 'student-cases';
+  if (context?.cycle?.type==='progression') return 'progression-cases';
+  return null;
+}
+
+function aaieAdmissionCanView(tab = '', context = null) {
+  const actor = opActor();
+  if (!actor) return false;
+  const has = key => opHasModule(key,actor);
+  const modules = {plans:['school-plans','applications'],offers:['offer','payments'],enrolment:['coe'],visa:['visa']};
+  if (Object.hasOwn(modules,tab)) return modules[tab].some(has);
+  const cases = aaieAdmissionCaseModule(context);
+  if (tab==='followup') return cases ? has(cases) : (!context && ['student-cases','progression-cases','higher-education'].some(has));
+  const admission = Object.values(modules).some(group=>group.some(has)) || aaieAdmissionCanView('followup',context);
+  return tab==='' ? admission : tab==='history' && has('students') && admission;
+}
+
+function aaieAdmissionCanOperate(context,tab,operation) {
+  const actor = opActor();
+  if (!actor || actor.role==='只读' || !context?.live || !aaieAdmissionCanView(tab,context)) return false;
+  if (!AAIE_ADMISSION_OPERATIONS[tab]?.includes(operation)) return false;
+  const has = key => opHasModule(key,actor);
+  const caseModule = aaieAdmissionCaseModule(context);
+  if (tab==='plans') {
+    return ['create-plan','share','revoke-plan-link','extend-plan-link'].includes(operation)
+      ? has('school-plans') && ['管理员','经理','顾问'].includes(actor.role) : has('applications');
+  }
+  if (tab==='offers') {
+    if (['new-payment','confirm-payment'].includes(operation)) return has('payments');
+    if (['student-cases','progression-cases'].includes(caseModule)) return has('offer') && has(caseModule);
+    return has('offer');
+  }
+  if (tab==='enrolment') {
+    if (operation==='new-document') return has('coe');
+    if (operation==='link-higher-coe') return has('coe') && has('higher-education');
+    return has('coe') && ['管理员','经理','顾问'].includes(actor.role) && (!caseModule || has(caseModule));
+  }
+  if (tab==='visa') return has('visa');
+  return tab==='followup' && Boolean(caseModule && has(caseModule)) && ['管理员','经理','顾问'].includes(actor.role);
 }
 
 function aaieAdmissionCanWrite(context, tab) {
-  if (!context.live || !aaieAdmissionCanView(tab)) return false;
-  if (state.role === '只读') return false;
-  if (state.role === '财务') return tab === 'offers';
-  if (state.role === '签证专员') return tab === 'visa';
-  return true;
+  return (AAIE_ADMISSION_OPERATIONS[tab] || []).some(operation=>aaieAdmissionCanOperate(context,tab,operation));
+}
+
+function aaieAdmissionDefaultTab(context) {
+  const candidates = context?.record?.higher
+    ? ['followup','offers','enrolment','visa','history'] : ['plans','offers','enrolment','visa','followup','history'];
+  return candidates.find(tab=>aaieAdmissionCanView(tab,context));
 }
 
 function aaieAdmissionContext(id, cycleId) {
@@ -79,7 +118,7 @@ function aaieAdmissionStage(record) {
   const studentVisa = record.visas.find((visa) => visa.subclass === '500');
   return aaieAdmissionsStage({
     submitted: record.applications.some((item) => !['planned','not_submitted'].includes(item.status)),
-    offer: record.offers.some((offer) => offer.status === 'received' || offer.status === 'accepted'),
+    offer: record.offers.some((offer) => ['received','signed','signed_received','accepted'].includes(offer.status)),
     accepted: !!final, coe: !!final && record.documents.some((doc) => ['COE','COE_CAAW'].includes(doc.kind) && doc.finalId === final.id),
     outstanding: final ? [['signed','签回 Offer'],['paid','确认付款']].filter(([key]) => !final[key]).map(([, label]) => label) : [],
     visa: studentVisa?.status, school_application_applicable: !record.higher,
@@ -121,7 +160,8 @@ function aaieAdmissionIndex() {
   const students = DEMO.students.filter((student) => AAIE_ADMISSIONS_FIXTURES[student.id] || stuDetail(student.id)?.initialIntake?.parentToken);
   const cards = students.map((student) => {
     const context = aaieAdmissionContext(student.id);
-    const tab = aaieAdmissionCanView('plans') ? (context.record.higher ? 'followup' : 'plans') : aaieAdmissionCanView('offers') ? 'offers' : 'visa';
+    const tab = aaieAdmissionDefaultTab(context);
+    if (!tab) return '';
     return `<a class="card admit-student" href="#${aaieAdmissionRoute(context, tab)}"><span class="avatar">${esc(student.avatar || student.name[0])}</span>
       <div><h2>${esc(student.name)}</h2><p>${esc(AAIE_ADMISSIONS_FIXTURES[student.id] || '首次申请 · 新建档案')}</p>
       <small>${esc(student.city || '待定')} · ${esc(student.owner || '未分配')} · 第 ${esc(context.cycle.id)} 轮</small></div>${ico('chevron')}</a>`;
@@ -137,15 +177,15 @@ function aaieAdmissionPage(id, requestedTab, cycleId) {
   if (!id) return aaieAdmissionIndex();
   const ctx = aaieAdmissionContext(id, cycleId);
   if (!ctx) return head('未找到办理轮次', '请从学生档案重新进入。', link('返回录取与入学', 'admissions'));
-  const tab = ctx.record.higher && (!requestedTab || requestedTab === 'plans') ? 'followup' :
-    Object.hasOwn(AAIE_ADMISSION_TABS, requestedTab) ? requestedTab : 'plans';
-  if (!aaieAdmissionCanView(tab)) return denied();
+  const tab = ctx.record.higher && requestedTab==='plans' ? 'followup' :
+    Object.hasOwn(AAIE_ADMISSION_TABS, requestedTab) ? requestedTab : aaieAdmissionDefaultTab(ctx);
+  if (!tab || !aaieAdmissionCanView(tab,ctx)) return denied();
   const r = ctx.record;
   const stage = aaieAdmissionStage(r);
   const final = aaieAdmissionFinal(r);
   const school = r.offers.find((offer) => offer.id === final?.offerId);
   const openTransition = r.transitions.find((row) => row.status === 'pending');
-  const tabs = Object.entries(AAIE_ADMISSION_TABS).filter(([key]) => aaieAdmissionCanView(key) && (!r.higher || key !== 'plans'))
+  const tabs = Object.entries(AAIE_ADMISSION_TABS).filter(([key]) => aaieAdmissionCanView(key,ctx) && (!r.higher || key !== 'plans'))
     .map(([key, label]) => `<a href="#${aaieAdmissionRoute(ctx, key)}" ${tab === key ? 'aria-current="page"' : ''}>${esc(label)}</a>`).join('');
   const panels = {plans:aaieAdmissionPlans, offers:aaieAdmissionOffers, enrolment:aaieAdmissionEnrolment, visa:aaieAdmissionVisa,
     followup:aaieAdmissionFollowup, history:aaieAdmissionHistory};
@@ -166,12 +206,14 @@ function aaieAdmissionPage(id, requestedTab, cycleId) {
 
 function aaieAdmissionPlans(ctx, write) {
   const r = ctx.record;
+  const canPlan = write && aaieAdmissionCanOperate(ctx,'plans','create-plan');
+  const canApply = write && aaieAdmissionCanOperate(ctx,'plans','submit-private');
   const reports = r.reports.slice().reverse().map((report) => {
     const session = AAIE_PLAN_LINKS.get(report.token);
     const live = session && !session.revoked && Date.now() < session.expires;
     let actions = report.token ? link('家长链接', 'portal/admissions/' + report.token, 'small') : '';
     if (session?.publicUrl) actions += '<span class="op-public-url" title="公开地址样例">' + esc(session.publicUrl) + '</span>';
-    if (write && report.status === 'active') {
+    if (canPlan && report.status === 'active') {
       actions += live ? aaieAdmissionButton('续期', 'extend-plan-link', report.id) +
         aaieAdmissionButton('撤销链接', 'revoke-plan-link', report.id) : aaieAdmissionButton('生成家长链接', 'share', report.id);
     }
@@ -187,24 +229,25 @@ function aaieAdmissionPlans(ctx, write) {
   const publicRows = r.reports.filter((report) => report.group).map((report) => aaieAdmissionRow(
     '公校申请组 · v' + report.id, report.city + ' · ' + report.selected.length + ' 个志愿',
     report.group === 'draft' ? '草稿' : '已递交',
-    write && report.status !== 'superseded' ? aaieAdmissionButton(report.group === 'draft' ? '递交公校组' : '撤销公校递交',
+    canApply && report.status !== 'superseded' ? aaieAdmissionButton(report.group === 'draft' ? '递交公校组' : '撤销公校递交',
       report.group === 'draft' ? 'submit-public' : 'retract-public', report.id) : '')).join('');
   const applications = r.applications.map((app) => aaieAdmissionRow(
     (app.rank ? app.rank + '. ' : '') + app.name, '方案 v' + app.reportId + (app.note ? ' · ' + app.note : ''),
     AAIE_SCHOOL_RESULTS[app.status] || {planned:'待整组递交',not_submitted:'待递交',submitted:'已递交',superseded:'已被替代'}[app.status],
-    write && app.status !== 'superseded' ? (app.kind === 'private' && ['not_submitted','submitted'].includes(app.status)
+    canApply && app.status !== 'superseded' ? (app.kind === 'private' && ['not_submitted','submitted'].includes(app.status)
       ? aaieAdmissionButton(app.status === 'submitted' ? '撤销私校递交' : '递交私校', app.status === 'submitted' ? 'retract-private' : 'submit-private', app.id) : '')
       + (!['planned','not_submitted'].includes(app.status) ? aaieAdmissionButton('记录校方结果', 'school-result', app.id) : '') : '')).join('');
-  return aaieAdmissionCard('学校方案', reports, write ? aaieAdmissionButton('新建学校方案', 'create-plan', '', true) : '',
-    '从同一城市、同一公私校类别选择学校。') +
-    aaieAdmissionCard('递交与学校回复', publicRows + applications, '', '公校按志愿组递交，私校按学校单独递交。');
+  return (opHasModule('school-plans') ? aaieAdmissionCard('学校方案', reports, canPlan ? aaieAdmissionButton('新建学校方案', 'create-plan', '', true) : '',
+    '从同一城市、同一公私校类别选择学校。') : '') +
+    (opHasModule('applications') ? aaieAdmissionCard('递交与学校回复', publicRows + applications, '', '公校按志愿组递交，私校按学校单独递交。') : '');
 }
 
 function aaieAdmissionOffers(ctx, write) {
   const r = ctx.record;
   const current = aaieAdmissionFinal(r);
   const transfer = ctx.cycle.type === 'transfer';
-  const canOffer = write && state.role !== '财务';
+  const canOffer = write && aaieAdmissionCanOperate(ctx,'offers','new-offer');
+  const canPay = write && aaieAdmissionCanOperate(ctx,'offers','new-payment');
   const offers = r.offers.map((offer) => {
     let actions = '';
     if (canOffer && offer.status !== 'withdrawn') {
@@ -213,54 +256,58 @@ function aaieAdmissionOffers(ctx, write) {
         if (!offer.signedFile) actions += aaieAdmissionButton('确认分支已签 Offer', 'sign-transfer-offer', offer.id);
         if (offer.id !== current?.offerId) actions += aaieAdmissionButton(current ? '切换接受分支' : '接受目标分支', 'select-offer', offer.id);
       } else {
-        if (offer.status === 'received') actions += aaieAdmissionButton('接受 Offer 文件', r.higher ? 'accept-higher' : 'accept-offer', offer.id);
+        if (['received','signed','signed_received'].includes(offer.status)) actions += aaieAdmissionButton('接受 Offer 文件', r.higher ? 'accept-higher' : 'accept-offer', offer.id);
         if (!r.higher && offer.id !== current?.offerId) actions += aaieAdmissionButton('设为最终 Offer', 'select-offer', offer.id);
         if (!r.higher && offer.status === 'accepted') actions += aaieAdmissionButton('撤回接受', 'withdraw-offer', offer.id);
       }
     }
     return aaieAdmissionRow(offer.name, [offer.file, offer.course, offer.city, offer.signedFile, offer.valid && '已核对有效'].filter(Boolean).join(' · '),
-      offer.id === current?.offerId ? '最终 Offer' : {received:'已收到',accepted:'已接受文件',withdrawn:'已撤回接受'}[offer.status], actions);
+      offer.id === current?.offerId ? '最终 Offer' : {received:'已收到',signed:'已签文件',signed_received:'已收到签回',accepted:'已接受文件',withdrawn:'已撤回接受'}[offer.status], actions);
   }).join('');
   const pendingPayment = r.payments.some(row => row.status === 'pending-review' &&
     (!transfer || row.branchId === current?.branchId));
   const linkedPayment = transfer && r.payments.some(row => row.status === 'linked' &&
     row.branchId === current?.branchId);
-  const mayConfirm = write && (pendingPayment || linkedPayment && !current?.paid);
-  const proof = current ? aaieAdmissionRow('签回 Offer', current.signed || '待核对已签文件', current.signed ? '已确认' : '待确认',
-    canOffer && !transfer && !current.signed ? aaieAdmissionButton('确认签回 Offer', 'signed-offer') : '')
+  const mayConfirm = canPay && (pendingPayment || linkedPayment && !current?.paid);
+  const proof = current ? (opHasModule('offer') ? aaieAdmissionRow('签回 Offer', current.signed || '待核对已签文件', current.signed ? '已确认' : '待确认',
+    canOffer && !transfer && !current.signed ? aaieAdmissionButton('确认签回 Offer', 'signed-offer') : '') : '')
     + aaieAdmissionRow('最终 Offer 付款证据', current.paid ? current.paidReference : transfer ? '核对当前转学分支的付款记录' : '等待付款登记或上传审核', current.paid ? '已确认' : '待确认',
       mayConfirm ? aaieAdmissionButton(pendingPayment ? '核对上传付款凭证' : '确认本分支付款', 'confirm-payment') : '') : '';
   const payments = r.payments.map((row) => aaieAdmissionRow(row.category,
     [row.amount && row.currency + ' ' + row.amount, stuIsoToAu(row.date), row.file, row.payer, row.payee].filter(Boolean).join(' · '),
     row.id === current?.paid ? '已确认为当前凭证' : row.status === 'pending-review' ? '待上传审核' : '已登记')).join('');
   const uploadReview = !current && mayConfirm ? aaieAdmissionButton('核对上传付款凭证', 'confirm-payment') : '';
-  const actions = (write ? aaieAdmissionButton('登记付款', 'new-payment') : '') + uploadReview
+  const actions = (canPay ? aaieAdmissionButton('登记付款', 'new-payment') : '') + uploadReview
     + (typeof finCan === 'function' && finCan('revenue')
       ? link('本轮客户账务', 'revenue/cases/' + encodeURIComponent(ctx.student.id) + '/' + encodeURIComponent(ctx.cycle.id), 'small') : '');
   const guidance = transfer ? '手工登记后请确认本分支付款。上传的凭证经审核时同时确认本分支付款。'
     : '手工登记后更新当前录取付款事实。附文件的付款先经过上传审核。';
-  return aaieAdmissionCard('录取通知', offers, canOffer ? aaieAdmissionButton('登记 Offer', 'new-offer', '', true) : '')
-    + aaieAdmissionCard('签回与付款', proof + payments, actions, guidance);
+  const offerPanel = opHasModule('offer') ? aaieAdmissionCard('录取通知', offers, canOffer ? aaieAdmissionButton('登记 Offer', 'new-offer', '', true) : '') : '';
+  const paymentPanel = opHasModule('payments') ? aaieAdmissionCard('签回与付款', proof + payments, actions, guidance) :
+    (canOffer && !transfer && current && !current.signed ? aaieAdmissionCard('签回 Offer',
+      aaieAdmissionRow('签回 Offer','待核对已签文件','待确认',aaieAdmissionButton('确认签回 Offer','signed-offer'))) : '');
+  return offerPanel + paymentPanel;
 }
 
 function aaieAdmissionEnrolment(ctx, write) {
   const r = ctx.record;
   const current = aaieAdmissionFinal(r);
   const pending = r.transitions.find((row) => row.status === 'pending');
-  const canSchedule = write && ['transfer','progression'].includes(ctx.cycle.type) && r.currentSchool && !pending;
+  const canEnrol = write && aaieAdmissionCanOperate(ctx,'enrolment','set-current');
+  const canSchedule = canEnrol && ['transfer','progression'].includes(ctx.cycle.type) && r.currentSchool && !pending;
   const docs = r.documents.map((doc) => aaieAdmissionRow(doc.kind, [doc.file, doc.reference, stuIsoToAu(doc.start),
     doc.finalId ? '录取依据 #' + doc.finalId : '', doc.applicationId ? '大学申请 #' + doc.applicationId : ''].filter(Boolean).join(' · '),
     doc.applicationId ? '已关联大学申请' : '已登记',
-    write && r.higher && !doc.applicationId && ['COE','COE_CAAW'].includes(doc.kind) && r.applications.length
+    write && r.higher && aaieAdmissionCanOperate(ctx,'enrolment','link-higher-coe') && !doc.applicationId && ['COE','COE_CAAW'].includes(doc.kind) && r.applications.length
       ? aaieAdmissionButton('关联大学申请', 'link-higher-coe', doc.id) : '')).join('');
   const transition = r.transitions.map((row) => aaieAdmissionRow(row.from + ' → ' + row.to,
     [stuIsoToAu(row.date), row.reason, row.cancelReason].filter(Boolean).join(' · '), {pending:'待生效', applied:'已生效', cancelled:'已取消'}[row.status],
-    write && row.status === 'pending' ? aaieAdmissionButton('确认转换生效', 'apply-transition', row.id)
+    canEnrol && row.status === 'pending' ? aaieAdmissionButton('确认转换生效', 'apply-transition', row.id)
       + aaieAdmissionButton('取消待入读', 'cancel-transition', row.id) : '')).join('');
   return aaieAdmissionCard('CoE／OSHC', docs, write ? aaieAdmissionButton('登记 CoE／OSHC', 'new-document', '', true) : '',
     current ? '当前录取依据 #' + current.id : '尚未选定最终 Offer') +
     aaieAdmissionCard('实际就读与转换', aaieAdmissionRow('当前学校', r.currentSchool || '尚未登记', r.currentSchool ? '已确认' : '',
-      write && !pending ? aaieAdmissionButton(r.currentSchool ? '更正当前学校' : '登记当前学校', 'set-current') : '') + transition,
+      canEnrol && !pending ? aaieAdmissionButton(r.currentSchool ? '更正当前学校' : '登记当前学校', 'set-current') : '') + transition,
       canSchedule ? aaieAdmissionButton('登记待入读学校', 'schedule') : '', '待入读、转换生效与保存 CoE 分别记录。');
 }
 
@@ -322,10 +369,12 @@ function aaieAdmissionBlockers(r) {
 }
 
 function aaieAdmissionHistory(ctx) {
-  return aaieAdmissionCard('办理记录', ctx.record.notices.map((item) => aaieAdmissionRow(item.title, item.actor + ' · ' + item.date)).join(''))
-    + aaieAdmissionCard('录取依据历史', ctx.record.acceptances.map((row) => aaieAdmissionRow(
-      ctx.record.offers.find((offer) => offer.id === row.offerId)?.name || 'Offer', '依据 #' + row.id + (row.reason ? ' · ' + row.reason : ''),
-      {active:'当前',superseded:'已被替代',withdrawn:'已撤回'}[row.status])).join(''));
+  const notices = ctx.record.notices.filter(item => item.module ? opHasModule(item.module) : opHasModule('admin'));
+  const timeline = aaieAdmissionCard('办理记录',notices.map(item => aaieAdmissionRow(item.title,item.actor+' · '+item.date)).join(''));
+  if (!opHasModule('offer')) return timeline;
+  return timeline + aaieAdmissionCard('录取依据历史', ctx.record.acceptances.map(row => aaieAdmissionRow(
+    ctx.record.offers.find(offer => offer.id === row.offerId)?.name || 'Offer', '依据 #' + row.id + (row.reason ? ' · ' + row.reason : ''),
+    {active:'当前',superseded:'已被替代',withdrawn:'已撤回'}[row.status])).join(''));
 }
 
 function aaieAdmissionPortal(token) {
@@ -393,15 +442,15 @@ function aaieAdmissionPortalSubmit(form) {
       ctx.record.applications.push({id:++ctx.record.sequence, schoolId:school.id, schoolSnapshot:school, name:school.name, reportId:report.id,
         kind:report.sector, rank:pick.rank, status:report.sector === 'public' ? 'planned' : 'not_submitted'});
     }
-    aaieAdmissionEvent(ctx, '家长确认学校方案 v' + report.id, '演示家长');
+    aaieAdmissionEvent(ctx, '家长确认学校方案 v' + report.id, '演示家长','school-plans');
     render();
   } catch (error) {
     form.querySelector('.admit-error').textContent = error.message;
   }
 }
 
-function aaieAdmissionEvent(ctx, title, actor = state.role) {
-  ctx.record.notices.unshift({title, actor, date:stuIsoToAu(aaieIntakeDay())});
+function aaieAdmissionEvent(ctx, title, actor = state.role, module = '') {
+  ctx.record.notices.unshift({title, actor, module, date:stuIsoToAu(aaieIntakeDay())});
 }
 
 function aaieAdmissionField(label, name, options = {}) {
@@ -644,18 +693,25 @@ function aaieAdmissionStaffAction(ctx, operation, id, values = {}) {
       const schoolId = usesApplication || ctx.cycle.type === 'transfer' ? linkedSchool?.schoolId : Number(values.school);
       const school = linkedSchool?.schoolSnapshot || r.schools.find((row) => row.id === schoolId);
       if (!school) throw new Error('请选择所属学校申请。');
+      const file = requireText('file','Offer 文件名');
+      const course = requireText('course','课程或年级');
+      const status = {SignedOffer:'signed',OfferAcceptance:'signed_received'}[values.reviewType] || 'received';
       r.offers.push({id:++r.sequence, schoolId:school.id, name:school.name, city:school.city, sector:school.sector, classification:'resolved',
-        applicationId:linkedApp?.id, branchId:branch?.id, offerType:values.offerType, file:requireText('file','Offer 文件名'), course:requireText('course','课程或年级'),
-        date:values.date, status:'received'});
+        applicationId:linkedApp?.id, branchId:branch?.id, offerType:values.offerType, file, course,
+        date:values.date, status, ...(values.reviewType ? {
+          documentType:values.reviewType, start:values.start, expiry:values.expiry,
+          deposit:values.deposit, depositCurrency:values.currency,
+          ...(status !== 'received' ? {signedFile:file} : {}),
+        } : {})});
       return '登记 Offer · ' + school.name;
     }
     case 'accept-offer':
-      if (!offer || offer.status !== 'received' || !values.ack) return '';
+      if (!offer || !['received','signed','signed_received'].includes(offer.status) || !values.ack) return '';
       if (ctx.cycle.type === 'progression' && offer.offerType === 'conditional') throw new Error('有条件 Offer 不能接受。');
       offer.status = 'accepted';
       return '接受 Offer 文件 · ' + offer.name;
     case 'accept-higher':
-      if (!offer || offer.status !== 'received' || !values.ack) return '';
+      if (!offer || !['received','signed','signed_received'].includes(offer.status) || !values.ack) return '';
       if (final) throw new Error('本轮已经有已接受的高等教育 Offer。');
       return aaieAdmissionSelectFinal(ctx, offer, values);
     case 'select-offer':
@@ -682,7 +738,7 @@ function aaieAdmissionStaffAction(ctx, operation, id, values = {}) {
       const row = {id:++r.sequence, finalId:decision === 'review' && branch === 'ordinary' ? undefined : final?.id,
         branchId:final?.branchId, category:requireText('category','付款类别'), date:values.date,
         amount:text('amount'), currency:requireText('currency','币种'), payer:text('payer'), payee:text('payee'), file,
-        status:decision === 'review' ? 'pending-review' : 'linked'};
+        status:decision === 'review' ? 'pending-review' : 'linked', ...(values.method ? {method:values.method} : {})};
       r.payments.push(row);
       if (decision === 'complete' && !final.paid) {
         Object.assign(final, {paid:row.id, paidReference:row.category + ' · 手工登记'});
@@ -712,10 +768,11 @@ function aaieAdmissionStaffAction(ctx, operation, id, values = {}) {
     }
     case 'new-document': {
       const kind = values.kind;
-      if (!['COE','COE_CAAW','OSHC','CAAW'].includes(kind)) throw new Error('请选择有效文件类型。');
+      if (!['COE','COE_CAAW','OSHC','CAAW','LetterOfConfirmation'].includes(kind)) throw new Error('请选择有效文件类型。');
       if (ctx.cycle.type === 'transfer' && ['COE','COE_CAAW'].includes(kind) && !final?.paid) throw new Error('转学 CoE 需要已确认的录取依据和付款凭证。');
       r.documents.push({id:++r.sequence, kind, file:requireText('file','文件名'), reference:text('reference'), start:values.date,
-        finalId:final?.id, branchId:final?.branchId});
+        finalId:values.reviewed ? values.finalId : final?.id, branchId:values.reviewed ? values.branchId : final?.branchId,
+        ...(values.reviewed ? {schoolId:values.schoolId,end:values.end,provider:values.provider,course:values.course} : {})});
       return '登记 ' + kind + ' · ' + values.file;
     }
     case 'link-higher-coe': {
@@ -797,6 +854,85 @@ function aaieAdmissionStaffAction(ctx, operation, id, values = {}) {
   }
 }
 
+function aaieAdmissionReviewedDate(value,label,required=false) {
+  const text=String(value||'').trim();
+  if (!text && !required) return '';
+  const parsed=new Date(text+'T00:00:00Z');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(text) || Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0,10)!==text) {
+    throw new Error('请输入有效的'+label+'。');
+  }
+  return text;
+}
+
+function aaieAdmissionReviewFile(ctx, folder, type, fields) {
+  if (!ctx.live) throw new Error('本批文件所属申请轮次已结束，不能写入当前录取。');
+  const record=ctx.record;
+  const file=String(fields.file||'').trim();
+  if (!file) throw new Error('本次审核缺少原始文件。');
+  const transfer=ctx.cycle.type==='transfer';
+  let final=aaieAdmissionFinal(record);
+  if (folder==='Offer') {
+    if (ctx.cycle.type==='progression') throw new Error('请从本轮升学申请的业务入口上传 Offer。');
+    if (transfer && !record.branches.some((branch)=>String(branch.id)===String(fields.branch)&&branch.status==='active'
+      && branch.schoolId && ['public','private'].includes(branch.schoolSnapshot?.sector || record.schools.find((school)=>school.id===branch.schoolId)?.sector))) {
+      throw new Error('请选择已核对学校归属的活动转学分支。');
+    }
+    const values={...fields,file,reviewType:type,date:aaieAdmissionReviewedDate(fields.date,'录取日期'),
+      start:aaieAdmissionReviewedDate(fields.start,'开学日期'),expiry:aaieAdmissionReviewedDate(fields.expiry,'有效期')};
+    const title=aaieAdmissionStaffAction(ctx,'new-offer',0,values);
+    return {row:record.offers.at(-1),title,tab:'offers'};
+  }
+  if (folder==='Payments') {
+    const amount=String(fields.amount||'').trim();
+    const date=aaieAdmissionReviewedDate(fields.date,'付款日期',transfer);
+    if (amount && (!/^\d+(\.\d{1,2})?$/.test(amount) || !Number.isFinite(Number(amount)))) throw new Error('请输入有效的付款金额。');
+    if (transfer && (!final?.branchId || !record.branches.some((branch)=>branch.id===final.branchId&&branch.status==='active')
+      || !amount || Number(amount)<=0)) throw new Error('转学付款需要已接受的活动分支、正数金额、付款日期和凭证。');
+    aaieAdmissionStaffAction(ctx,'new-payment',0,{...fields,file,date,amount,currency:fields.currency||'AUD',
+      category:fields.category || (type==='PaymentReceipt'?'学校付款收据':'学校付款凭证')});
+    const row=record.payments.at(-1);
+    const title=aaieAdmissionStaffAction(ctx,'confirm-payment',0,{payment:row.id,ack:true});
+    return {row,title,tab:'offers'};
+  }
+  if (folder==='COE + OSHC') {
+    const course=['COE','COE_CAAW'].includes(type);
+    const schoolId=Number(fields.school)||undefined;
+    const date=aaieAdmissionReviewedDate(fields.date,'开始日期');
+    const end=aaieAdmissionReviewedDate(fields.end,'结束日期');
+    if (date && end && end<date) throw new Error('结束日期不能早于开始日期。');
+    if (schoolId && !record.schools.some((school)=>school.id===schoolId)) throw new Error('请选择本轮有效的学校。');
+    const matches=(offer)=>schoolId && offer?.schoolId===schoolId && fields.identity==='yes';
+    if (transfer && course) {
+      const paid=record.payments.find((row)=>row.id===final?.paid);
+      if (!final?.branchId || !record.branches.some((branch)=>branch.id===final.branchId&&branch.status==='active')
+        || paid?.finalId!==final.id || paid?.branchId!==final.branchId || paid?.status!=='linked') {
+        throw new Error('转学 CoE 需要当前接受分支和该 Offer 已确认的付款凭证。');
+      }
+      if (!matches(record.offers.find((offer)=>offer.id===final.offerId))) {
+        throw new Error('请核对 CoE 学生身份和已接受分支学校。');
+      }
+    }
+    const allowOrdinaryConfirmation=course && !transfer && ctx.cycle.type==='initial' && !record.higher;
+    const maySelectOffer=opCan('offer') && ['管理员','经理','顾问'].includes(opActor()?.role);
+    if (allowOrdinaryConfirmation && !record.acceptances.length && maySelectOffer) {
+      const candidates=record.offers.filter((offer)=>matches(offer) && ['signed','signed_received','accepted'].includes(offer.status)
+        && ['SignedOffer','OfferAcceptance'].includes(offer.documentType) && offer.signedFile
+        && (!offer.expiry || offer.expiry>=aaieIntakeDay()));
+      if (candidates.length===1) {
+        aaieAdmissionSelectFinal(ctx,candidates[0],{ack:true});
+        final=aaieAdmissionFinal(record);
+      }
+    }
+    const linked=!!final && (course
+      ? (transfer || matches(record.offers.find((offer)=>offer.id===final.offerId)))
+      : type==='OSHC');
+    const title=aaieAdmissionStaffAction(ctx,'new-document',0,{...fields,file,kind:type,date,end,schoolId,reviewed:true,
+      finalId:linked?final.id:undefined,branchId:linked?final.branchId:undefined});
+    return {row:record.documents.at(-1),title,tab:'enrolment'};
+  }
+  return null;
+}
+
 const AAIE_ADMISSION_OPERATIONS = {
   plans:['create-plan','share','revoke-plan-link','extend-plan-link','school-result','submit-public','retract-public','submit-private','retract-private'],
   offers:['new-offer','accept-offer','accept-higher','validate-transfer-offer','sign-transfer-offer','select-offer','withdraw-offer','signed-offer','new-payment','confirm-payment'],
@@ -808,15 +944,18 @@ const AAIE_ADMISSION_OPERATIONS = {
 function aaieAdmissionCurrent(operation) {
   const [key, id, tab, cycle] = route().split('/');
   const context = key === 'admissions' && aaieAdmissionContext(id, cycle);
-  if (!context || !AAIE_ADMISSION_OPERATIONS[tab]?.includes(operation) || !aaieAdmissionCanWrite(context, tab)) return null;
-  if (state.role === '财务' && !['new-payment','confirm-payment'].includes(operation)) return null;
+  if (!aaieAdmissionCanOperate(context,tab,operation)) return null;
   return context;
 }
 
 function aaieAdmissionCommit(context, operation, id, values) {
   const title = aaieAdmissionStaffAction(context, operation, id, values);
   if (!title) return;
-  aaieAdmissionEvent(context, title);
+  const [, , tab] = route().split('/');
+  const eventModules = {plans:['create-plan','share','revoke-plan-link','extend-plan-link'].includes(operation) ? 'school-plans' : 'applications',
+    offers:['new-payment','confirm-payment'].includes(operation) ? 'payments' : 'offer',
+    enrolment:'coe',visa:'visa',followup:aaieAdmissionCaseModule(context)};
+  aaieAdmissionEvent(context,title,state.role,eventModules[tab]);
   if ($('#dialog').open) closeDialog();
   render();
   toast(title);
@@ -865,5 +1004,3 @@ document.addEventListener('change', (event) => {
   const context = aaieAdmissionContext(id, event.target.value);
   if (context) location.hash = aaieAdmissionRoute(context, tab);
 });
-
-render();

@@ -438,29 +438,33 @@ function finServiceTemplatePage(id, sub) {
   const selected = library.versions.find((row) => row.id === sub) || published;
   const types = FIN_CONTRACT_TYPES.map((key) => link(STU_CONTRACT_TYPES[key], 'templates/contracts/' + key,
     key === type ? 'primary' : 'secondary')).join('');
-  const canEdit = finCan('desktop') && finCan('template');
+  const canEdit = finCan('desktop') && finCan('template-edit');
   const canPublish = canEdit && finCan('admin');
   const controls = [];
   const route = (row) => 'templates/contracts/' + type + '/' + row.id;
   if (canEdit && selected.status !== 'Draft') controls.push(finButton('打开新草稿', () => {
+    if (!finCan('desktop') || !finCan('template-edit')) throw new Error('当前账号无法建立模板草稿。');
     location.hash = route(finTemplateNewDraft(library, selected));
   }, 'primary'));
   if (canEdit && selected.status === 'Draft') {
     controls.push(finButton('编辑条款和定价', () => {
-      const actor = state.role;
+      if (!finCan('desktop') || !finCan('template-edit')) throw new Error('当前账号无法编辑模板。');
+      const actor = opActor();
       const now = Date.now();
-      if (selected.owner && selected.owner !== actor && selected.lockExpires > now) {
-        toast('模板由 ' + selected.owner + ' 编辑，请稍后重试。');
+      if (selected.owner && selected.owner !== actor.id && selected.lockExpires > now) {
+        toast('模板由 ' + selected.ownerName + ' 编辑，请稍后重试。');
         return;
       }
-      selected.owner = actor;
+      selected.owner = actor.id;
+      selected.ownerName = actor.name;
       selected.lockExpires = now + 5 * 60_000;
       const revision = selected.revision;
       finForm('编辑合同模板 V' + selected.version,
         inputField('服务条款', 'clause', selected.clause, { textarea: true, required: true })
         + inputField('退款条款', 'refund', selected.refund, { textarea: true, required: true })
         + inputField('标准服务费', 'fee', selected.fee, { required: true }), (data) => {
-        if (selected.owner !== state.role || selected.lockExpires < Date.now() || selected.revision !== revision || selected.status !== 'Draft') {
+        if (!finCan('desktop') || !finCan('template-edit') || selected.owner !== opActor()?.id ||
+          selected.lockExpires < Date.now() || selected.revision !== revision || selected.status !== 'Draft') {
           throw new Error('编辑锁或版本已变化，请重新打开。');
         }
         const values = ['clause', 'refund', 'fee'].map((key) => String(data[key] || '').trim());
@@ -472,11 +476,14 @@ function finServiceTemplatePage(id, sub) {
       });
     }, 'primary'));
     controls.push(finButton('模拟并查看样张', () => {
-      if (selected.owner && selected.owner !== state.role && selected.lockExpires > Date.now()) {
+      if (!finCan('desktop') || !finCan('template-edit')) throw new Error('当前账号无法模拟模板。');
+      const actor = opActor();
+      if (selected.owner && selected.owner !== actor.id && selected.lockExpires > Date.now()) {
         toast('须取得当前编辑锁后才能模拟此版本。');
         return;
       }
-      selected.owner = state.role;
+      selected.owner = actor.id;
+      selected.ownerName = actor.name;
       selected.lockExpires = Date.now() + 5 * 60_000;
       selected.simulatedRevision = selected.revision;
       const body = '<section class="preview-paper"><h2>' + esc(selected.name) + '</h2><p>虚构学生 · Year 8</p>'
@@ -489,15 +496,17 @@ function finServiceTemplatePage(id, sub) {
       const revision = selected.revision;
       finForm('发布合同模板', '<p>使用 published_v2 生成的后续合同将采用本版。已生成合同继续读其绑定快照。</p>'
         + '<label><input type="checkbox" name="confirm" value="yes" required> 确认影响范围</label>', (data) => {
-        if (!finCan('admin') || data.confirm !== 'yes' || selected.status !== 'Draft' || selected.owner !== state.role
+        if (!finCan('admin') || !finCan('desktop') || !finCan('template-edit') || data.confirm !== 'yes' ||
+          selected.status !== 'Draft' || selected.owner !== opActor()?.id
           || selected.lockExpires < Date.now() || library.published !== expected || selected.revision !== revision
           || selected.simulatedRevision !== revision) throw new Error('发布门禁未通过，请核对权限、锁、当前修订与样张。');
         const previous = library.versions.find((row) => row.id === library.published);
         if (previous) previous.status = 'Historical';
         selected.status = 'Published';
-        selected.publishedBy = state.role;
+        selected.publishedBy = opActor().name;
         selected.publishedAt = FIN_DATE;
         delete selected.owner;
+        delete selected.ownerName;
         library.published = selected.id;
       }, '确认发布');
     }, 'secondary'));
@@ -512,7 +521,7 @@ function finServiceTemplatePage(id, sub) {
       ['合同条款', esc(selected.clause)], ['退款条款', esc(selected.refund)],
       ['标准服务费', esc(finMoney(Math.round(Number(selected.fee) * 100)))],
       ['草稿修订', esc(selected.revision)], ['模拟', esc(selected.simulatedRevision === selected.revision ? '已验证当前修订' : '当前修订暂无样张')],
-    ]) + (!canEdit && finCan('template') ? '<p>在桌面视图编辑模板。</p>' : ''), controls.join(''))
+    ]) + (!canEdit && finCan('template-edit') ? '<p>在桌面视图编辑模板。</p>' : ''), controls.join(''))
     + finCard('版本历史', finTable(['版本', '状态', '修订', '来源版本', '发布人'], rows));
 }
 

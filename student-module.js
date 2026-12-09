@@ -235,18 +235,33 @@ function stuEmpty(text) {
   return `<div class="empty">${ico('folder')}<p>${esc(text)}</p></div>`;
 }
 function stuBadge(value) { return badge(value); }
-function stuWritable() { return ['管理员', '经理', '顾问'].includes(state.role); }
-function stuDeleteAllowed() { return ['管理员', '经理'].includes(state.role); }
+function stuWritable() { return opHasModule('students') && ['管理员', '经理', '顾问'].includes(opActor()?.role); }
+function stuDeleteAllowed() { return opHasModule('students') && ['管理员', '经理'].includes(opActor()?.role); }
 function stuWithdrawAllowed(s) {
-  return stuDeleteAllowed() || (state.role === '顾问' && s?.owner === '陈顾问');
+  const actor = opActor();
+  return stuDeleteAllowed() || (stuWritable() && actor?.role === '顾问' && s?.owner === actor.name);
 }
+
+function stuActionModule(action) {
+  if (action.startsWith('contract-')) return 'student-contracts';
+  if (action.startsWith('visa-')) return 'visa';
+  if (action.startsWith('material-') || action.startsWith('doc-review')) return 'applications';
+  if (action.startsWith('payment-') || action.startsWith('homestay-')) return 'payments';
+  if (action.startsWith('offer-')) return 'offer';
+  if (action.startsWith('coe-') || action.startsWith('enrolment-')) return 'coe';
+  if (action==='new-plan' || action.startsWith('plan-')) return 'school-plans';
+  return '';
+}
+
 function stuCanWriteAction(action) {
+  const actor = opActor();
+  if (!actor || actor.role==='只读') return false;
+  const module = stuActionModule(action);
+  if (module && !opHasModule(module,actor)) return false;
   if (action.startsWith('delete-') || ['bulk-delete', 'bulk-delete-confirm', 'restore-student', 'contract-delete'].includes(action)) return stuDeleteAllowed();
-  if (action.startsWith('visa-')) return ['管理员', '经理', '顾问', '签证专员'].includes(state.role);
-  if (action.startsWith('material-') || action.startsWith('doc-review')) return stuWritable() || state.role === '签证专员';
-  if (action.startsWith('payment-')) return ['管理员', '经理', '财务'].includes(state.role);
-  if (action.startsWith('contract-')) return ['管理员', '经理'].includes(state.role);
-  if (action.startsWith('coe-') || action.startsWith('note-')) return stuWritable() || state.role === '签证专员';
+  if (module==='school-plans' || action.startsWith('enrolment-')) return stuWritable();
+  if (module) return true;
+  if (action.startsWith('note-')) return stuWritable() || (actor.role==='签证专员' && opHasModule('students',actor));
   return stuWritable();
 }
 
@@ -615,19 +630,21 @@ function stuSaveCycleDecision(s, d, cycle, fd) {
 }
 
 function student(id, sub) {
+  if (!opHasModule('students')) return denied();
   const s = studentById(id);
   if (!s) return head('未找到学生', '此编号不在本次演示数据中。', stuLink('返回学生列表', 'students'));
   const d = stuDetail(id);
   if (!d) return head('学生档案未建立', '该学生缺少演示档案数据。', stuLink('返回学生列表', 'students'));
   const tab = STU_TAB_LABELS[sub] ? sub : 'profile';
+  if (!canViewStudentTab(tab)) return denied();
   const requestedCycle = route().split('/')[3];
   state.stuCycle ||= {};
   state.stuCycle[id] = requestedCycle || '';
-  const alerts = stuAlerts(s);
+  const alerts = stuAlerts(s).filter(alert=>canViewStudentTab(alert.tab));
   const visaOnly = d.profile.application_service === 'visa_only';
   const selectedCycle = stuCurrentCycle(s, d);
   const isHistorical = selectedCycle !== stuCycles(s, d).at(-1);
-  const allowed = canViewStudentTab(tab) && (!visaOnly || STU_VISA_ONLY_TABS.has(tab));
+  const allowed = !visaOnly || STU_VISA_ONLY_TABS.has(tab);
   const hero = `<section class="student-hero stu-hero">
     <div class="student-hero-top">
       <div class="student-identity"><span class="avatar">${esc(s.avatar || s.name[0])}</span><div><div class="stu-hero-title"><h1>${esc(s.name)}</h1>${stuBadge(stuWorkbenchStageLabel(s))}<span class="badge blue">${esc(stuLifecycleLabel(s.lifecycle))}</span></div><small>${esc(s.english)} · ${esc(s.id)} · ${esc(s.type)}</small></div></div>
@@ -637,21 +654,20 @@ function student(id, sub) {
   </section>`;
   const summary = `<div class="stu-summary stu-detail-summary">
     ${stuSummaryCard('当前阶段', esc(stuWorkbenchStageLabel(s)), '建档 ' + stuIsoToAu(s.created_at) + ' · 更新 ' + stuIsoToAu(s.updated), 'accent')}
-    ${stuSummaryCard('学校方案', esc(stuPlanSummary(s)), (stuPlanCurrent(s)[0] ? 'v' + stuPlanCurrent(s)[0].version : '尚未制作'))}
-    ${stuSummaryCard('Offer', esc(stuOfferSummary(s)), (stuDetail(s.id)?.offers || []).length + ' 条录取记录')}
+    ${canViewStudentTab('school_plans') ? stuSummaryCard('学校方案', esc(stuPlanSummary(s)), (stuPlanCurrent(s)[0] ? 'v' + stuPlanCurrent(s)[0].version : '尚未制作')) : ''}
+    ${canViewStudentTab('offer') ? stuSummaryCard('Offer', esc(stuOfferSummary(s)), (stuDetail(s.id)?.offers || []).length + ' 条录取记录') : ''}
     ${stuSummaryCard('家长表单 / 材料', esc(stuParentFormLabel(s)), esc(stuMaterialsLabel(s)), s.parent_form === 'Pending' ? 'warn' : '')}
     ${stuSummaryCard('文件存储', esc(d.storage_status), '学生目录与文件归档状态', d.storage_status === '正常' ? '' : 'warn')}
   </div>`;
   const alertHTML = alerts.length ? `<div class="stu-alert-list">${alerts.map((a) => `<a class="stu-alert ${a.level}" href="#student/${s.id}/${a.tab}">${ico(a.level === 'risk' ? 'bell' : 'clock')}<span><strong>${esc(a.label)}</strong><small>${a.level === 'risk' ? '需优先处理' : '等待家长或下一步'}</small></span>${ico('chevron')}</a>`).join('')}</div>` : `<div class="stu-alert-list"><span class="stu-alert ok">${ico('check')}<span><strong>暂无风险提醒</strong><small>当前阶段关键事项均已完成</small></span></span></div>`;
+  const admissionTab = selectedCycle && aaieAdmissionDefaultTab({student:s,cycle:selectedCycle,record:{higher:s.type==='高等教育'}});
   const actions = `<div class="stu-actionbar">
-    ${!visaOnly && selectedCycle && typeof aaieAdmissionCanView === 'function' && aaieAdmissionCanView() ? stuLink('录取与入学',
-      'admissions/' + s.id + '/' + (aaieAdmissionCanView('plans') ? (s.type === '高等教育' ? 'followup' : 'plans') :
-        aaieAdmissionCanView('offers') ? 'offers' : 'visa') + '/' + selectedCycle.id, 'small') : ''}
-    ${!isHistorical && !visaOnly && stuWritable() ? stuBtn(s.type === '高等教育' ? '制作高等教育学校方案' : '制作学校方案', 'new-plan', '', `data-id="${s.id}"`) : ''}
+    ${!visaOnly && admissionTab ? stuLink('录取与入学','admissions/' + s.id + '/' + admissionTab + '/' + selectedCycle.id, 'small') : ''}
+    ${!isHistorical && !visaOnly && stuCanWriteAction('new-plan') ? stuBtn(s.type === '高等教育' ? '制作高等教育学校方案' : '制作学校方案', 'new-plan', '', `data-id="${s.id}"`) : ''}
     ${stuCanWriteAction('note-add') ? stuBtn('记录留言', 'note-add', '', `data-id="${s.id}"`) : ''}
     ${!isHistorical && stuCanWriteAction('visa-add') ? [500, 590].map((number) =>
       stuBtn('建立' + number + '签证', 'visa-case-create', '', `data-id="${s.id}" data-key="${number}"`)).join('') : ''}
-    ${!visaOnly && stuWritable() ? ['transfer', 'progression'].map((type) => stuLink(
+    ${!visaOnly && stuWritable() ? ['transfer', 'progression'].filter(type=>opHasModule(type==='transfer'?'student-cases':'progression-cases')).map((type) => stuLink(
       type === 'transfer' ? '转学办理' : '升学办理', 'case/' + type + '/' + s.id + '/overview', 'small')).join('') : ''}
   </div>`;
   return `<div class="page-head stu-crumb"><div class="crumb"><a href="#students">学生管理</a><span>/</span><strong>${esc(s.name)}</strong></div>${stuLink('返回学生列表', 'students', 'small')}</div>`
@@ -729,11 +745,10 @@ function stuSaveEnrolment(s, d, action, fd) {
 }
 
 function canViewStudentTab(tab) {
-  if (tab === 'contracts' && typeof aaieDashboard === 'function') return stuCanWriteAction('contract-new');
-  if (['revenue', 'payments', 'homestay'].includes(tab)) return ['管理员', '经理', '财务'].includes(state.role);
-  if (state.role === '签证专员') return ['profile', 'applications', 'coe', 'visa', 'history', 'reminders'].includes(tab);
-  if (state.role === '财务') return ['profile', 'contracts', 'payments', 'revenue', 'history'].includes(tab);
-  return true;
+  if (!opHasModule('students')) return false;
+  const modules = {contracts:'student-contracts',applications:'applications',school_plans:'school-plans',
+    offer:'offer',coe:'coe',visa:'visa',payments:'payments',homestay:'payments',revenue:'revenue',reminders:'reminders'};
+  return Object.hasOwn(modules,tab) ? opHasModule(modules[tab]) : ['profile','history'].includes(tab);
 }
 
 function studentNavigation(id, active) {
@@ -1351,7 +1366,8 @@ function stuAction(action, el) {
   if (id && !s && action !== 'restore-student') return;
   const key = el.dataset.key;
   const type = el.dataset.type;
-  if (!STU_READ_ACTIONS.has(action) && !stuCanWriteAction(action)) {
+  const module = stuActionModule(action);
+  if ((module && !opHasModule(module)) || (!STU_READ_ACTIONS.has(action) && !stuCanWriteAction(action))) {
     toast('当前角色无权执行此操作');
     return;
   }
@@ -2146,5 +2162,3 @@ document.addEventListener('submit', (e) => {
 }, true);
 
 function studentForm(id) { stuStudentForm(id); }
-
-render();

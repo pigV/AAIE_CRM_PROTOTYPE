@@ -158,15 +158,21 @@ async function main() {
         await go('revenue/access'); role('财务'); await go('revenue/cases');
         if (text().includes('无权查看')) return false;
         await go('contracts/list'); if (!text().includes('无权查看')) return false;
+        await go('revenue/access'); if (!text().includes('无权查看')) return false;
+        role('管理员');
         await go('revenue/access');
         const row=[...q('main table').rows].find(row=>row.cells[0].innerText==='财务');
         click('移出演示授权',row);
+        role('财务');
         await go('revenue/cases'); const denied=text().includes('无权查看');
+        role('管理员');
         await go('revenue/access');
         const reset=[...q('main table').rows].find(row=>row.cells[0].innerText==='财务');
         click('授予演示权限',reset);
+        role('财务');
+        await go('revenue/cases'); const restored=!text().includes('无权查看');
         role('管理员');
-        return denied && '同一财务角色有授权可读，移除后直达拒绝，合同独立拒绝';
+        return denied && restored && '同一财务账号由管理员撤销和恢复；合同权限独立。';
       `);
       await check(desktop,'未入试点 Admin 无法打开学校证据',`
         await go('revenue/access');

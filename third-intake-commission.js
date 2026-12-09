@@ -102,8 +102,8 @@ function finCommissionTerms(fact, payer) {
 }
 function finCommissionLiveFact(id) {
     const seed=FIN_COMMISSION_CASES[id];
-    if (id!=='D2026-FIN01'||typeof aaieAdmissionContext!=='function') return seed;
-    const context=aaieAdmissionContext(id,'1');
+    if (!seed || (id!=='D2026-FIN01' && !seed.cycleId) || typeof aaieAdmissionContext!=='function') return seed;
+    const context=aaieAdmissionContext(seed.student,seed.cycleId || '1');
     if (!context?.live || context.cycle.type==='transfer') return {...seed,offer:'',commenced:'',tuition:0,visa:''};
     const record=context.record;
     const final=record.acceptances.find(item=>item.status==='active');
@@ -111,10 +111,13 @@ function finCommissionLiveFact(id) {
     const commencement=record.finCommencement;
     const tuition=record.finTuition;
     const coe=final&&record.documents.filter(item=>item.finalId===final.id&&['COE','COE_CAAW'].includes(item.kind)).at(-1);
-    const start=commencement?.confirmed&&final?.id===commencement.finalId?commencement.date:'';
+    const correctSchool = !seed.school || Boolean(integrationSchoolContext(context));
+    const start=correctSchool && commencement?.confirmed && final?.id===commencement.finalId &&
+        (!seed.cycleId || commencement.coeId===coe?.id) ? commencement.date : '';
     const visas=record.visas.filter(item=>item.status==='granted'&&item.resultDate<=start&&item.resultFile);
     const visa=visas.filter(item=>item.subclass!=='590').sort((left,right)=>right.resultDate.localeCompare(left.resultDate))[0];
-    const validTuition=tuition&&final?.id===tuition.finalId&&coe?.reference===tuition.reference;
+    const validTuition=start && tuition && final?.id===tuition.finalId && coe?.reference===tuition.reference &&
+        (!seed.cycleId || tuition.coeId===coe?.id);
     return {...seed,offer:offer?.file||'',commenced:start,tuition:validTuition?tuition.amount:0,
         tuitionRef:validTuition?coe.reference:'',visa:visa?.subclass||'',visaRef:visa?.resultFile||'',
         finalId:final?.id||null,coeId:coe?.id||null,visaId:visa?.id||null};
@@ -129,13 +132,13 @@ function finCommissionForecast(id, otherVisa=false) {
     finCommissionError(payer.id !== 'toorak' || fact.visaRef && (['188','500'].includes(fact.visa) || otherVisa), '请按签证原件核对其他类别。');
     const rate = payer.id === 'toorak' && fact.visa !== '500' ? rule.rate188 : rule.rate;
     const amount = Math.round(fact.tuition*rate/10000);
-    return {id, ...fact, ruleRev:rule.revision, days:rule.days, rate, amount, gst:rule.gst, ...finCommissionAmounts(amount,rule.gst)};
+    return {id, ...fact, ...(otherVisa ? {otherVisaVerified:true} : {}), ruleRev:rule.revision, days:rule.days, rate, amount, gst:rule.gst, ...finCommissionAmounts(amount,rule.gst)};
 }
 function finCommissionSchoolClaimData(id, gst, forecast=finCommissionState.forecasts[id]) {
-    const fact = FIN_COMMISSION_CASES[id];
+    const fact = finCommissionLiveFact(id);
     const payer = finCommissionState.payers[fact.payer];
     finCommissionSteps(payer,2);
-    finCommissionError(forecast && JSON.stringify(forecast) === JSON.stringify(finCommissionForecast(id)), '预测或来源已变更，请重新核对。');
+    finCommissionError(forecast && JSON.stringify(forecast) === JSON.stringify(finCommissionForecast(id,forecast.otherVisaVerified)), '预测或来源已变更，请重新核对。');
     finCommissionError(!Object.values(finCommissionState.claims).some(claim => claim.source === id), '该项目已申领。');
     finCommissionError(FIN_DATE >= finCommissionPlus(fact.commenced,payer.rule.wait), '合同约定的开学后等待期未满。');
     finCommissionError(FIN_COMMISSION_TERMS.includes(forecast.days)&&forecast.gross>0,'缺少有效付款期限或佣金金额。');
@@ -384,7 +387,10 @@ function finCommissionDirect(id,sub) {
     const proof = finCommissionState.evidence[id] || {};
     const claimRows = Object.values(finCommissionState.claims).filter(item=>item.source===id);
     const header = finHeader('佣金详情 · '+fact.student,fact.cycle+' · '+fact.component,
-        finCommissionLink('返回申领清单','direct')+finCommissionLink('查看适用合同','rules',payer.id));
+        finCommissionLink('返回申领清单','direct')+finCommissionLink('查看适用合同','rules',payer.id)+
+        (fact.cycleId && aaieAdmissionCanView('enrolment')
+            ? link('回本轮入读事实','admissions/'+fact.student+'/enrolment/'+fact.cycleId,'small'):''));
+
     const sources = finCard('入学事实与规则',finTable(['事实','来源'],[
         ['学生及轮次',esc(fact.student+' · '+fact.cycle)],['最终录取',esc(fact.offer||'待核对')],
         ['实际开学',esc(fact.commenced||'待核对')],['签证',esc(fact.visaRef?fact.visa+' · '+fact.visaRef:fact.visa||'待核对')],
@@ -394,6 +400,18 @@ function finCommissionDirect(id,sub) {
     if (fact.direct) return header+sources+finCommissionGenericDirect(id,claimRows);
     const createForecast = finCommissionCan(payer,1) && !forecast && !fact.transfer ? finButton('预览预计佣金',()=>finCommissionGo('direct',id,'preview'),'primary'):'';
     const pageBody = header+sources+finCommissionEnabledCard(payer,1);
+    let stale = false;
+    if (forecast && !claimRows.length) {
+        try { stale = JSON.stringify(forecast)!==JSON.stringify(finCommissionForecast(id,forecast.otherVisaVerified)); }
+        catch { stale = true; }
+    }
+    const refresh = stale && finCommissionCan(payer,1) ? finButton('重新核对预测',()=>{
+        finCommissionSteps(payer,1);
+        finCommissionError(!Object.values(finCommissionState.claims).some(claim=>claim.source===id),'已申领的记录需保留原预测。');
+        delete finCommissionState.forecasts[id];
+        finCommissionSave('原预测因来源变化待重核',id);
+        finCommissionGo('direct',id,'preview');
+    },'small') : '';
     if (sub==='preview' && finCommissionCan(payer,1) && !forecast) {
         try {
             const estimate = finCommissionForecast(id);
@@ -422,7 +440,7 @@ function finCommissionDirect(id,sub) {
                 finCommissionState.evidence[id]={...proof,[data.kind]:{...file,student:fact.student,component:fact.component,payer:payer.id,finalId:fact.finalId}};
                 finCommissionSave('已登记申领证据',id);
             }):'';
-    const claimAction = finCommissionCan(payer,2) && forecast && !claimRows.length ?
+    const claimAction = finCommissionCan(payer,2) && forecast && !stale && !claimRows.length ?
         finCommissionEdit('核对并生成申领','佣金申领核对',finCommissionSelect('本张 GST','gst',FIN_COMMISSION_GST,forecast.gst)+
           finCommissionCheck('已核对代理署名、注册和学校实收证据','confirmed'),data=>{
               finCommissionError(data.confirmed==='1','请先核对证据。');
@@ -433,7 +451,7 @@ function finCommissionDirect(id,sub) {
     return pageBody+finCard('预计佣金',forecast?finTable(['比例','学费基数','预计整期净额','GST','合计'],[
         [esc(forecast.rate/100+'%'),finCommissionCash(forecast.tuition),finCommissionCash(forecast.net),
             finCommissionCash(forecast.tax),finCommissionCash(forecast.gross)],
-    ]):`<p>${fact.transfer?'境内转学按零额处理，学校专用预测也不可发起。':'请预览符合合同与开学条件的入学项目。'}</p>`,createForecast)+
+    ]):`<p>${fact.transfer?'境内转学按零额处理，学校专用预测也不可发起。':'请预览符合合同与开学条件的入学项目。'}</p>`,createForecast+refresh)+
         finCard('申领证据',finCommissionEvidenceList(proof),addEvidence)+
         finCard('申领与开票',ledger.length?finTable(['申领号','状态','净额','GST','总额',''],ledger):
             (finCommissionCan(payer,2)?'<p class="muted">确认后生成申领。到学校开票工作台可选同主体的申领合开发票。</p>':finCommissionReadOnly()),claimAction);
