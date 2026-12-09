@@ -1,0 +1,253 @@
+{
+  "browser": "Chrome/150.0.7871.24",
+  "date": "2026-12-10",
+  "results": [
+    {
+      "surface": "directory desktop",
+      "name": "学校范围、来源和现有校区",
+      "passed": true,
+      "observed": "S-DEMO-41"
+    },
+    {
+      "surface": "directory desktop",
+      "name": "从学校目录选校并返回正式详情",
+      "passed": true,
+      "observed": " Northfield College（虚构）\n私校 · Melbourne"
+    },
+    {
+      "surface": "directory desktop",
+      "name": "目录软删除后已有转学分支仍可登记 Offer",
+      "passed": true,
+      "observed": true
+    },
+    {
+      "surface": "directory desktop",
+      "name": "学校别名冲突保持两个候选",
+      "passed": true,
+      "observed": true
+    },
+    {
+      "surface": "directory desktop",
+      "name": "数据更新预览、正式发布及最近快照回滚",
+      "passed": true,
+      "observed": "#updates/preview/UPD-51"
+    },
+    {
+      "surface": "directory desktop",
+      "name": "普通备份预览独立于保护点且执行锁定",
+      "passed": true,
+      "observed": "CBR-DEMO-01"
+    },
+    {
+      "surface": "directory desktop",
+      "name": "备份目标拒绝与独立诊断",
+      "passed": true,
+      "observed": true
+    },
+    {
+      "surface": "directory desktop",
+      "name": "Hourly 时段、暂停与强制试跑",
+      "passed": true,
+      "observed": true
+    },
+    {
+      "surface": "directory desktop",
+      "name": "SAFEBOX 预检和保护点回到同一变更",
+      "passed": true,
+      "observed": true
+    },
+    {
+      "surface": "directory desktop",
+      "name": "SAFEBOX 阻断与 V2 保持锁定",
+      "passed": true,
+      "observed": true
+    },
+    {
+      "surface": "directory desktop",
+      "name": "只读角色学校和直达权限",
+      "passed": true,
+      "observed": "目录可读；备份和内容深链拒绝"
+    },
+    {
+      "surface": "directory desktop",
+      "name": "内容失败补录、人工核对与入库",
+      "passed": true,
+      "observed": true
+    },
+    {
+      "surface": "directory desktop",
+      "name": "文件暂存取消与归属",
+      "passed": true,
+      "observed": true
+    },
+    {
+      "surface": "directory desktop",
+      "name": "同名 PDF 按学生和版本隔离",
+      "passed": true,
+      "observed": true
+    },
+    {
+      "surface": "directory desktop",
+      "name": "Reach 限额和成功来源回执",
+      "passed": true,
+      "observed": true
+    },
+    {
+      "surface": "directory desktop",
+      "name": "家长公开基址用于新邀请且历史保留生成地址",
+      "passed": true,
+      "observed": true
+    },
+    {
+      "surface": "directory desktop",
+      "name": "SAFEBOX 独立授权和日志本人范围",
+      "passed": true,
+      "observed": true
+    },
+    {
+      "surface": "directory mobile",
+      "name": "学校底栏与列表无横向溢出",
+      "passed": true,
+      "observed": true
+    },
+    {
+      "surface": "directory mobile",
+      "name": "手机 SAFEBOX 可查看与桌面定位",
+      "passed": true,
+      "observed": true
+    },
+    {
+      "surface": "directory mobile",
+      "name": "手机内容快捷项保持生产落地页",
+      "passed": true,
+      "observed": true
+    },
+    {
+      "surface": "offline desktop",
+      "name": "学校范围、来源和现有校区",
+      "passed": true,
+      "observed": "S-DEMO-41"
+    },
+    {
+      "surface": "offline desktop",
+      "name": "从学校目录选校并返回正式详情",
+      "passed": true,
+      "observed": " Northfield College（虚构）\n私校 · Melbourne"
+    },
+    {
+      "surface": "offline desktop",
+      "name": "目录软删除后已有转学分支仍可登记 Offer",
+      "passed": true,
+      "observed": true
+    },
+    {
+      "surface": "offline desktop",
+      "name": "学校别名冲突保持两个候选",
+      "passed": true,
+      "observed": true
+    },
+    {
+      "surface": "offline desktop",
+      "name": "数据更新预览、正式发布及最近快照回滚",
+      "passed": true,
+      "observed": "#updates/preview/UPD-51"
+    },
+    {
+      "surface": "offline desktop",
+      "name": "普通备份预览独立于保护点且执行锁定",
+      "passed": true,
+      "observed": "CBR-DEMO-01"
+    },
+    {
+      "surface": "offline desktop",
+      "name": "备份目标拒绝与独立诊断",
+      "passed": true,
+      "observed": true
+    },
+    {
+      "surface": "offline desktop",
+      "name": "Hourly 时段、暂停与强制试跑",
+      "passed": true,
+      "observed": true
+    },
+    {
+      "surface": "offline desktop",
+      "name": "SAFEBOX 预检和保护点回到同一变更",
+      "passed": true,
+      "observed": true
+    },
+    {
+      "surface": "offline desktop",
+      "name": "SAFEBOX 阻断与 V2 保持锁定",
+      "passed": true,
+      "observed": true
+    },
+    {
+      "surface": "offline desktop",
+      "name": "只读角色学校和直达权限",
+      "passed": true,
+      "observed": "目录可读；备份和内容深链拒绝"
+    },
+    {
+      "surface": "offline desktop",
+      "name": "内容失败补录、人工核对与入库",
+      "passed": true,
+      "observed": true
+    },
+    {
+      "surface": "offline desktop",
+      "name": "文件暂存取消与归属",
+      "passed": true,
+      "observed": true
+    },
+    {
+      "surface": "offline desktop",
+      "name": "同名 PDF 按学生和版本隔离",
+      "passed": true,
+      "observed": true
+    },
+    {
+      "surface": "offline desktop",
+      "name": "Reach 限额和成功来源回执",
+      "passed": true,
+      "observed": true
+    },
+    {
+      "surface": "offline desktop",
+      "name": "家长公开基址用于新邀请且历史保留生成地址",
+      "passed": true,
+      "observed": true
+    },
+    {
+      "surface": "offline desktop",
+      "name": "SAFEBOX 独立授权和日志本人范围",
+      "passed": true,
+      "observed": true
+    },
+    {
+      "surface": "offline mobile",
+      "name": "学校底栏与列表无横向溢出",
+      "passed": true,
+      "observed": true
+    },
+    {
+      "surface": "offline mobile",
+      "name": "手机 SAFEBOX 可查看与桌面定位",
+      "passed": true,
+      "observed": true
+    },
+    {
+      "surface": "offline mobile",
+      "name": "手机内容快捷项保持生产落地页",
+      "passed": true,
+      "observed": true
+    },
+    {
+      "surface": "offline mobile",
+      "name": "单文件资源离线",
+      "passed": true,
+      "observed": true
+    }
+  ],
+  "runtimeErrors": []
+}

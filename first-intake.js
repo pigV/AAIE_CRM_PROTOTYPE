@@ -36,6 +36,7 @@ function aaieCreateParentLink({ consultant, hint, prior }) {
     expires: new Date(Date.now() + 7 * 86400000).toISOString(), reapplyStudent: prior?.reapplyStudent || '',
     status: 'Pending', visits: 0, revision: 0, draft: {}, events: [],
   };
+  if (typeof opPublicUrl === 'function') record.publicUrl = opPublicUrl('intake',record.id);
   aaieRecordEvent(record, prior ? '重新生成链接' : '生成链接');
   aaieFirstIntakeLinks().unshift(record);
   return record;
@@ -56,6 +57,7 @@ function aaiePortalLinkDialog(record, kind = 'intake') {
   const href = '#portal/' + kind + '/' + record.id;
   stuDialog(kind === 'intake' ? '家长链接已生成' : '合同签署链接', `<div class="aaie-link-preview">
     <label>演示链接<input readonly value="${esc(location.href.split('#')[0] + href)}"></label>
+    ${record.publicUrl ? '<label>公开地址样例<input readonly value="' + esc(record.publicUrl) + '"></label>' : ''}
     <small>有效期至 ${esc(stuIsoToAu(record.expires))}</small></div>`,
   `<a class="btn primary" href="${href}">打开家长端</a>`, '这个链接可在当前原型演练中打开。');
 }
@@ -238,6 +240,7 @@ function aaieContractLinkCreate(student, detail, contract, regenerate = false) {
     id: 'sign-' + crypto.randomUUID(), student: student.id, contract, cycleId: contract.cycleId,
     status: 'Pending', expires: new Date(Date.now() + 7 * 86400000).toISOString(), events: [],
   };
+  if (typeof opPublicUrl === 'function') record.publicUrl = opPublicUrl('sign',record.id);
   AAIE_INTAKE.contractLinks.unshift(record);
   contract.signingLink = record.id;
   contract.hadSigningLink = true;
@@ -539,8 +542,8 @@ function aaieMobileNavigation(active) {
 
 function aaieMobileQuickAdd() {
   const view = state.role;
-  const options = ['管理员', '内容人员'].includes(view)
-    ? (moduleAllowed('content') ? link('上传文件', 'content/dashboard') + link('视频链接', 'content/extract') : '')
+  const options = moduleAllowed('content')
+    ? link('上传文件', 'content/create') + link('视频链接', 'content/extract')
     : view === '顾问' ? aaieButton('新建家长表单', 'parent-create') + link('搜索学生', 'students')
       + (moduleAllowed('plans') ? link('制作学校方案', 'plans/list') : '') : '';
   stuDialog('快速操作', options || '<p>当前演示账户没有可用的快速操作。</p>', '', '快捷入口按演示账户和权限显示。');

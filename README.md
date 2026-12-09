@@ -69,3 +69,9 @@ python3 qa/preview-server.py
 [生产业务逻辑](docs/third-intake/module-logic.md) · [页面设计](docs/third-intake/page-design.md) · [功能覆盖](docs/third-intake/coverage.md) · [浏览器验收](docs/third-intake/browser-acceptance.md)
 
 第 3 批使用虚构 `published_v2` 配置，同时保留旧合同生成失败的演示选项。演示状态在当前页面保留，刷新恢复样例。
+
+## 第 4 批 · 学校、内容和系统运营
+
+[打开学校资源](crm-redesign-demo.html#schools) · [打开备份与恢复](crm-redesign-demo.html#system/backup) · [生产业务逻辑](docs/fourth-intake/module-logic.md) · [桌面与手机方案](docs/fourth-intake/page-design.md) · [功能覆盖](docs/fourth-intake/coverage.md) · [浏览器验收](docs/fourth-intake/browser-acceptance.md)
+
+第 4 批使用虚构数据演示学校来源与数据发布、内容提取与外部任务、文件审核、账号和系统运营。备份与 SAFEBOX 可查看模拟检查及保护点回执，恢复执行已锁定。目录版从 `index.html` 打开。

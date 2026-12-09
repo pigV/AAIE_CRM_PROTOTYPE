@@ -48,14 +48,26 @@ function aaieAdmissionContext(id, cycleId) {
     const schools = (higher ? [['Yarra University','higher'], ['Southern Harbour University','higher']] : [
       ['Northbank Secondary College','public'], ['Lakeside Secondary College','public'], ['Parkview Secondary College','public'],
       ['Hawthorn Grammar','private'], ['Silvergum College','private'],
-    ]).map(([name, sector], index) => ({id:index + 1, name, sector, city:student.city || 'Melbourne'}));
+    ]).map(([name, sector], index) => ({
+      id:index + 1,name,sector,city:student.city || 'Melbourne',
+      ...(higher ? {} : {resourceId:'S-DEMO-' + (45 + index)}),
+    }));
     AAIE_ADMISSIONS.set(key, {
-      higher, schools, branches:[], reports:[], applications:[], offers:[], acceptances:[], payments:[], documents:[], visas:[],
+      higher, schools, seedSchools:schools, branches:[], reports:[], applications:[], offers:[], acceptances:[], payments:[], documents:[], visas:[],
       transitions:[], currentSchool: ['D2026003','D2026005'].includes(id) && cycle === cycles.at(-1) ? student.school : '',
       notices:[], evidence:{}, completed:false, sequence:0,
     });
   }
-  return {student, detail, cycle, cycles, key, record:AAIE_ADMISSIONS.get(key), live:cycle === cycles.at(-1) && cycle.status === 'active'};
+  const record = AAIE_ADMISSIONS.get(key);
+  if (typeof opSchoolOptions === 'function') {
+    const catalog = opSchoolOptions({record});
+    const seedIds = new Map(record.seedSchools.map(school => [school.resourceId,school.id]));
+    record.schools = [
+      ...record.seedSchools.filter(school => !school.resourceId),
+      ...catalog.map(school => ({...school,id:seedIds.get(school.resourceId) ?? school.id})),
+    ];
+  }
+  return {student, detail, cycle, cycles, key, record, live:cycle === cycles.at(-1) && cycle.status === 'active'};
 }
 
 function aaieAdmissionFinal(record) {
@@ -158,9 +170,15 @@ function aaieAdmissionPlans(ctx, write) {
     const session = AAIE_PLAN_LINKS.get(report.token);
     const live = session && !session.revoked && Date.now() < session.expires;
     let actions = report.token ? link('家长链接', 'portal/admissions/' + report.token, 'small') : '';
+    if (session?.publicUrl) actions += '<span class="op-public-url" title="公开地址样例">' + esc(session.publicUrl) + '</span>';
     if (write && report.status === 'active') {
       actions += live ? aaieAdmissionButton('续期', 'extend-plan-link', report.id) +
         aaieAdmissionButton('撤销链接', 'revoke-plan-link', report.id) : aaieAdmissionButton('生成家长链接', 'share', report.id);
+    }
+    if (typeof opCan === 'function' && opCan('schools')) {
+      const available = new Set(r.schools.map(school => school.resourceId));
+      actions += report.schools.filter(school => school.href && available.has(school.resourceId))
+        .map(school => link('查看学校资料', school.href, 'small')).join('');
     }
     return aaieAdmissionRow((report.sector === 'public' ? '公校志愿' : '私校方案') + ' · v' + report.id,
       report.schools.map((school) => school.name).join(' / '),
@@ -372,7 +390,7 @@ function aaieAdmissionPortalSubmit(form) {
     for (const pick of selected) {
       const school = report.schools.find((row) => row.id === pick.id);
       if (report.sector === 'private' && ctx.record.applications.some((app) => app.kind === 'private' && app.schoolId === school.id)) continue;
-      ctx.record.applications.push({id:++ctx.record.sequence, schoolId:school.id, name:school.name, reportId:report.id,
+      ctx.record.applications.push({id:++ctx.record.sequence, schoolId:school.id, schoolSnapshot:school, name:school.name, reportId:report.id,
         kind:report.sector, rank:pick.rank, status:report.sector === 'public' ? 'planned' : 'not_submitted'});
     }
     aaieAdmissionEvent(ctx, '家长确认学校方案 v' + report.id, '演示家长');
@@ -576,7 +594,7 @@ function aaieAdmissionStaffAction(ctx, operation, id, values = {}) {
       if (prior) prior.revoked = true;
       const token = 'plan-' + crypto.randomUUID();
       report.token = token;
-      AAIE_PLAN_LINKS.set(token, {student:ctx.student.id, cycle:String(ctx.cycle.id), report:id, expires:Date.now() + 7 * 86400000});
+      AAIE_PLAN_LINKS.set(token, {student:ctx.student.id, cycle:String(ctx.cycle.id), report:id, publicUrl:typeof opPublicUrl === 'function' ? opPublicUrl('admissions',token) : '', expires:Date.now() + 7 * 86400000});
       return '生成学校方案链接 v' + id;
     }
     case 'revoke-plan-link': case 'extend-plan-link': {
@@ -605,7 +623,7 @@ function aaieAdmissionStaffAction(ctx, operation, id, values = {}) {
       if (ctx.cycle.type !== 'transfer') return '';
       const school = r.schools.find((row) => row.id === Number(values.school));
       if (!school || r.branches.some((row) => row.schoolId === school.id)) throw new Error('请选择尚未建立分支的目标学校。');
-      r.branches.push({id:++r.sequence, schoolId:school.id, name:school.name, city:school.city, status:'active'});
+      r.branches.push({id:++r.sequence, schoolId:school.id, schoolSnapshot:school, name:school.name, city:school.city, status:'active'});
       return '添加目标学校分支 · ' + school.name;
     }
     case 'validate-transfer-offer': case 'sign-transfer-offer': {
@@ -622,7 +640,9 @@ function aaieAdmissionStaffAction(ctx, operation, id, values = {}) {
       const branch = r.branches.find((row) => row.id === Number(values.branch) && row.status === 'active');
       const linkedApp = r.applications.find((row) => row.id === Number(values.application));
       const usesApplication = r.higher || ctx.cycle.type === 'progression';
-      const school = r.schools.find((row) => row.id === (usesApplication ? linkedApp?.schoolId : ctx.cycle.type === 'transfer' ? branch?.schoolId : Number(values.school)));
+      const linkedSchool = usesApplication ? linkedApp : ctx.cycle.type === 'transfer' ? branch : null;
+      const schoolId = usesApplication || ctx.cycle.type === 'transfer' ? linkedSchool?.schoolId : Number(values.school);
+      const school = linkedSchool?.schoolSnapshot || r.schools.find((row) => row.id === schoolId);
       if (!school) throw new Error('请选择所属学校申请。');
       r.offers.push({id:++r.sequence, schoolId:school.id, name:school.name, city:school.city, sector:school.sector, classification:'resolved',
         applicationId:linkedApp?.id, branchId:branch?.id, offerType:values.offerType, file:requireText('file','Offer 文件名'), course:requireText('course','课程或年级'),
@@ -761,7 +781,7 @@ function aaieAdmissionStaffAction(ctx, operation, id, values = {}) {
       const school = r.schools.find((row) => row.id === Number(values.school) && row.sector === 'higher');
       if (!school) throw new Error('请选择大学。');
       const agent = values.channel === 'Master Agent' ? requireText('agent','主代理') : '';
-      r.applications.push({id:++r.sequence, kind:'higher', schoolId:school.id, name:school.name, course:requireText('course','课程名称'),
+      r.applications.push({id:++r.sequence, kind:'higher', schoolId:school.id, schoolSnapshot:school, name:school.name, course:requireText('course','课程名称'),
         intake:requireText('intake','入学期'), channel:values.channel, agent, status:'planned'});
       return '建立高等教育申请 · ' + school.name;
     }
