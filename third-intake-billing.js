@@ -487,12 +487,12 @@ function finBillingStudentLink(student,cycle) {
 }
 
 function finContractRevenueLink(student,detail,contract) {
-  if (!finCan('revenue') || !student || !detail?.contracts.includes(contract)) return '';
+  if (!finCan('revenue') || !student || !detail) return '';
   const cycle = finBillingContractCycle(student,detail,contract);
   if (!cycle) return '';
   const row = FIN_BILLING.cases.get('CASE-'+student.id+'-'+cycle.id);
   if (!row?.fees.some(fee=>fee.sourceId===contract.id)) {
-    if (!finSyncContract(student,detail,contract)) return '';
+    if (!detail.contracts.includes(contract) || !finSyncContract(student,detail,contract)) return '';
   }
   return finBillingLocation('cases','CASE-'+student.id+'-'+cycle.id);
 }

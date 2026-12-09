@@ -410,6 +410,9 @@ async function opStageFiles(studentId,folder,files,requestedCycle='') {
   const cycle=requestedCycle?cycles.find(row=>String(row.id)===String(requestedCycle)):cycles.at(-1);
   if (requestedCycle && !cycle) throw new Error('所选轮次不属于该学生。');
   const cycleId=cycle?.id;
+  if (cycle?.status!=='active' && (requestedCycle || OP_ADMISSION_REVIEW_FOLDERS.has(folder))) {
+    throw new Error('所选申请轮次不可继续办理上传审核。');
+  }
   const ctx=OP_ADMISSION_REVIEW_FOLDERS.has(folder) && cycle && aaieAdmissionContext(studentId,String(cycleId));
   if (OP_ADMISSION_REVIEW_FOLDERS.has(folder) && (!ctx || !ctx.live)) throw new Error('本批文件需要本学生的当前活动申请轮次。');
   const final=ctx && aaieAdmissionFinal(ctx.record);
@@ -470,6 +473,10 @@ function opSettleFileReview(id,selected,forceCancel=false) {
     throw new Error('文件类型不属于当前业务目录。');
   }
   const confirming=decisions.filter(({result})=>result==='confirm');
+  const cycle=stuCycles(student,detail).find(row=>String(row.id)===String(session.cycleId));
+  if (confirming.length && (!cycle || cycle.reason || cycle.replacedBy || cycle.takeoverCaseId)) {
+    throw new Error('本批文件原属轮次已终止或替换，可取消后重新上传。');
+  }
   const ctx=confirming.length && OP_ADMISSION_REVIEW_FOLDERS.has(session.folder) ? opReviewAdmissionContext(session) : null;
   if (ctx) {
     if (ctx.cycle.type==='transfer' && (['Offer','Payments'].includes(session.folder)
@@ -494,12 +501,13 @@ function opSettleFileReview(id,selected,forceCancel=false) {
     const offerId=session.folder==='Offer'?recorded?.id:recorded?.finalId===final?.id?final?.offerId:undefined;
     const scope=recorded ? [type,recorded.branchId||'',recorded.schoolId||'',recorded.applicationId||'',recorded.finalId||''].join('/') : '';
     const before=detail.documents.filter((doc)=>doc.name===item.name&&opFileFolder(doc)===session.folder
-      && String(doc.cycleId||'1')===String(session.cycleId) && (doc.reviewScope||'')===scope);
+      && String(doc.cycleId||'1')===String(session.cycleId) && (doc.reviewScope||'')===scope
+      && (doc.archiveMember||'')===(item.archiveMember||''));
     const active=before.find((doc)=>doc.active!==false);
     if (active) active.active=false;
     const document={id:'OP-DOC-'+(++opFileSequence),type,folder:session.folder,cycleId:session.cycleId,
       name:item.name,size:item.size,version:'v'+(before.length+1),uploaded_at:opDate().slice(0,10),
-      status:'已确认',active:true,uploadedBy:opActor().name,original:item.original,
+      status:'已确认',active:true,uploadedBy:opActor().name,original:item.original,archiveMember:item.archiveMember,
       ...(recorded ? {businessRecordId:recorded.id,reviewScope:scope,businessTab:business.tab,
         offerId,acceptanceId:recorded.finalId,branchId:recorded.branchId,uploadReviewId:session.id} : {})};
     if (recorded) {
@@ -610,6 +618,7 @@ function opFileDetail(id) {
     + (sourceContract?link('合同版本与归档','contracts/history/'+sourceContract,'secondary'):''))
     + finCard('文件详情',finTable(['项目','内容'],[['授权根与文件',esc(path)],['类型',esc(doc.type)],['申请轮次',esc(doc.cycleId||'历史记录未标记')],['版本',esc(doc.version||'—')],
       ['上传人',esc(doc.uploadedBy||'演示档案')],['上传日期',esc(doc.uploaded_at||'—')],['大小',esc(doc.size==null?'—':doc.size+' B')],
+      ...(doc.archiveMember ? [['压缩包内原路径',esc(doc.archiveMember)]] : []),
       ...(doc.businessTab ? [['业务记录',esc('#'+doc.businessRecordId)],
         ['Offer / 最终录取',esc([doc.offerId?'#'+doc.offerId:'',doc.acceptanceId?'#'+doc.acceptanceId:''].filter(Boolean).join(' / ')||'尚未关联')]] : [])]),actions.join(''))
     + finCard('文件标记',finTable(['类型','状态','建议','申请人','申请时间','处理时间'],markers))
@@ -658,7 +667,7 @@ function opFileReviewPage(id) {
   let controls='';
   if (session.status==='NeedsReview') controls=finButton('审核本批文件',()=>finForm('审核上传文件',
     session.items.filter((item)=>item.status==='NeedsReview').map((item)=>
-      '<fieldset class="wide"><legend>'+esc(item.name)+'</legend><label>材料类型'+stuSelect('type_'+item.id,types[0][0],types)
+      '<fieldset class="wide"><legend>'+esc(item.archiveMember||item.name)+'</legend><label>材料类型'+stuSelect('type_'+item.id,types[0][0],types)
       +'</label><label>处理'+stuSelect('result_'+item.id,'confirm',[['confirm','确认归档'],['pending','保留待审核'],['discard','移除此文件']])
       +'</label>'+opFileBusinessFields(session,item)+'</fieldset>').join(''),(data)=>opSettleFileReview(id,data),'保存审核结果'),'primary')
     +finButton('取消剩余审核',()=>finForm('取消此批剩余文件','<p>已确认的文件及历史归档保留。</p>',
@@ -666,7 +675,7 @@ function opFileReviewPage(id) {
   return finHeader('文件审核 '+id,session.studentId+' · '+session.folder+' · 轮次 '+session.cycleId,opFileNav()+transferOrigin)
     +finCard('审核文件',(session.target && ['Payments','COE + OSHC'].includes(session.folder)?'<p>上传时录取依据 '+esc(session.target.offerId?'Offer #'+session.target.offerId+' · 最终录取 #'+session.target.acceptanceId:'尚未选定最终 Offer')+'</p>':'')
       +finTable(['名称','大小','状态','关联档案','业务记录'],session.items.map((item)=>[
-        esc(item.name),esc(item.size+' B'),badge(statusNames[item.status]),item.documentId?link('查看归档','files/list/'+item.documentId):'—',
+        esc(item.archiveMember||item.name),esc(item.size+' B'),badge(statusNames[item.status]),item.documentId?link('查看归档','files/list/'+item.documentId):'—',
         item.businessTab?link('查看本轮记录 #'+item.businessRecordId,'admissions/'+encodeURIComponent(session.studentId)+'/'+item.businessTab+'/'+encodeURIComponent(session.cycleId),'small'):'—',
       ])),controls);
 }

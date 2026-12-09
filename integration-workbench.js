@@ -217,15 +217,19 @@ function integrationWorkbenchReminders() {
   const today=integrationWorkbenchBusinessDate(stamp);
   const contracts=integrationWorkbenchContracts();
   const offers=[...integrationWorkbenchAdmissionRows('offers'),...integrationWorkbenchLegacyOffers()];
-  const accepted=new Set(offers.filter(integrationWorkbenchOfferAccepted).map(row=>row.student.id));
+  const offerScope=row=>row.student.id+'/'+(row.cycle||'1');
+  const accepted=new Set(offers.filter(integrationWorkbenchOfferAccepted).map(offerScope));
   const contractMap=new Map(contracts.map(row=>[row.key,row]));
   const offerMap=new Map(offers.map(row=>[row.key,row]));
   const eligible=new Set();
   function show(row,kind,title,due,trigger=due) {
     const key=[row.metric,row.key,kind,kind==='offer-expiry'?trigger:''].join('|');
     eligible.add(key);
+    const cycle = stuDetail(row.student.id)?.cycles?.find(item=>String(item.id)===String(row.cycle));
+    const caseOwner = cycle?.transferSource ? stuTransferCaseOwner(row.student.id,row.cycle) : '';
+    const assignee = caseOwner ? opAccounts.find(account=>account.active && !account.deleted && account.name===caseOwner) :
+      integrationWorkbenchOwner(row.student);
     if(!INTEGRATION_WORKBENCH_REMINDERS.has(key)) {
-      const assignee=integrationWorkbenchOwner(row.student);
       INTEGRATION_WORKBENCH_REMINDERS.set(key,{
         key,kind,title,row,due,trigger,status:'Pending',assignee:assignee?.id,owner:assignee?.name||'未指派',
         created:stamp,history:[{at:stamp,note:'业务来源符合提醒条件'}],
@@ -233,6 +237,11 @@ function integrationWorkbenchReminders() {
     } else {
       const existing=INTEGRATION_WORKBENCH_REMINDERS.get(key);
       existing.row=row;
+      if (caseOwner && existing.assignee!==assignee?.id && !INTEGRATION_WORKBENCH_END_STATES.has(existing.status)) {
+        existing.assignee=assignee?.id;
+        existing.owner=assignee?.name||'未指派';
+        existing.history.push({at:stamp,note:'随转学案件负责人变更'});
+      }
       if(kind!=='contract-sent') {existing.due=due;existing.trigger=trigger;}
     }
   }
@@ -249,7 +258,7 @@ function integrationWorkbenchReminders() {
     }
   }
   for(const row of offers) {
-    if(!row.date||row.date>today||accepted.has(row.student.id)||integrationWorkbenchWithdrawn(row.student,row.cycle)||
+    if(!row.date||row.date>today||accepted.has(offerScope(row))||integrationWorkbenchWithdrawn(row.student,row.cycle)||
       row.source.state==='INVALID_RECORD'||row.source.invalid||row.source.deleted_at||
       ['withdrawn','rejected','expired','cancelled'].includes(String(row.source.status||'').toLowerCase())) continue;
     const expiry=integrationWorkbenchWorkflowDay(row.source.expiry||row.source.expiryDate||row.source.offer_expiry_date);
@@ -265,7 +274,7 @@ function integrationWorkbenchReminders() {
     if(row) entry.row=row;
     let reason='';
     if(row?.metric==='signing'&&integrationWorkbenchAlreadySigned(row)) reason='来源合同已记录家长签署。';
-    if(row?.metric==='offers'&&accepted.has(row.student.id)) reason='该学生已确认接受或签回 Offer。';
+    if(row?.metric==='offers'&&accepted.has(offerScope(row))) reason='该学生已在同轮确认接受或签回 Offer。';
     if(reason) {
       entry.status='Completed'; entry.snooze=null; entry.history.push({at:stamp,note:reason});
     } else if(!eligible.has(entry.key)) {

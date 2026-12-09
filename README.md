@@ -81,3 +81,9 @@ python3 qa/preview-server.py
 [可点击离线版](crm-redesign-demo.html) · [已确认联动方案](docs/integration-acceptance/plan.md) · [统一功能覆盖](docs/integration-acceptance/coverage.md) · [浏览器验收](docs/integration-acceptance/browser-acceptance.md)
 
 使用同一个家长新建档案核对材料、学校方案、录取、付款与 CoE、签证、合同、客户账务及机构佣金。工作台和提醒可进入原业务记录。全部证据基于虚构数据。
+
+## 补齐第 1 批 · 学生案件和归属
+
+从左侧「转学办理」打开转学建案及验收档案，或从学生档案进入转学、升学工作区。案件、财务凭证和合同历史均可按轮次回查。手机在业务菜单进入相同档案。
+
+[目录版](index.html) · [单文件版](crm-redesign-demo.html) · [统一功能覆盖表](docs/integration-acceptance/coverage.md) · [浏览器验收](docs/student-case-closure/browser-acceptance.md)

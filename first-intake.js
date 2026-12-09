@@ -198,6 +198,7 @@ function aaieSubmitParent(form, record) {
     stuCycleHistory(detail, '家长表单重新提交', '', existing.id);
   }
   record.student = student.id;
+  record.cycleId = stuCurrentCycle(student,stuDetail(student.id))?.id;
   record.submittedAt = new Date().toISOString();
   record.status = 'Submitted';
   record.draft = {};
@@ -229,6 +230,10 @@ function aaieContractLinkStatus(link) {
 }
 
 function aaieContractLinkCreate(student, detail, contract, regenerate = false) {
+  if (typeof studentCaseContractEditable==='function' && !studentCaseContractEditable(student,detail,contract)) return null;
+  if (typeof studentTransferIntakeIsManaged==='function' && studentTransferIntakeIsManaged(contract)) {
+    studentTransferIntakeRequireSignable(student,detail,contract);
+  }
   const active = AAIE_INTAKE.contractLinks.find((row) => row.id === contract.signingLink);
   if (aaieContractLinkStatus(active) === 'Pending' && !regenerate) return active;
   if (active && !active.signedAt && !active.revokedAt) {
@@ -268,9 +273,12 @@ function aaieContractAction(action, student, detail, contract) {
     if (['Draft', 'Active', 'Sent', 'Expired', 'Cancelled'].includes(contract.status)) {
       if (contract.contract_type === 'TransferApplicationContract' && !contract.transferSourceVerified
         && typeof finContractPage === 'function') { toast('请先核对转学合同来源与费用。'); return true; }
-      const record = aaieContractLinkCreate(student, detail, contract, Boolean(contract.signingLink));
-      render();
-      aaiePortalLinkDialog(record, 'sign');
+      try {
+        const record = aaieContractLinkCreate(student,detail,contract,Boolean(contract.signingLink));
+        if (!record) throw new Error('所属申请已终止或合同不可办理。');
+        render();
+        aaiePortalLinkDialog(record,'sign');
+      } catch (error) { toast(error.message); }
     }
     return true;
   }
@@ -292,6 +300,9 @@ function aaieContractAction(action, student, detail, contract) {
 
 function aaieArchiveContract(student, detail, contract) {
   if (contract.archiveStatus === 'archived' && contract.status === 'FullyExecuted') return;
+  if (typeof studentTransferIntakeIsManaged==='function' && studentTransferIntakeIsManaged(contract)) {
+    studentTransferIntakeRequireSignable(student,detail,contract);
+  }
   const previous = contract.status;
   contract.archiveStatus = 'archived';
   contract.status = 'FullyExecuted';
@@ -365,8 +376,16 @@ function aaieSubmitSignature(form, record) {
   if (!detail || !detail.contracts.includes(record.contract)) {
     aaieSetFormResult(form, '合同已经变化，请联系顾问。'); return;
   }
-  const stamp = new Date().toISOString();
   const contract = record.contract;
+  try {
+    if (typeof studentCaseContractEditable==='function' && !studentCaseContractEditable(student,detail,contract)) {
+      throw new Error('所属申请已终止，合同签署不可办理。');
+    }
+    if (typeof studentTransferIntakeIsManaged==='function' && studentTransferIntakeIsManaged(contract)) {
+      studentTransferIntakeRequireSignable(student,detail,contract);
+    }
+  } catch (error) { aaieSetFormResult(form,error.message); return; }
+  const stamp = new Date().toISOString();
   record.signedAt = stamp;
   contract.signed_at = stamp;
   contract.signedFile = contract.id + '-parent-signature.png';
@@ -415,19 +434,26 @@ async function aaiePrepareApplicationFiles(files) {
   const prepared = [];
   for (const file of files) {
     if (!/\.zip$/i.test(file.name)) {
-      prepared.push({ name: file.name, size: file.size });
+      prepared.push({name:file.name,size:file.size,original:file});
       continue;
     }
-    const { entries } = await stuReadZipDirectory(file, () => new Error('无法读取 ZIP 附件。'));
+    const invalid = () => new Error('无法读取 ZIP 附件。');
+    const zip = await stuReadZipDirectory(file,invalid);
+    const {entries} = zip;
     const members = [...entries].filter(([name]) => !name.endsWith('/') && !name.startsWith('__MACOSX/'));
     if (members.length > 100) throw new Error('ZIP 文件超过 100 份。');
     if (members.reduce((total, [, member]) => total + member.size, 0) > 200 * 1024 * 1024) {
       throw new Error('ZIP 解压大小超过 200 MB。');
     }
     for (const [name, member] of members) {
-      if (name.startsWith('/') || name.split('/').includes('..')) throw new Error('ZIP 包含无效的文件路径。');
+      if (/^(?:[a-z]:|[/\\])/i.test(name) || name.split(/[/\\]/).includes('..')) throw new Error('ZIP 包含无效的文件路径。');
       const filename = name.split('/').at(-1);
-      if (filename && !filename.startsWith('._')) prepared.push({ name: filename, size: member.size });
+      if (filename && !filename.startsWith('._')) {
+        const bytes = await stuZipMemberBytes(zip,member,200*1024*1024,invalid);
+        const type = /\.pdf$/i.test(filename) ? 'application/pdf' : 'application/octet-stream';
+        const original = new File([bytes],filename,{type});
+        prepared.push({name:filename,size:original.size,original,archiveMember:name});
+      }
     }
   }
   if (!prepared.length) throw new Error('请选择文件。');
@@ -439,11 +465,11 @@ function aaieUploadDialog(s, type) {
     <label class="wide">本地文件<input type="file" name="files" multiple required></label>
     <label class="wide">建议材料类型${stuSelect('type', type || 'StudentPassport', STU_MATERIALS)}</label>
     <p class="wide" data-aaie-result role="status"></p></form>`, '<button class="btn primary" type="submit" form="aaie-upload">进入上传审核</button>',
-  '确认文件类型后才归入学生材料。支持 ZIP。演示仅保留文件元数据。');
+  '确认文件类型后才归入学生材料。支持 ZIP。附件和展开后的 ZIP 成员保存在当前演示会话。');
 }
 
 function aaieMaterialReviewDialog(student, files, type) {
-  AAIE_INTAKE.review = { student: student.id, files };
+  AAIE_INTAKE.review = {student:student.id,cycleId:stuCurrentCycle(student,stuDetail(student.id))?.id,files};
   const rows = files.map((file, index) => `<div class="aaie-review-row"><strong>${esc(file.name)}</strong>
     <label>确认材料类型${stuSelect('type_' + index, type, STU_MATERIALS)}</label></div>`).join('');
   stuDialog('审核上传文件', `<form id="aaie-review" data-aaie-form="material-review" data-id="${esc(student.id)}">
@@ -453,10 +479,13 @@ function aaieMaterialReviewDialog(student, files, type) {
 
 function aaieReviewMaterials(student, files, data) {
   const detail = stuDetail(student.id);
+  const cycle = stuCurrentCycle(student,detail);
+  if (!cycle || cycle.status!=='active' || String(AAIE_INTAKE.review?.cycleId)!==String(cycle.id)) return false;
   const stamp = Date.now();
   const records = files.map((file, index) => ({
     id: 'MAT-' + student.id + '-' + stamp + '-' + index,
     type: String(data.get('type_' + index)), name: file.name, size: file.size,
+    cycleId:cycle.id,original:file.original,archiveMember:file.archiveMember,
     version: 'v1', uploaded_at: aaieIntakeDay(), status: '已确认', active: true,
   }));
   if (records.some((record) => !STU_MATERIALS.some(([type]) => type === record.type))) return false;

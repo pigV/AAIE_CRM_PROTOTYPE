@@ -519,11 +519,19 @@ function stuCloseCycle(s, d, cycle, rawReason) {
   if (!stuWithdrawAllowed(s)) return '只有负责顾问、经理或管理员可以终止申请。';
   if (cycle?.status !== 'active') return '这轮申请目前无法终止。';
   if (!reason || reason.length > 1000) return '请填写终止原因，最多 1000 字。';
-  Object.assign(cycle, { status: 'closed', reason, closedAt: stuIsoToday(), operator: state.role, stage: stuWorkbenchStageLabel(s) });
+  if (cycle.transferSource) {
+    try {
+      stuTransferWithdraw(aaieAdmissionContext(s.id,cycle.id),reason);
+      return '';
+    } catch (error) { return error.message; }
+  }
+  Object.assign(cycle, { status: 'closed', outcome:'withdrawn', reason, closedAt: stuIsoToday(), operator: state.role, stage: stuWorkbenchStageLabel(s) });
   s.updated = stuIsoToday();
   if (s.parent_form === 'Pending') s.parent_form = 'Invalidated';
-  stuParentLinks().filter((link) => link.student === s.id && link.status === 'Pending')
+  stuParentLinks().filter((link) => link.student === s.id && link.status === 'Pending' &&
+      (link.id===cycle.parentLink || String(link.cycleId || '1')===String(cycle.id)))
     .forEach((link) => { link.status = 'Invalidated'; });
+  if (typeof studentCaseCloseLinks === 'function') studentCaseCloseLinks(s,cycle);
   stuCycleHistory(d, '终止本轮申请', cycle.stage, reason);
   audit('终止本轮申请 ' + s.name, s.id);
   return '';
@@ -575,7 +583,7 @@ function stuRestartCycle(s, d, cycle) {
   const cycles = stuCycles(s, d);
   if (!stuWithdrawAllowed(s) || !cycle?.reason || cycles.at(-1) !== cycle) return false;
   const id = String(Number(cycle.id) + 1);
-  const link = { id: 'LINK-' + s.id + '-' + id, student: s.id, reapplyStudent: s.id, type: 'ordinary_new_application',
+  const link = { id: 'LINK-' + s.id + '-' + id, student: s.id, cycleId:id, reapplyStudent: s.id, type: 'ordinary_new_application',
     status: 'Pending', expires: new Date(Date.now() + 7 * 86400000).toISOString(), visits: 0, revision: 0, draft: {}, consultant: s.owner };
   const cycleFields = ['contracts', 'plans', 'offers', 'payments', 'coe', 'visas', 'visaCases'];
   cycle.records = Object.fromEntries(cycleFields.map((field) => [field, d[field] || []]));
@@ -667,8 +675,8 @@ function student(id, sub) {
     ${stuCanWriteAction('note-add') ? stuBtn('记录留言', 'note-add', '', `data-id="${s.id}"`) : ''}
     ${!isHistorical && stuCanWriteAction('visa-add') ? [500, 590].map((number) =>
       stuBtn('建立' + number + '签证', 'visa-case-create', '', `data-id="${s.id}" data-key="${number}"`)).join('') : ''}
-    ${!visaOnly && stuWritable() ? ['transfer', 'progression'].filter(type=>opHasModule(type==='transfer'?'student-cases':'progression-cases')).map((type) => stuLink(
-      type === 'transfer' ? '转学办理' : '升学办理', 'case/' + type + '/' + s.id + '/overview', 'small')).join('') : ''}
+    ${!visaOnly && stuWritable() ? studentTransferIntakeActions(s) : ''}
+    ${!visaOnly && stuWritable() && opHasModule('progression-cases') ? stuLink('升学办理','casework/progression/'+s.id,'small') : ''}
   </div>`;
   return `<div class="page-head stu-crumb"><div class="crumb"><a href="#students">学生管理</a><span>/</span><strong>${esc(s.name)}</strong></div>${stuLink('返回学生列表', 'students', 'small')}</div>`
     + hero + (visaOnly ? '' : stuCyclePanel(s, d)) + summary + alertHTML + actions + studentNavigation(s.id, tab) + (allowed ? (isHistorical && !['profile', 'history', 'reminders'].includes(tab)
@@ -690,6 +698,7 @@ function stuEnrolmentCard(s, d) {
   const active = stuCycles(s, d).at(-1);
   const available = active?.status === 'active' && ['transfer', 'progression'].includes(active.type);
   const writable = stuWritable();
+  const managed = active?.transferSource || active?.progressionCase;
   const attrs = `data-id="${esc(s.id)}"`;
   return `<section class="card stu-enrolment">
     <div class="card-head"><div><h2>入读学校</h2><p>当前就读和待入读分别记录。</p></div></div>
@@ -698,8 +707,9 @@ function stuEnrolmentCard(s, d) {
         ['切换日期', records.upcoming ? stuIsoToAu(records.upcoming.date) : '—']])}
       <div class="link-row">
         ${writable && !records.current ? stuBtn('确认当前学校', 'enrolment-current', 'small', attrs) : ''}
-        ${writable && records.current && available && !records.upcoming ? stuBtn('确认待入读学校', 'enrolment-upcoming', 'small', attrs) : ''}
-        ${writable && records.upcoming ? stuBtn('执行学校切换', 'enrolment-apply', 'small primary', attrs) +
+        ${managed && available ? stuLink('查看本轮学籍转换',studentCaseRoute(active.type,s.id,active.id),'small') : ''}
+        ${writable && !managed && records.current && available && !records.upcoming ? stuBtn('确认待入读学校', 'enrolment-upcoming', 'small', attrs) : ''}
+        ${writable && !managed && records.upcoming ? stuBtn('执行学校切换', 'enrolment-apply', 'small primary', attrs) +
         stuBtn('取消待入读', 'enrolment-cancel', 'small', attrs) : ''}
       </div>
       ${records.past?.length ? `<details><summary>查看历次入读</summary><ul>${records.past.map(
@@ -723,6 +733,15 @@ function stuSaveEnrolment(s, d, action, fd) {
   const records = d.enrolment || { past: [] };
   const reason = String(fd.get('reason') || '').trim();
   if (!reason || reason.length > 500) return '请填写依据';
+  if (currentCycle?.transferSource || currentCycle?.progressionCase || records.upcoming?.transitionId) {
+    if (action==='current') {
+      const ctx = aaieAdmissionContext(s.id,currentCycle.id);
+      if (!aaieAdmissionCanOperate(ctx,'enrolment','set-current')) return '请到负责的办案页面核对当前学籍';
+      try { studentCaseConfirmCurrent(ctx,{...Object.fromEntries(fd),note:reason}); return ''; }
+      catch (error) { return error.message; }
+    }
+    return '请到负责的办案页面核对学籍转换';
+  }
   if (action === 'cancel') {
     if (!records.upcoming) return '当前没有待入读记录';
     stuCycleHistory(d, '取消待入读', records.upcoming.school, reason);
@@ -1379,11 +1398,21 @@ function stuAction(action, el) {
       return;
     case 'enrolment-apply':
       if (!d.enrolment?.upcoming) return;
-      if (d.enrolment.upcoming.date > stuIsoToday()) { toast('尚未到演示生效日期，未执行切换'); return; }
+      if (d.enrolment.upcoming.date > (d.enrolment.upcoming.transitionId ? aaieIntakeDay() : stuIsoToday())) { toast('尚未到演示生效日期，未执行切换'); return; }
       stuConfirm('执行学校切换', '生效后，原学校保留在历次入读记录。', 'enrolment-apply-confirm', `data-id="${id}"`);
       return;
     case 'enrolment-apply-confirm': {
       const records = d.enrolment;
+      if (records?.upcoming?.transitionId) {
+        const {cycleId,transitionId} = records.upcoming;
+        const ctx = aaieAdmissionContext(id,cycleId);
+        if (!ctx || !aaieAdmissionCanOperate(ctx,'enrolment','apply-transition')) return toast('请到负责的办案页面核对学籍转换');
+        try {
+          const result = studentCaseChangeEnrolment(ctx,'apply-transition',transitionId,{ack:true});
+          stuClose(result);
+        } catch (error) { toast(error.message); }
+        return;
+      }
       if (!records?.upcoming || records.upcoming.date > stuIsoToday()) return;
       records.past.push(records.current);
       records.current = records.upcoming;

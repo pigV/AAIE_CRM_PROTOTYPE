@@ -14,7 +14,7 @@ function route(){return decodeURIComponent(location.hash.slice(1)||'dashboard')}
 function moduleAllowed(key){if(typeof opModuleAllowed==='function'){const allowed=opModuleAllowed(key);if(allowed!==null)return allowed;}if(typeof finCan==='function'){if(key==='revenue')return finCan('revenue');if(key==='contracts')return finCan('contract');if(key==='templates')return finCan('template');}if(key==='admissions')return typeof aaieAdmissionCanView==='function'&&aaieAdmissionCanView();if(state.role==='管理员')return true;if(state.role==='经理'&&['contracts','templates'].includes(key))return true;const allowed={顾问:['dashboard','students','reminders','transfer','progression','higher','visa','parent','schools','plans','contracts','files','reports','coverage','student','case'],签证专员:['dashboard','students','reminders','visa','files','student','coverage'],财务:['dashboard','students','reminders','contracts','revenue','reports','student','coverage'],内容人员:['dashboard','content','reach','files','coverage'],只读:['dashboard','students','schools','reports','coverage','student']};return (allowed[state.role==='经理'?'顾问':state.role]||[]).includes(key)}
 function writable(){return state.role!=='只读'}
 function canViewStudentTab(tab){if(['revenue','payments'].includes(tab))return ['管理员','财务'].includes(state.role);if(state.role==='签证专员')return ['profile','materials','coe','visa','history','notes'].includes(tab);if(state.role==='财务')return ['profile','contracts','payments','revenue','history'].includes(tab);return true}
-function pageTitle(key){return ({dashboard:'工作台',students:'学生管理',reminders:'提醒中心',admissions:'录取与入学',student:'学生办理工作区',case:'办理工作区',coverage:'业务功能地图'})[key]||PAGES[key]?.title||'工作台'}
+function pageTitle(key){return ({dashboard:'工作台',students:'学生管理',reminders:'提醒中心',admissions:'录取与入学',casework:'学生案件',student:'学生办理工作区',case:'办理工作区',coverage:'业务功能地图'})[key]||PAGES[key]?.title||'工作台'}
 function footer(){return `<div class="footer-line"><span>AAIE CRM 原型 · 紫色品牌第二版</span><a href="#coverage">业务覆盖清单</a></div>`}
 function renderNavigation(key){
  const active=key==='student'?'students':key==='case'?route().split('/')[1]:key;
@@ -125,9 +125,10 @@ function render() {
     else if (key === 'student') {
       html = student(tab, id);
       if (typeof finStudentEntry === 'function') html += finStudentEntry(tab, id) || '';
-    } else if (key === 'case') html = moduleAllowed(tab) ? casePage(tab, id, detail) : denied();
+    } else if (key === 'casework') html = studentCasePage(tab,id,detail);
+    else if (key === 'case') html = moduleAllowed(tab) ? casePage(tab, id, detail) : denied();
     else if (key === 'coverage') html = coverage();
-    else if (PAGES[key]) html = workspace(key, tab);
+    else if (PAGES[key]) html = (['transfer','progression'].includes(key) ? studentCaseModuleEntry(key) : '') + workspace(key, tab);
     else html = head('页面不存在','请通过左侧导航或业务功能地图进入。',link('返回工作台','dashboard'));
   }
   if (key === 'dashboard' && (!tab || tab === 'overview') && moduleAllowed('dashboard') &&

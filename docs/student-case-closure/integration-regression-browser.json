@@ -1,0 +1,258 @@
+{
+  "browser": "Chrome/158.0.8127.108",
+  "date": "2026-12-10",
+  "fixtureTime": "2026-12-09 12:00 Australia/Melbourne",
+  "results": [
+    {
+      "surface": "directory · desktop & parent",
+      "name": "家长身份、草稿、提交与本轮唯一建档",
+      "passed": true,
+      "observed": {
+        "student": "20260014",
+        "cycle": "1"
+      }
+    },
+    {
+      "surface": "directory · desktop & parent",
+      "name": "同一合同签署、归档失败、重试与收费只形成一次",
+      "passed": true,
+      "observed": {
+        "contract": "CON-20260014-1796829843949",
+        "fee": "FEE-0001"
+      }
+    },
+    {
+      "surface": "directory · desktop & parent",
+      "name": "申请材料审核和私校方案家长确认，目录回读同一学校",
+      "passed": true,
+      "observed": {
+        "school": "S-DEMO-41",
+        "plan": 1,
+        "application": 1
+      }
+    },
+    {
+      "surface": "directory · desktop & parent",
+      "name": "文件中心审核写入本轮 Offer、学校付款和 CoE",
+      "passed": true,
+      "observed": {
+        "offer": 2,
+        "final": 3,
+        "payment": 4,
+        "coe": 5,
+        "uploadReview": [
+          "files/review/UP-1",
+          "files/review/UP-3",
+          "files/review/UP-5"
+        ]
+      }
+    },
+    {
+      "surface": "directory · desktop & parent",
+      "name": "客户实收、收据与退款回读到同一合同",
+      "passed": true,
+      "observed": {
+        "receipt": "RCT-2026-000001",
+        "net": "AUD 440.00"
+      }
+    },
+    {
+      "surface": "directory · desktop & parent",
+      "name": "500 与 590 分工，实际开学与已确认学费接入佣金",
+      "passed": true,
+      "observed": {
+        "visa": 6,
+        "commission": "EC-20260014-1",
+        "claim": "SCLM-0001",
+        "gross": "AUD 3,740.00"
+      }
+    },
+    {
+      "surface": "directory · desktop & parent",
+      "name": "同一入学项目开票、收件、到账与核销",
+      "passed": true,
+      "observed": {
+        "invoice": "COM-2026-0003",
+        "claim": "SCLM-0001",
+        "status": "已核销"
+      }
+    },
+    {
+      "surface": "directory · desktop & parent",
+      "name": "工作台签约人数与期间来源下钻",
+      "passed": true,
+      "observed": {
+        "count": 1,
+        "student": "20260014",
+        "contract": "CON-20260014-1796829843949"
+      }
+    },
+    {
+      "surface": "directory · desktop & parent",
+      "name": "本周 Offer 按文件计数并回查本轮业务记录",
+      "passed": true,
+      "observed": true
+    },
+    {
+      "surface": "directory · desktop & parent",
+      "name": "本周下签按学生计数并排除 590",
+      "passed": true,
+      "observed": true
+    },
+    {
+      "surface": "directory · desktop & parent",
+      "name": "同一演示账号撤销模块后直接入口拒绝",
+      "passed": true,
+      "observed": true
+    },
+    {
+      "surface": "directory · desktop & parent",
+      "name": "付款与签证账号只读各自证据，不能代确认实际开学",
+      "passed": true,
+      "observed": true
+    },
+    {
+      "surface": "directory · 390px",
+      "name": "同档案手机入口、记录与无整页溢出",
+      "passed": true,
+      "observed": true
+    },
+    {
+      "surface": "directory · desktop & parent",
+      "name": "改选最终 Offer 后保留旧付款、CoE 与已核销发票",
+      "passed": true,
+      "observed": {
+        "previous": 3,
+        "current": 9,
+        "oldCoE": 5,
+        "invoice": "COM-2026-0003"
+      }
+    },
+    {
+      "surface": "offline · desktop & parent",
+      "name": "家长身份、草稿、提交与本轮唯一建档",
+      "passed": true,
+      "observed": {
+        "student": "20260014",
+        "cycle": "1"
+      }
+    },
+    {
+      "surface": "offline · desktop & parent",
+      "name": "同一合同签署、归档失败、重试与收费只形成一次",
+      "passed": true,
+      "observed": {
+        "contract": "CON-20260014-1796829857778",
+        "fee": "FEE-0001"
+      }
+    },
+    {
+      "surface": "offline · desktop & parent",
+      "name": "申请材料审核和私校方案家长确认，目录回读同一学校",
+      "passed": true,
+      "observed": {
+        "school": "S-DEMO-41",
+        "plan": 1,
+        "application": 1
+      }
+    },
+    {
+      "surface": "offline · desktop & parent",
+      "name": "文件中心审核写入本轮 Offer、学校付款和 CoE",
+      "passed": true,
+      "observed": {
+        "offer": 2,
+        "final": 3,
+        "payment": 4,
+        "coe": 5,
+        "uploadReview": [
+          "files/review/UP-1",
+          "files/review/UP-3",
+          "files/review/UP-5"
+        ]
+      }
+    },
+    {
+      "surface": "offline · desktop & parent",
+      "name": "客户实收、收据与退款回读到同一合同",
+      "passed": true,
+      "observed": {
+        "receipt": "RCT-2026-000001",
+        "net": "AUD 440.00"
+      }
+    },
+    {
+      "surface": "offline · desktop & parent",
+      "name": "500 与 590 分工，实际开学与已确认学费接入佣金",
+      "passed": true,
+      "observed": {
+        "visa": 6,
+        "commission": "EC-20260014-1",
+        "claim": "SCLM-0001",
+        "gross": "AUD 3,740.00"
+      }
+    },
+    {
+      "surface": "offline · desktop & parent",
+      "name": "同一入学项目开票、收件、到账与核销",
+      "passed": true,
+      "observed": {
+        "invoice": "COM-2026-0003",
+        "claim": "SCLM-0001",
+        "status": "已核销"
+      }
+    },
+    {
+      "surface": "offline · desktop & parent",
+      "name": "工作台签约人数与期间来源下钻",
+      "passed": true,
+      "observed": {
+        "count": 1,
+        "student": "20260014",
+        "contract": "CON-20260014-1796829857778"
+      }
+    },
+    {
+      "surface": "offline · desktop & parent",
+      "name": "本周 Offer 按文件计数并回查本轮业务记录",
+      "passed": true,
+      "observed": true
+    },
+    {
+      "surface": "offline · desktop & parent",
+      "name": "本周下签按学生计数并排除 590",
+      "passed": true,
+      "observed": true
+    },
+    {
+      "surface": "offline · desktop & parent",
+      "name": "同一演示账号撤销模块后直接入口拒绝",
+      "passed": true,
+      "observed": true
+    },
+    {
+      "surface": "offline · desktop & parent",
+      "name": "付款与签证账号只读各自证据，不能代确认实际开学",
+      "passed": true,
+      "observed": true
+    },
+    {
+      "surface": "offline · 390px",
+      "name": "同档案手机入口、记录与无整页溢出",
+      "passed": true,
+      "observed": true
+    },
+    {
+      "surface": "offline · desktop & parent",
+      "name": "改选最终 Offer 后保留旧付款、CoE 与已核销发票",
+      "passed": true,
+      "observed": {
+        "previous": 3,
+        "current": 9,
+        "oldCoE": 5,
+        "invoice": "COM-2026-0003"
+      }
+    }
+  ],
+  "runtimeErrors": []
+}

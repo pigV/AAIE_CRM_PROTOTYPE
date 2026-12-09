@@ -1,0 +1,167 @@
+{
+  "browser": "Chrome/158.0.8127.108",
+  "date": "2026-12-10",
+  "results": [
+    {
+      "surface": "directory · desktop",
+      "name": "A01–A02 从报名来源签署归档并接管空白首轮",
+      "passed": true,
+      "observed": {
+        "contract": "CON-D-TR-TAKEOVER-TRANSFER-1",
+        "cycle": "2",
+        "fee": "FEE-0001"
+      }
+    },
+    {
+      "surface": "directory · desktop",
+      "name": "A01–A02 首轮已有正式事实、缺收费规则和越权各自拒绝",
+      "passed": true,
+      "observed": true
+    },
+    {
+      "surface": "directory · desktop",
+      "name": "A10 当前学籍更正、到期前拒绝和版本回读",
+      "passed": true,
+      "observed": true
+    },
+    {
+      "surface": "directory · desktop",
+      "name": "A11 A12 终止原轮后旧家长链接和暂存附件停止写入",
+      "passed": true,
+      "observed": {
+        "cancelled": true,
+        "parentRevoked": true,
+        "contractRevoked": true,
+        "history": true,
+        "oldCycleClosed": true,
+        "newParentLink": true
+      }
+    },
+    {
+      "surface": "directory · desktop",
+      "name": "A12 ZIP 同名成员保留各自字节及压缩包内路径",
+      "passed": true,
+      "observed": {
+        "attachments": [
+          {
+            "id": "OP-DOC-3",
+            "member": "left/Receipt.pdf"
+          },
+          {
+            "id": "OP-DOC-4",
+            "member": "right/Receipt.pdf"
+          }
+        ]
+      }
+    },
+    {
+      "surface": "directory · desktop",
+      "name": "A13 同名学校待分类，人工对照后才可接受",
+      "passed": true,
+      "observed": true
+    },
+    {
+      "surface": "directory · desktop",
+      "name": "A13 已有校方结果拒绝撤销原公校整组递交",
+      "passed": true,
+      "observed": true
+    },
+    {
+      "surface": "directory · desktop",
+      "name": "A14 同号 CoE 换版后原件和旧学费可回读",
+      "passed": true,
+      "observed": {
+        "previous": "OP-DOC-6",
+        "current": "OP-DOC-8",
+        "reference": "COE-CASE-SAME"
+      }
+    },
+    {
+      "surface": "directory · mobile",
+      "name": "手机可回读同一学生已建的案件与来源合同",
+      "passed": true,
+      "observed": true
+    },
+    {
+      "surface": "offline · desktop",
+      "name": "A01–A02 从报名来源签署归档并接管空白首轮",
+      "passed": true,
+      "observed": {
+        "contract": "CON-D-TR-TAKEOVER-TRANSFER-1",
+        "cycle": "2",
+        "fee": "FEE-0001"
+      }
+    },
+    {
+      "surface": "offline · desktop",
+      "name": "A01–A02 首轮已有正式事实、缺收费规则和越权各自拒绝",
+      "passed": true,
+      "observed": true
+    },
+    {
+      "surface": "offline · desktop",
+      "name": "A10 当前学籍更正、到期前拒绝和版本回读",
+      "passed": true,
+      "observed": true
+    },
+    {
+      "surface": "offline · desktop",
+      "name": "A11 A12 终止原轮后旧家长链接和暂存附件停止写入",
+      "passed": true,
+      "observed": {
+        "cancelled": true,
+        "parentRevoked": true,
+        "contractRevoked": true,
+        "history": true,
+        "oldCycleClosed": true,
+        "newParentLink": true
+      }
+    },
+    {
+      "surface": "offline · desktop",
+      "name": "A12 ZIP 同名成员保留各自字节及压缩包内路径",
+      "passed": true,
+      "observed": {
+        "attachments": [
+          {
+            "id": "OP-DOC-3",
+            "member": "left/Receipt.pdf"
+          },
+          {
+            "id": "OP-DOC-4",
+            "member": "right/Receipt.pdf"
+          }
+        ]
+      }
+    },
+    {
+      "surface": "offline · desktop",
+      "name": "A13 同名学校待分类，人工对照后才可接受",
+      "passed": true,
+      "observed": true
+    },
+    {
+      "surface": "offline · desktop",
+      "name": "A13 已有校方结果拒绝撤销原公校整组递交",
+      "passed": true,
+      "observed": true
+    },
+    {
+      "surface": "offline · desktop",
+      "name": "A14 同号 CoE 换版后原件和旧学费可回读",
+      "passed": true,
+      "observed": {
+        "previous": "OP-DOC-6",
+        "current": "OP-DOC-8",
+        "reference": "COE-CASE-SAME"
+      }
+    },
+    {
+      "surface": "offline · mobile",
+      "name": "手机可回读同一学生已建的案件与来源合同",
+      "passed": true,
+      "observed": true
+    }
+  ],
+  "runtimeErrors": []
+}

@@ -57,7 +57,8 @@ function finPublishedInvoiceTemplate(payer = '') {
 }
 
 function finOwnContract(student, detail, contract) {
-  if (!student || !detail?.contracts.includes(contract) || !finCan('contract')) {
+  if (!student || !detail?.contracts.includes(contract) || !finCan('contract') ||
+      (typeof studentCaseContractEditable==='function' && !studentCaseContractEditable(student,detail,contract))) {
     throw new Error('当前角色没有此合同的操作权限。');
   }
 }
@@ -74,6 +75,8 @@ function finUpdateContractStatus(student, detail, contract, next) {
     throw new Error('当前状态不能执行此更新。');
   }
   if (contract.contract_type === 'TransferApplicationContract') {
+    if (['FullyExecuted','ParentSigned'].includes(next) && typeof studentTransferIntakeIsManaged==='function' &&
+        studentTransferIntakeIsManaged(contract)) studentTransferIntakeRequireSignable(student,detail,contract);
     if (next === 'FullyExecuted' && !(contract.finalDocument && contract.transferFinalVerified)) {
       throw new Error('转学合同必须有经核对的双方签署最终版 PDF。');
     }
@@ -114,6 +117,9 @@ function finSaveSignedUpload(student, detail, contract, file, transferVerified) 
   finOwnContract(student, detail, contract);
   if (FIN_CONTRACT_INACTIVE.includes(contract.status)) throw new Error('合同已经失效。');
   if (!file?.name || !/\.pdf$/i.test(file.name) || !file.size) throw new Error('请选择非空的签署版 PDF。');
+  if (typeof studentTransferIntakeIsManaged==='function' && studentTransferIntakeIsManaged(contract)) {
+    studentTransferIntakeRequireSignable(student,detail,contract);
+  }
   if (contract.contract_type === 'TransferApplicationContract' && !transferVerified) {
     throw new Error('转学合同需要先核对来源、费用及签署附件。');
   }
@@ -153,7 +159,10 @@ function finArchiveStaffContract(student, detail, contract, finish, placement = 
 function finContractRecords() {
   return DEMO.students.flatMap((student) => {
     const detail = stuDetail(student.id);
-    return (detail?.contracts || []).map((contract) => ({ student, detail, contract }));
+    if (!detail) return [];
+    const historical = stuCycles(student,detail).flatMap(cycle=>cycle.records?.contracts || []);
+    const unique = new Map([...detail.contracts,...historical].map(contract=>[contract.id,contract]));
+    return [...unique.values()].map(contract=>({student,detail,contract}));
   });
 }
 
@@ -293,7 +302,8 @@ function finContractDetailsFiles(contract) {
 }
 
 function finContractDetail({ student, detail, contract }, tab, sub) {
-  const history = tab === 'history';
+  const history = tab === 'history' || !detail.contracts.includes(contract) ||
+    (typeof studentCaseContractEditable==='function' && !studentCaseContractEditable(student,detail,contract));
   const record = finContractLinks(contract).find((item) => item.id === contract.signingLink);
   const live = aaieContractLinkStatus(record) === 'Pending';
   const actions = [
@@ -346,6 +356,7 @@ function finContractActions(student, detail, contract, record, sub) {
       }
       const next = aaieContractLinkCreate(student, detail, contract, regenerate);
       render();
+      if (!next) throw new Error('合同已不可签署。');
       aaiePortalLinkDialog(next, 'sign');
     };
     buttons.push(finButton(live ? '复制及查看签署链接' : '生成签署链接', () => create(false), 'primary'));
@@ -673,6 +684,9 @@ function finContractGeneration(student, detail, fields, type) {
   const mode = String(fields.get('generation_mode') || 'published_v2');
   const snapshot = finContractTemplateSnapshot(type, mode);
   const transfer = type === 'TransferApplicationContract';
+  if (transfer && typeof studentTransferIntakePage==='function') {
+    throw new Error('请从转学案件页面核对来源、费用及签署对象后生成转学合同。');
+  }
   if (transfer && (student.lifecycle !== 'transfer' || fields.get('transfer_verified') !== 'yes')) {
     throw new Error('请先核对本轮转学来源与费用。');
   }

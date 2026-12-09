@@ -8,7 +8,7 @@ function integrationSchoolContext(ctx) {
   const offer = final && ctx.record.offers.find(row => row.id === final.offerId && row.status === 'accepted');
   if (!offer || offer.schoolId !== 41) return null;
   const coe = ctx.record.documents.filter(row =>
-    row.finalId === final.id && ['COE','COE_CAAW'].includes(row.kind)).at(-1);
+    row.finalId === final.id && !row.historical && ['COE','COE_CAAW'].includes(row.kind)).at(-1);
   return {final,offer,coe};
 }
 

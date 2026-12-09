@@ -113,33 +113,39 @@ async function stuReadZipDirectory(file, bad) {
   return { buffer, view, decoder, end, entries };
 }
 
+async function stuZipMemberBytes(zip,entry,limit,bad) {
+  const {buffer,view,end} = zip;
+  if (!entry || entry.size>limit || entry.start+30>end || view.getUint32(entry.start,true)!==0x04034b50) throw bad();
+  const start=entry.start+30+view.getUint16(entry.start+26,true)+view.getUint16(entry.start+28,true);
+  if (start+entry.length>end) throw bad();
+  const content=new Uint8Array(buffer,start,entry.length);
+  if (entry.method===0 && entry.length===entry.size) return content;
+  if (entry.method!==8) throw bad();
+  const reader=new Blob([content]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
+  const chunks=[];
+  let bytes=0;
+  try {
+    while (true) {
+      const {value,done}=await reader.read();
+      if (done) break;
+      bytes+=value.length;
+      if (bytes>entry.size || bytes>limit) { await reader.cancel(); throw bad(); }
+      chunks.push(value);
+    }
+  } catch { throw bad(); }
+  if (bytes!==entry.size) throw bad();
+  return new Blob(chunks);
+}
+
 async function stuReadWorkbook(file) {
   const limit = 4 * 1024 * 1024;
   if (!file || !/\.xlsx$/i.test(file.name) || file.size > limit) throw new Error('请选择不超过 4 MB 的 .xlsx 建档模板。');
   const bad = () => new Error('无法读取 Excel 文件。请检查文件是否为有效的 AAIE 建档模板。');
-  const { buffer, view, decoder, end, entries } = await stuReadZipDirectory(file, bad);
+  const zip = await stuReadZipDirectory(file,bad);
+  const {entries}=zip;
   const documentAt = async (name) => {
-    const entry = entries.get(name);
-    if (!entry || entry.size > limit || entry.start + 30 > end || view.getUint32(entry.start, true) !== 0x04034b50) throw bad();
-    const start = entry.start + 30 + view.getUint16(entry.start + 26, true) + view.getUint16(entry.start + 28, true);
-    if (start + entry.length > end) throw bad();
-    const content = new Uint8Array(buffer, start, entry.length);
-    let decoded;
-    if (entry.method === 0 && entry.length === entry.size) decoded = decoder.decode(content);
-    else if (entry.method === 8) {
-      const reader = new Blob([content]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
-      const chunks = [];
-      let bytes = 0;
-      while (true) {
-        const { value, done } = await reader.read();
-        if (done) break;
-        bytes += value.length;
-        if (bytes > entry.size || bytes > limit) { await reader.cancel(); throw bad(); }
-        chunks.push(value);
-      }
-      if (bytes !== entry.size) throw bad();
-      decoded = await new Blob(chunks).text();
-    } else throw bad();
+    const bytes = await stuZipMemberBytes(zip,zip.entries.get(name),limit,bad);
+    const decoded = await new Blob([bytes]).text();
     const doc = new DOMParser().parseFromString(decoded, 'application/xml');
     if (doc.doctype || doc.querySelector('parsererror')) throw bad();
     return doc;

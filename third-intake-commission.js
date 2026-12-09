@@ -110,7 +110,7 @@ function finCommissionLiveFact(id) {
     const offer=final&&record.offers.find(item=>item.id===final.offerId&&item.status==='accepted');
     const commencement=record.finCommencement;
     const tuition=record.finTuition;
-    const coe=final&&record.documents.filter(item=>item.finalId===final.id&&['COE','COE_CAAW'].includes(item.kind)).at(-1);
+    const coe=final&&record.documents.filter(item=>item.finalId===final.id&&!item.historical&&['COE','COE_CAAW'].includes(item.kind)).at(-1);
     const correctSchool = !seed.school || Boolean(integrationSchoolContext(context));
     const start=correctSchool && commencement?.confirmed && final?.id===commencement.finalId &&
         (!seed.cycleId || commencement.coeId===coe?.id) ? commencement.date : '';

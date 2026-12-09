@@ -1,0 +1,69 @@
+{
+  "artifact": "crm-redesign-demo.html",
+  "browser": "Chrome/158.0.8127.108",
+  "ranAt": "2026-12-09T15:24:07.915Z",
+  "desktop": {
+    "width": 1440,
+    "height": 950
+  },
+  "mobile": {
+    "width": 390,
+    "height": 844
+  },
+  "simulation": "Source contract seeded as ParentSigned then advanced through the existing simulated signing-status service. Files supplied as synthetic test uploads. No production services or data.",
+  "results": [
+    {
+      "name": "已有事实的活动转学周期拒绝升学建案",
+      "result": "PASS"
+    },
+    {
+      "name": "只读账号看历史入口且无建案动作",
+      "result": "PASS"
+    },
+    {
+      "name": "缺合同允许建草稿但拒绝激活，取消保留原因",
+      "result": "PASS"
+    },
+    {
+      "name": "合同待签章不允许绑定，完成后建立并激活指定合同的草稿",
+      "result": "PASS"
+    },
+    {
+      "name": "材料阶段核对成绩单与必需材料，并新增第二目标和分段",
+      "result": "PASS"
+    },
+    {
+      "name": "两校独立录取、签回和付款；缺第二校 CoE 阻止完成",
+      "result": "PASS"
+    },
+    {
+      "name": "撤销第二目标立即重算，重新确认后补证并完成",
+      "result": "PASS"
+    },
+    {
+      "name": "录取与入学显示同轮两个最终目标和只读专属证据",
+      "result": "PASS"
+    },
+    {
+      "name": "仅有付款模块的财务账号无法通过录取页查看升学附件",
+      "result": "PASS"
+    },
+    {
+      "name": "完成后关闭并开新轮，历史保留且原轮只读",
+      "result": "PASS"
+    },
+    {
+      "name": "旧版 D2026005 升学入口仍可打开",
+      "result": "PASS"
+    },
+    {
+      "name": "只接管无事实首轮；激活草稿需明确确认并保留历史首轮",
+      "result": "PASS"
+    },
+    {
+      "name": "手机宽度能回查本轮证据与历史",
+      "result": "PASS"
+    }
+  ],
+  "exceptions": []
+}
