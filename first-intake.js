@@ -467,7 +467,7 @@ function aaieDashboard() {
     <header class="aaie-workbench-hero"><div><p class="aaie-date">${esc(stuIsoToAu(aaieIntakeDay()))} · 墨尔本</p>
       <h1>工作台</h1><p>跟进首次申请，从家长填表到材料审核。</p></div>
       <div class="aaie-hero-actions">${stuWritable() ? aaieButton('生成家长链接', 'parent-create', '', 'primary')
-        + stuBtn('新建学生', 'new-student') : ''}${link('业务总览', 'dashboard/overview')}</div></header>
+        + stuBtn('新建学生', 'new-student') : ''}${typeof aaieAdmissionCanView === 'function' && aaieAdmissionCanView() ? link('录取与入学', 'admissions') : ''}${link('业务总览', 'dashboard/overview')}</div></header>
     <section class="card aaie-stage-panel"><div class="card-head"><div><h2>首次申请阶段</h2><p>点击阶段进入对应的学生列表。</p></div>
       ${stuCanWriteAction('contract-new') ? link('首次申请合同', 'contracts/intake', 'small') : ''}</div>
       <div class="aaie-stage-grid">${stages.map(([key, label]) => `<button type="button" data-aaie-action="stage-open" data-stage="${key}">

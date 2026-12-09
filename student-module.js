@@ -27,7 +27,7 @@ const STU_WORKBENCH_STAGES = [
   ['02_contract_creation', '等待建立合同'], ['03_contract_signature', '等待家长签合同'],
   ['04_school_plan_creation', '等待制作学校方案'], ['05_plan_confirmation', '等待家长确认方案'],
   ['06_school_application_submission', '等待递交学校申请'], ['07_school_response', '等待学校回复'],
-  ['08_offer_acceptance', '等待家长接受 Offer'], ['09_waiting_coe', '等待 COE'],
+  ['08_offer_acceptance', '等待家长接受 Offer'], ['offer_acceptance_steps', '等待签回 Offer 或确认付款'], ['09_waiting_coe', '等待 COE'],
   ['10_visa_submission', '等待递交 Visa'], ['11_visa_result', '等待 Visa 结果'],
   ['granted', '已下签'], ['refused', '已拒签'], ['closed', '申请已结案'],
   ['contract_preparation', '合同准备签署'], ['contract_link_inactive', '签署链接已失效'],
@@ -293,6 +293,10 @@ function stuWorkbenchStage(s) {
   const d = stuDetail(s.id);
   const cycle = d ? stuCycles(s, d).at(-1) : null;
   if (cycle?.reason) return 'closed';
+  if (typeof aaieAdmissionWorkbenchStage === 'function') {
+    const admissions = aaieAdmissionWorkbenchStage(s, cycle);
+    if (admissions) return admissions;
+  }
   if (d?.initialIntake && typeof aaieStageForStudent === 'function') return aaieStageForStudent(s, d) || 'not_started';
   const visa = d?.visas.find((row) => !row.existing && ['granted', 'refused'].includes(row.visa_status));
   if (visa) return visa.visa_status;
@@ -640,6 +644,9 @@ function student(id, sub) {
   </div>`;
   const alertHTML = alerts.length ? `<div class="stu-alert-list">${alerts.map((a) => `<a class="stu-alert ${a.level}" href="#student/${s.id}/${a.tab}">${ico(a.level === 'risk' ? 'bell' : 'clock')}<span><strong>${esc(a.label)}</strong><small>${a.level === 'risk' ? '需优先处理' : '等待家长或下一步'}</small></span>${ico('chevron')}</a>`).join('')}</div>` : `<div class="stu-alert-list"><span class="stu-alert ok">${ico('check')}<span><strong>暂无风险提醒</strong><small>当前阶段关键事项均已完成</small></span></span></div>`;
   const actions = `<div class="stu-actionbar">
+    ${!visaOnly && selectedCycle && typeof aaieAdmissionCanView === 'function' && aaieAdmissionCanView() ? stuLink('录取与入学',
+      'admissions/' + s.id + '/' + (aaieAdmissionCanView('plans') ? (s.type === '高等教育' ? 'followup' : 'plans') :
+        aaieAdmissionCanView('offers') ? 'offers' : 'visa') + '/' + selectedCycle.id, 'small') : ''}
     ${!isHistorical && !visaOnly && stuWritable() ? stuBtn(s.type === '高等教育' ? '制作高等教育学校方案' : '制作学校方案', 'new-plan', '', `data-id="${s.id}"`) : ''}
     ${stuCanWriteAction('note-add') ? stuBtn('记录留言', 'note-add', '', `data-id="${s.id}"`) : ''}
     ${!isHistorical && stuCanWriteAction('visa-add') ? [500, 590].map((number) =>

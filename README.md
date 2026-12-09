@@ -54,3 +54,10 @@ python3 qa/preview-server.py
 ## 范围
 
 全部人物、学校、金额和状态均为虚构示例。操作仅更新当前页面内存，刷新恢复。角色切换只演示界面权限，正式服务端权限、微信认证、签署证据、PDF/Office生成、OCR/AI、财务算法、NAS/Drive、采集和备份恢复仍需接入正式CRM服务。
+
+## 第 2 批 · 录取、入学及学生后续办理
+
+打开 [离线原型](crm-redesign-demo.html#admissions)，或在工作台选择「录取与入学」。从周子涵体验公校志愿和 Offer，从许安然体验转学分支，从顾思远体验校内升学，从沈一诺体验高等教育申请。
+
+- [功能覆盖表与生产源码对照](docs/second-intake/coverage.md)
+- [浏览器验收记录与截图](docs/second-intake/browser-acceptance.md)

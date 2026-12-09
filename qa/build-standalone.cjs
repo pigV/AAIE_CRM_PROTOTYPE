@@ -10,7 +10,7 @@ if (css.includes('</style')) throw new Error('styles.css contains </style');
 
 html = html.replace('<link rel="stylesheet" href="styles.css">', '<style>\n' + css + '\n</style>');
 
-const scripts = ['data.js', 'student-data.js', 'app.js', 'student-xlsx.js', 'first-intake-policy.js', 'student-module.js', 'first-intake.js'];
+const scripts = ['data.js', 'student-data.js', 'app.js', 'student-xlsx.js', 'first-intake-policy.js', 'student-module.js', 'first-intake.js', 'second-intake-policy.js', 'second-intake.js'];
 for (const file of scripts) {
   const tag = '<script src="' + file + '"></script>';
   if (!html.includes(tag)) throw new Error('missing script tag for ' + file);

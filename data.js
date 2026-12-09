@@ -28,7 +28,7 @@ const DEMO = {
 };
 const NAV = [
  {label:'日常工作',items:[['dashboard','工作台','grid'],['students','学生管理','users'],['reminders','提醒中心','bell']]},
- {label:'学生与申请',items:[['transfer','转学办理','shuffle'],['progression','升学办理','trend'],['higher','高等教育','cap'],['visa','签证管理','passport'],['parent','家长协作','link']]},
+ {label:'学生与申请',items:[['admissions','录取与入学','cap'],['transfer','转学办理','shuffle'],['progression','升学办理','trend'],['higher','高等教育','cap'],['visa','签证管理','passport'],['parent','家长协作','link']]},
  {label:'资源与财务',items:[['schools','学校资源','school'],['plans','学校方案报告','file'],['contracts','合同管理','pen'],['templates','模板管理','layers'],['revenue','收入与佣金','wallet']]},
  {label:'运营与管理',items:[['content','内容运营','edit'],['reach','Agent Reach','radar'],['files','文件管理','folder'],['updates','数据更新','refresh'],['reports','数据报表','chart'],['system','系统管理','settings']]}
 ];
